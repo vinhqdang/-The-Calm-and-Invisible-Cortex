@@ -1,0 +1,123 @@
+"""Basic correctness tests on synthetic data (no WESAD files needed)."""
+
+import math
+
+import numpy as np
+import pytest
+
+from calm.conformal import ACI, conformal_quantile, conformal_set
+from calm.env import ITEM_DEADLINE, make_day_stream, make_pools
+from calm.policies import COOLDOWN, PolicyConfig, make_policy
+from calm.simulate import SubjectInputs, run_subject
+
+
+def synthetic_subject(seed=0, n=400, n_days=3, subject=99):
+    rng = np.random.default_rng(seed)
+    states = rng.choice(3, size=n, p=[0.6, 0.25, 0.15])
+    states[:3] = [0, 1, 2]
+
+    def probs(states_):
+        logits = rng.normal(0, 1, size=(len(states_), 3))
+        logits[np.arange(len(states_)), states_] += 2.0
+        e = np.exp(logits)
+        return e / e.sum(axis=1, keepdims=True)
+
+    pi = probs(states)
+    s_cal_states = rng.choice(3, size=600)
+    p_cal = probs(s_cal_states)
+    s_cal = np.sort(1.0 - p_cal[np.arange(600), s_cal_states])
+    pi_by_day = np.broadcast_to(pi, (n_days, n, 3)).copy()
+    return SubjectInputs(subject=subject, states=states, pi_by_day=pi_by_day, s_cal=s_cal)
+
+
+def test_conformal_coverage_iid():
+    """Split conformal sets built from exchangeable data cover ~ 1 - alpha."""
+    rng = np.random.default_rng(123)
+    alpha = 0.1
+
+    def draw(m):
+        pi = rng.dirichlet([1.0, 1.0, 1.0], size=m)
+        y = np.array([rng.choice(3, p=p) for p in pi])
+        return pi, y
+
+    pi_c, y_c = draw(2000)
+    scores = np.sort(1.0 - pi_c[np.arange(2000), y_c])
+    q = conformal_quantile(scores, alpha)
+    pi_t, y_t = draw(5000)
+    cov = np.mean([conformal_set(p, q)[yy] for p, yy in zip(pi_t, y_t)])
+    assert abs(cov - (1 - alpha)) < 0.02, cov
+
+
+def test_conformal_edges_and_argmax_always_included():
+    scores = np.linspace(0, 1, 100)
+    assert conformal_quantile(scores, 0.0) == np.inf
+    assert conformal_quantile(scores, 1.5) == -np.inf
+    mask = conformal_set(np.array([0.2, 0.5, 0.3]), -np.inf)
+    assert mask.tolist() == [False, True, False]
+
+
+def test_aci_static_does_not_move_and_adaptive_reacts():
+    static = ACI(0.1, 0.05, static=True)
+    static.update(1)
+    assert static.alpha == pytest.approx(0.1)
+    adaptive = ACI(0.1, 0.05)
+    adaptive.update(1)      # miss: alpha should decrease (wider sets)
+    assert adaptive.alpha < 0.1
+    adaptive.update(0)
+    # 0.1 + 0.05*(0.1 - 1) = 0.055 after the miss, then + 0.05*0.1 = 0.06 after a cover.
+    assert adaptive.alpha == pytest.approx(0.06)
+
+
+def test_ledgers_nonnegative_and_capped():
+    inp = synthetic_subject()
+    cfg = PolicyConfig()
+    pol = make_policy("CALM", cfg, inp.s_cal)
+    _, trace = run_subject(pol, inp, seed=3, n_days=3, trace=True)
+    Q = np.array([t["Q"] for t in trace])
+    H = np.array([t["H"] for t in trace])
+    assert (Q >= 0).all()
+    assert (H >= 0).all() and (H <= cfg.Hmax + 1e-12).all()
+
+
+def test_crn_arrivals_and_states_identical_across_policies():
+    inp = synthetic_subject()
+    _, tr_a = run_subject(make_policy("CALM", PolicyConfig(), inp.s_cal), inp, seed=7,
+                          n_days=2, trace=True)
+    _, tr_b = run_subject(make_policy("Push", PolicyConfig(), inp.s_cal), inp, seed=7,
+                          n_days=2, trace=True)
+    a_arr = [t["arrived"] for t in tr_a]
+    b_arr = [t["arrived"] for t in tr_b]
+    assert a_arr == b_arr
+    assert [t["state"] for t in tr_a] == [t["state"] for t in tr_b]
+    # Same draws directly from the generator, independent of any policy.
+    pools = make_pools(inp.states)
+    d1 = make_day_stream(7, inp.subject, 0, pools)
+    d2 = make_day_stream(7, inp.subject, 0, pools)
+    assert np.array_equal(d1.arrive, d2.arrive)
+    assert np.array_equal(d1.u_uptake, d2.u_uptake)
+    assert 0.02 <= d1.lam_day <= 0.10 and 0.5 <= d1.kappa_day <= 1.5
+
+
+def test_oracle_with_huge_budget_interrupts_whenever_items_pending():
+    inp = synthetic_subject(seed=5)
+    cfg = PolicyConfig(B=1e9)
+    pol = make_policy("CALM-oracle", cfg, inp.s_cal)
+    _, trace = run_subject(pol, inp, seed=11, n_days=2, trace=True)
+    pending = [t for t in trace if t["n_pending"] > 0]
+    assert pending, "expected pending items in the simulation"
+    assert all(t["action"] != "NONE" for t in pending)
+
+
+def test_push_respects_item_cooldown():
+    inp = synthetic_subject(seed=2)
+    pol = make_policy("Push", PolicyConfig(), inp.s_cal)
+    _, trace = run_subject(pol, inp, seed=4, n_days=2, trace=True)
+    last = {}
+    offers = 0
+    for t in trace:
+        if t["action"] != "NONE":
+            offers += 1
+            key = (t["day"], t["item"])
+            assert t["t"] - last.get(key, -10**9) >= COOLDOWN
+            last[key] = t["t"]
+    assert offers > 0

@@ -50,11 +50,15 @@ def build_inputs(df, fold, subject, n_days=5, delta=0.0, drift_seed=0,
                          pi_by_day=pi_by_day, s_cal=fold.s_cal)
 
 
-def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=False):
+def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=False,
+                heterogeneity=True, receptivity=(0.0, 0.0)):
     """Simulate ``n_days`` days; returns (rows, trace_records).
 
     rows: one dict of metrics per day. The same policy object persists across
     days (ACI level, ledgers, Beta counts), while F is reset each day.
+
+    ``receptivity = (d_int, d_amb)`` (default off) shifts the true uptake logit
+    by ``d_int * day`` for INT and ``d_amb * day`` for AMB (co-adaptation, E4).
     """
     subject = inputs.subject
     user = draw_user(seed, subject)
@@ -62,7 +66,9 @@ def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=Fa
     rows, trace_rec = [], []
     prev_clip = policy.clipped_total
     for day in range(n_days):
-        ds = make_day_stream(seed, subject, day, pools, T)
+        ds = make_day_stream(seed, subject, day, pools, T, heterogeneity=heterogeneity)
+        shift_int = receptivity[0] * day
+        shift_amb = receptivity[1] * day
         pi_day = inputs.pi_by_day[day]
         policy.start_day()
         F = 0.0
@@ -110,11 +116,11 @@ def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=Fa
                     acc["n_int"] += 1
                     acc["strained"] += int(s == 2)
                     cost_act = user.m_c * C0[0, s] * (1.0 + HAB_COST * F)
-                    p = sigmoid(logit(P0[0, s]) + user.z) * math.exp(-HAB_UPTAKE * F)
+                    p = sigmoid(logit(P0[0, s]) + user.z + shift_int) * math.exp(-HAB_UPTAKE * F)
                 elif action == "AMB":
                     acc["n_amb"] += 1
                     cost_act = user.m_c * C0[1, s]
-                    p = sigmoid(logit(P0[1, s]) + user.z)
+                    p = sigmoid(logit(P0[1, s]) + user.z + shift_amb)
                 else:
                     raise RuntimeError(f"bad action {action}")
                 y = bool(ds.u_uptake[t] < p)
@@ -158,8 +164,9 @@ def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=Fa
                 trace_rec.append({
                     "day": day, "t": t, "state": s,
                     "pi0": pi[0], "pi1": pi[1], "pi2": pi[2],
-                    "action": action, "uptake": int(y), "delivered": R,
-                    "arrived": A_t, "n_pending": len(queue) + (1 if chosen is not None and y else 0),
+                    "action": action, "item": (item_id if item_id is not None else -1),
+                    "uptake": int(y), "delivered": R,
+                    "arrived": A_t, "n_pending": len(obs["items"]),
                     "gamma_size": (int(gamma.sum()) if gamma is not None else np.nan),
                     "covered": (int(covered) if covered is not None else np.nan),
                     "Q": Q_before, "H": policy.H, "cost": cost_act + cost_q,
@@ -185,6 +192,8 @@ def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=Fa
         prev_clip = policy.clipped_total
         rows.append({
             "day": day,
+            "lam_day": ds.lam_day,
+            "kappa_day": ds.kappa_day,
             "value": acc["value"],
             "cost": cost,
             "cost_action": acc["cost_act"],

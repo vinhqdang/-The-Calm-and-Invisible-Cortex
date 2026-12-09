@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project data: raw WESAD files are never committed; processed features and results are.
+data/raw/
+data/interim/
+*.pkl
+!data/processed/*.csv
+!results/*.csv

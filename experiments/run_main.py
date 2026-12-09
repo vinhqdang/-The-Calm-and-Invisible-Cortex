@@ -1,7 +1,8 @@
 """Experiment E1: all 15 subjects x 5 seeds x 5 days, all policies.
 
 Writes results/main_daily.csv, results/classifier_loso.csv,
-results/eu_lambda_tuning.csv and results/example_trace.csv.
+results/eu_lambda_tuning.csv, results/eu_lambda.csv (tuned lambda per subject)
+and results/example_trace.csv.
 """
 
 import argparse
@@ -47,6 +48,8 @@ def main(argv=None):
     pd.DataFrame(daily).sort_values(["policy", "subject", "seed", "day"]).to_csv(
         os.path.join(args.results, "main_daily.csv"), index=False, float_format="%.6g")
     pd.DataFrame(tune).to_csv(os.path.join(args.results, "eu_lambda_tuning.csv"), index=False)
+    pd.DataFrame([{"subject": l["subject"], "lambda": l["lambda"]} for l in sorted(lams, key=lambda x: x["subject"])]).to_csv(
+        os.path.join(args.results, "eu_lambda.csv"), index=False, float_format="%.6g")
     pd.DataFrame(trace).to_csv(os.path.join(args.results, "example_trace.csv"), index=False,
                                float_format="%.6g")
     print(f"wrote main_daily.csv ({len(daily)} rows) in {time.time() - t0:.0f}s")

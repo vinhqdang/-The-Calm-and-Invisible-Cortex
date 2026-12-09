@@ -18,6 +18,8 @@ P_TRANS = np.array([[0.0, 0.5, 0.5],
 WINDOWS_PER_STEP = 2     # 30 s step / 15 s window hop
 
 LAM_ARRIVAL = 0.05
+LAM_RANGE = (0.02, 0.10)      # day-level arrival rate ~ U(0.02, 0.10)
+KAPPA_RANGE = (0.5, 1.5)      # day-level strain propensity ~ U(0.5, 1.5)
 ITEM_PROBS = np.array([0.5, 0.35, 0.15])
 ITEM_VALUE = np.array([1.0, 3.0, 8.0])
 ITEM_DEADLINE = np.array([120, 40, 20])
@@ -66,6 +68,8 @@ class DayStream:
     item_cls: np.ndarray    # (T,) item class 0/1/2 (valid where arrive)
     u_uptake: np.ndarray    # (T,) uniform draws for uptake
     u_query: np.ndarray     # (T,) uniform draws for self-report requests
+    lam_day: float          # arrival rate of this day
+    kappa_day: float        # strain propensity of this day
 
 
 def make_pools(window_states):
@@ -80,10 +84,29 @@ def make_pools(window_states):
     return pools
 
 
-def make_day_stream(seed, subject, day, pools, T=T_STEPS):
-    """Semi-Markov replay of the subject's windows for one simulated day."""
+def day_transition_matrix(kappa):
+    """Multiply the probabilities of entering state 2 by kappa and renormalise rows."""
+    P = P_TRANS.copy()
+    P[:, 2] *= kappa
+    return P / P.sum(axis=1, keepdims=True)
+
+
+def make_day_stream(seed, subject, day, pools, T=T_STEPS, heterogeneity=True):
+    """Semi-Markov replay of the subject's windows for one simulated day.
+
+    With ``heterogeneity`` (default) each day draws an arrival rate
+    ``lam_day ~ U(0.02, 0.10)`` and a strain propensity ``kappa_day ~ U(0.5, 1.5)``
+    from their own stream; both depend only on (seed, subject, day), so they are
+    identical across policies. Otherwise lam = 0.05 and kappa = 1.
+    """
     ss = np.random.SeedSequence([int(seed), int(subject), int(day), 1])
-    c_chain, c_arr, c_up, c_q = (np.random.default_rng(c) for c in ss.spawn(4))
+    c_chain, c_arr, c_up, c_q, c_hyp = (np.random.default_rng(c) for c in ss.spawn(5))
+    if heterogeneity:
+        lam_day = float(c_hyp.uniform(*LAM_RANGE))
+        kappa_day = float(c_hyp.uniform(*KAPPA_RANGE))
+    else:
+        lam_day, kappa_day = LAM_ARRIVAL, 1.0
+    P = day_transition_matrix(kappa_day)
 
     states = np.empty(T, dtype=np.int64)
     win = np.empty(T, dtype=np.int64)
@@ -98,10 +121,10 @@ def make_day_stream(seed, subject, day, pools, T=T_STEPS):
         win[t:t + L] = pool[(off + WINDOWS_PER_STEP * k) % len(pool)]
         states[t:t + L] = s
         t += L
-        s = int(c_chain.choice(3, p=P_TRANS[s]))
+        s = int(c_chain.choice(3, p=P[s]))
 
-    arrive = c_arr.random(T) < LAM_ARRIVAL
+    arrive = c_arr.random(T) < lam_day
     item_cls = c_arr.choice(3, size=T, p=ITEM_PROBS)
     u_uptake = c_up.random(T)
     u_query = c_q.random(T)
-    return DayStream(states, win, arrive, item_cls, u_uptake, u_query)
+    return DayStream(states, win, arrive, item_cls, u_uptake, u_query, lam_day, kappa_day)

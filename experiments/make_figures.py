@@ -1,0 +1,201 @@
+"""Figures (PDF) for the manuscript, written to manuscript/figures/."""
+
+import os
+import sys
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+RES = os.path.join(ROOT, "results")
+OUT = os.path.join(ROOT, "manuscript", "figures")
+
+# Okabe-Ito colour-blind-safe palette.
+OI = {"blue": "#0072B2", "orange": "#E69F00", "green": "#009E73", "red": "#D55E00",
+      "purple": "#CC79A7", "sky": "#56B4E9", "yellow": "#F0E442", "black": "#000000",
+      "grey": "#7F7F7F"}
+PAL = [OI["blue"], OI["orange"], OI["green"], OI["red"], OI["purple"], OI["sky"]]
+BUDGET_PER_HOUR = 0.06 * 960 / 8.0   # B * T per 8-hour day = 7.2 cost units per hour
+
+plt.rcParams.update({
+    "font.size": 9, "axes.labelsize": 9, "axes.titlesize": 9, "legend.fontsize": 8,
+    "xtick.labelsize": 8, "ytick.labelsize": 8, "pdf.fonttype": 42, "ps.fonttype": 42,
+    "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 120,
+    "savefig.bbox": "tight",
+})
+
+
+def mean_se(df, group, col):
+    """Mean and 95% half-width across subjects of per-subject means."""
+    per_subj = df.groupby(group + ["subject"])[col].mean().reset_index()
+    g = per_subj.groupby(group)[col]
+    m = g.mean()
+    hw = 1.96 * g.std(ddof=1) / np.sqrt(g.count())
+    return m, hw.fillna(0.0)
+
+
+def fig_pareto(pareto, main):
+    fig, ax = plt.subplots(figsize=(5.2, 3.6))
+    styles = {"CALM": (OI["blue"], "o", "CALM (V)"), "DPP-plugin": (OI["orange"], "s", "DPP-plugin (V)"),
+              "EU-lambda": (OI["green"], "^", "EU-lambda ($\\lambda$)"), "Batch": (OI["purple"], "D", "Batch-K (K)")}
+    for fam, (c, mk, lab) in styles.items():
+        d = pareto[pareto["family"] == fam]
+        g = d.groupby("value").agg(cost=("cost_per_hour", "mean"), value=("value_per_hour", "mean"))
+        g = g.sort_values("cost")
+        ax.plot(g["cost"], g["value"], marker=mk, color=c, lw=1.2, ms=4, label=lab)
+        for v, row in g.iterrows():
+            ax.annotate(f"{v:g}", (row["cost"], row["value"]), textcoords="offset points",
+                        xytext=(3, 3), fontsize=6, color=c)
+    # Main-run operating points (N = 15 subjects x 5 seeds, D = 5).
+    for name, mk in [("CALM", "*"), ("EU-lambda", "*"), ("Gate", "P"), ("Push", "X")]:
+        r = main[main["policy"] == name]
+        if len(r):
+            ax.scatter(r["cost_per_hour"].mean(), r["value_per_hour"].mean(), marker=mk, s=40,
+                       color="black", zorder=5)
+            ax.annotate(name, (r["cost_per_hour"].mean(), r["value_per_hour"].mean()),
+                        textcoords="offset points", xytext=(4, -8), fontsize=7)
+    ax.axvline(BUDGET_PER_HOUR, ls="--", color=OI["grey"], lw=1)
+    ax.text(BUDGET_PER_HOUR, ax.get_ylim()[0], " budget $B$", fontsize=7, color=OI["grey"], va="bottom")
+    ax.set_xlabel("True attention cost per hour")
+    ax.set_ylabel("Delivered value per hour")
+    ax.legend(frameon=False, loc="lower right")
+    fig.savefig(os.path.join(OUT, "pareto.pdf"))
+    plt.close(fig)
+
+
+def fig_rate(lbl, alp):
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.8))
+    for ax, d, x, xlab, target in [
+        (axes[0], lbl, "value", "Self-report rate $r$ (per step)", None),
+        (axes[1], alp, "value", "Target miscoverage $\\alpha$", None)]:
+        m, hw = mean_se(d, [x], "coverage")
+        ax.errorbar(m.index, m.values, yerr=hw.values, marker="o", color=OI["blue"], capsize=2,
+                    label="empirical coverage")
+        if x == "value" and ax is axes[1]:
+            ax.plot(m.index, 1 - m.index, ls="--", color=OI["grey"], label="$1-\\alpha$")
+            ax.set_xlabel(xlab)
+        else:
+            ax.axhline(0.9, ls="--", color=OI["grey"], label="$1-\\alpha = 0.9$")
+            ax.set_xlabel(xlab)
+        ax.set_ylabel("coverage of $\\Gamma_t$")
+        ax.set_ylim(0.5, 1.02)
+        ax2 = ax.twinx()
+        mb, hb = mean_se(d, [x], "budget_ratio")
+        ax2.errorbar(mb.index, mb.values, yerr=hb.values, marker="s", color=OI["red"], capsize=2,
+                     ls=":", label="cost / budget")
+        ax2.axhline(1.0, color=OI["red"], lw=0.6, alpha=0.5)
+        ax2.set_ylabel("cost / budget ($B T$)")
+        ax2.spines["top"].set_visible(False)
+        h1, l1 = ax.get_legend_handles_labels()
+        h2, l2 = ax2.get_legend_handles_labels()
+        ax.legend(h1 + h2, l1 + l2, frameon=False, loc="lower right", fontsize=7)
+    axes[0].set_xscale("log")
+    axes[0].set_xticks([0.005, 0.01, 0.02, 0.05, 0.1])
+    axes[0].set_xticklabels(["0.005", "0.01", "0.02", "0.05", "0.1"])
+    fig.tight_layout()
+    fig.savefig(os.path.join(OUT, "coverage_budget_label_rate.pdf"))
+    plt.close(fig)
+
+
+def fig_drift(drift):
+    deltas = sorted(drift["delta"].unique())
+    pols = ["CALM", "CALM-static", "DPP-plugin", "EU-lambda", "Gate"]
+    fig, axes = plt.subplots(2, len(deltas), figsize=(7.2, 4.4), sharex=True)
+    for j, dl in enumerate(deltas):
+        sub = drift[drift["delta"] == dl]
+        for i, p in enumerate(pols):
+            d = sub[sub["policy"] == p]
+            m, hw = mean_se(d, ["day"], "cost_per_hour")
+            axes[0, j].errorbar(m.index, m.values, yerr=hw.values, color=PAL[i], marker="o", ms=3,
+                                lw=1, capsize=1.5, label=p)
+            if d["coverage"].notna().any():
+                mc, hc = mean_se(d, ["day"], "coverage")
+                axes[1, j].errorbar(mc.index, mc.values, yerr=hc.values, color=PAL[i], marker="o",
+                                    ms=3, lw=1, capsize=1.5, label=p)
+        axes[0, j].axhline(BUDGET_PER_HOUR, ls="--", color=OI["grey"], lw=0.8)
+        axes[0, j].set_title(f"drift $\\delta = {dl:g}$")
+        axes[1, j].set_xlabel("day")
+    axes[0, 0].set_ylabel("cost per hour")
+    axes[1, 0].set_ylabel("coverage of $\\Gamma_t$")
+    axes[0, -1].legend(frameon=False, fontsize=7, loc="upper left", bbox_to_anchor=(1.0, 1.0))
+    fig.tight_layout()
+    fig.savefig(os.path.join(OUT, "drift_robustness.pdf"))
+    plt.close(fig)
+
+
+def fig_receptivity(rec):
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.7))
+    pols = ["CALM", "CALM-nolearn", "EU-lambda", "DPP-plugin"]
+    for i, p in enumerate(pols):
+        d = rec[rec["policy"] == p]
+        m, hw = mean_se(d, ["day"], "value")
+        axes[0].errorbar(m.index, m.values, yerr=hw.values, marker="o", ms=3, color=PAL[i], lw=1,
+                         capsize=1.5, label=p)
+        m, hw = mean_se(d, ["day"], "n_amb")
+        axes[1].errorbar(m.index, m.values, yerr=hw.values, marker="o", ms=3, color=PAL[i], lw=1,
+                         capsize=1.5, label=p)
+    axes[0].set_ylabel("delivered value per day")
+    axes[1].set_ylabel("AMB offers per day")
+    for ax in axes:
+        ax.set_xlabel("day")
+    axes[0].legend(frameon=False, fontsize=7)
+    fig.tight_layout()
+    fig.savefig(os.path.join(OUT, "receptivity_drift.pdf"))
+    plt.close(fig)
+
+
+def fig_timeline(tr):
+    d = tr[tr["day"] == 0].sort_values("t")
+    t_h = d["t"].to_numpy() * 30 / 3600.0
+    fig, axes = plt.subplots(4, 1, figsize=(7.2, 6.0), sharex=True,
+                             gridspec_kw={"height_ratios": [1, 1.2, 1.2, 1.3]})
+    axes[0].step(t_h, d["state"], where="post", color=OI["black"], lw=1)
+    axes[0].set_yticks([0, 1, 2])
+    axes[0].set_yticklabels(["calm", "engaged", "strained"])
+    axes[0].set_ylabel("true state")
+    axes[1].step(t_h, d["gamma_size"], where="post", color=OI["blue"], lw=1, label="$|\\Gamma_t|$")
+    axes[1].set_ylabel("$|\\Gamma_t|$")
+    axes[1].set_yticks([1, 2, 3])
+    miss = d[d["covered"] == 0]
+    axes[1].scatter(miss["t"] * 30 / 3600.0, miss["gamma_size"], marker="x", color=OI["red"], s=12,
+                    label="$s_t\\notin\\Gamma_t$")
+    axes[1].legend(frameon=False, fontsize=7, loc="upper right")
+    axes[2].plot(t_h, d["Q"], color=OI["orange"], lw=1, label="$Q_t$")
+    axes[2].plot(t_h, d["H"], color=OI["green"], lw=1, label="$H_t$")
+    axes[2].set_ylabel("ledger")
+    axes[2].legend(frameon=False, fontsize=7, loc="upper right")
+    cmap = {"NONE": (OI["grey"], 0), "AMB": (OI["sky"], 1), "INT": (OI["red"], 2)}
+    for name, (c, y) in cmap.items():
+        m = d["action"] == name
+        axes[3].scatter(t_h[m], np.full(m.sum(), y), s=6, color=c, label=name, marker="|")
+    axes[3].set_yticks([0, 1, 2])
+    axes[3].set_yticklabels(["NONE", "AMB", "INT"])
+    axes[3].set_ylabel("action")
+    axes[3].set_xlabel("time within day (h)")
+    fig.tight_layout()
+    fig.savefig(os.path.join(OUT, "example_timeline.pdf"))
+    plt.close(fig)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    main_df = pd.read_csv(os.path.join(RES, "main_daily.csv"))
+    pareto = pd.read_csv(os.path.join(RES, "pareto.csv"))
+    lbl = pd.read_csv(os.path.join(RES, "robustness_label_rate.csv"))
+    alp = pd.read_csv(os.path.join(RES, "robustness_alpha.csv"))
+    drift = pd.read_csv(os.path.join(RES, "robustness_drift.csv"))
+    rec = pd.read_csv(os.path.join(RES, "robustness_receptivity.csv"))
+    trace = pd.read_csv(os.path.join(RES, "example_trace.csv"))
+    fig_pareto(pareto, main_df)
+    fig_rate(lbl, alp)
+    fig_drift(drift)
+    fig_receptivity(rec)
+    fig_timeline(trace)
+    print("figures written to", OUT)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

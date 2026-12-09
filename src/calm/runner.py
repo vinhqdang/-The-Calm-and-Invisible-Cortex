@@ -9,7 +9,8 @@ from calm.tune import tune_eu_lambda
 
 MAIN_SEEDS = (1, 2, 3, 4, 5)
 SWEEP_SEEDS = (1, 2, 3)
-N_DAYS = 5
+N_DAYS = 5            # simulated days for the main and Pareto/robustness runs
+MAX_DAYS = 10         # inputs are built for the longest run (E4 uses 10 days)
 TRACE_SEED = 1
 
 
@@ -24,8 +25,8 @@ def main_job(df, fold, subject_index):
         "subject": j,
         "subject_index": subject_index,
         "s_cal": fold.s_cal,
-        "test_inputs": build_inputs(df, fold, j, n_days=N_DAYS),
-        "calib_inputs": [build_inputs(df, fold, c, n_days=N_DAYS) for c in fold.calib],
+        "test_inputs": build_inputs(df, fold, j, n_days=MAX_DAYS),
+        "calib_inputs": [build_inputs(df, fold, c, n_days=MAX_DAYS) for c in fold.calib],
     }
 
 
@@ -46,7 +47,9 @@ def run_main_subject(job):
         pol = make_policy("CALM", cfg, job["s_cal"])
         _, tr = run_subject(pol, inp, TRACE_SEED, n_days=N_DAYS, trace=True)
         trace = [{"subject": job["subject"], "seed": TRACE_SEED, **t} for t in tr]
-    tune_rows = [{"test_subject": job["subject"], "lambda": lam, **t} for t in tune_table]
+    tune_rows = [{"test_subject": job["subject"], "chosen_lambda": lam,
+                  "grid_lambda": t["lambda"], "mean_cost_per_step": t["mean_cost_per_step"]}
+                 for t in tune_table]
     return out_rows, trace, tune_rows, {"subject": job["subject"], "lambda": lam}
 
 
@@ -56,7 +59,7 @@ def sweep_subject_job(df, folds_by_subject, subject, delta_list, seeds, lam_map)
     inputs = {}
     for delta in delta_list:
         for seed in seeds:
-            inputs[(delta, seed)] = build_inputs(df, fold, subject, n_days=N_DAYS,
+            inputs[(delta, seed)] = build_inputs(df, fold, subject, n_days=MAX_DAYS,
                                                  delta=delta, drift_seed=seed)
     return {"subject": subject, "s_cal": fold.s_cal, "inputs": inputs,
             "lam": lam_map.get(subject, 1.0)}
@@ -76,9 +79,16 @@ def run_sweep_subject(args):
             inp = job["inputs"][(t.get("delta", 0.0), seed)]
             lam = t.get("lam", job["lam"])
             pol = make_policy(t["policy"], cfg, job["s_cal"], lam=lam, K=t.get("K"))
-            rows, _ = run_subject(pol, inp, seed, n_days=N_DAYS, r=t.get("r", 0.02))
+            rows, _ = run_subject(pol, inp, seed, n_days=t.get("n_days", N_DAYS),
+                                  r=t.get("r", 0.02), receptivity=t.get("receptivity", (0.0, 0.0)))
+            cfg_used = cfg
             for r in rows:
-                out.append({"family": t["family"], "param": t["param"], "value": t["value"],
-                            "policy": t["policy"], "subject": job["subject"],
-                            "seed": seed, "delta": t.get("delta", 0.0), **r})
+                out.append({
+                    "family": t["family"], "param": t["param"],
+                    "param_value": t["value"],
+                    "policy": t["policy"], "subject": job["subject"], "seed": seed,
+                    "r": t.get("r", 0.02), "alpha": cfg_used.alpha, "V": cfg_used.V,
+                    "K": t.get("K", np.nan), "delta": t.get("delta", 0.0),
+                    "lambda_used": lam if t["policy"] == "EU-lambda" else np.nan,
+                    **r})
     return out
