@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 from calm.policies import MAIN_POLICIES, PolicyConfig, make_policy
+from calm.env import DEFAULT_R
 from calm.simulate import build_inputs, run_subject
 from calm.tune import tune_eu_lambda
 
@@ -59,7 +60,7 @@ def run_main_subject(job):
                 out_rows.append({"policy": name, "subject": job["subject"],
                                  "seed": seed, "lambda": lam if name == "EU-lambda" else np.nan, **r})
     if job["subject_index"] == 0:
-        pol = make_policy("CALM", cfg, job["s_cal"])
+        pol = make_policy("CALM", cfg, job["s_cal"], s_cal_cls=job["s_cal_cls"])
         _, tr = run_subject(pol, inp, TRACE_SEED, n_days=N_DAYS, trace=True)
         trace = [{"subject": job["subject"], "seed": TRACE_SEED, **t} for t in tr]
     tune_rows = [{"test_subject": job["subject"], "chosen_lambda": lam,
@@ -99,14 +100,14 @@ def run_sweep_subject(args):
             pol = make_policy(t["policy"], cfg, job["s_cal"], lam=lam, K=t.get("K"),
                               s_cal_cls=job["s_cal_cls"])
             rows, _ = run_subject(pol, inp, seed, n_days=t.get("n_days", N_DAYS),
-                                  r=t.get("r", 0.02), receptivity=t.get("receptivity", (0.0, 0.0)))
+                                  r=t.get("r", DEFAULT_R), receptivity=t.get("receptivity", (0.0, 0.0)))
             cfg_used = cfg
             for r in rows:
                 out.append({
                     "family": t["family"], "param": t["param"],
                     "param_value": t["value"],
                     "policy": t["policy"], "subject": job["subject"], "seed": seed,
-                    "r": t.get("r", 0.02), "alpha": cfg_used.alpha, "V": cfg_used.V,
+                    "r": t.get("r", DEFAULT_R), "alpha": cfg_used.alpha, "V": cfg_used.V,
                     "K": t.get("K", np.nan), "delta": t.get("delta", 0.0),
                     "lambda_used": lam if t["policy"] == "EU-lambda" else np.nan,
                     **r})

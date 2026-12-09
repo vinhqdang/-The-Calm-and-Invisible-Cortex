@@ -139,7 +139,7 @@ def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=Fa
             acc["cost_act"] += cost_act
 
             # Self-reports: only label-using policies, only below the query gate.
-            requested = policy.uses_labels and ds.u_query[t] < r
+            requested = policy.uses_labels and ds.u_query[t] < policy.query_rate(r)
             queried = False
             if requested:
                 acc["n_req"] += 1

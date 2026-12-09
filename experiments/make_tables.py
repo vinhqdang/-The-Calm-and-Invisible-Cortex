@@ -23,16 +23,13 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 RES = os.path.join(ROOT, "results")
 OUT = os.path.join(ROOT, "manuscript", "tables")
 
-MAIN_ORDER = ["Push", "Batch-60", "Gate", "EU-lambda", "DPP-plugin", "CALM-static", "CALM",
-              "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-oracle"]
-CALM_FAMILY = {"CALM", "CALM-static", "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-expcost",
-               "CALM-cc", "CALM-oracle"}
-ABLATION = ["CALM", "CALM-cc", "CALM-expcost", "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-static",
-            "CALM-oracle", "DPP-plugin"]
-# Dataset 2 reports every main policy, including CALM-expcost (same order as
-# calm.policies.MAIN_POLICIES).
-MAIN_ORDER_WDD = ["Push", "Batch-60", "Gate", "EU-lambda", "DPP-plugin", "CALM-static", "CALM", "CALM-cc",
-                  "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-expcost", "CALM-oracle"]
+MAIN_ORDER = ["Push", "Batch-60", "Gate", "EU-lambda", "DPP-plugin", "CALM-static", "CALM-marg",
+              "CALM", "CALM-oracle"]
+CALM_FAMILY = {"CALM", "CALM-static", "CALM-marg", "CALM-uniformSR", "CALM-coldstart", "CALM-noH",
+               "CALM-noAMB", "CALM-nolearn", "CALM-expcost", "CALM-oracle"}
+ABLATION = ["CALM", "CALM-marg", "CALM-uniformSR", "CALM-coldstart", "CALM-expcost", "CALM-noH",
+            "CALM-noAMB", "CALM-nolearn", "CALM-static", "CALM-oracle", "DPP-plugin"]
+MAIN_ORDER_WDD = MAIN_ORDER
 
 DATASETS = {
     "wesad": dict(res=RES, prefix="", head="", main_order=MAIN_ORDER, compact_classifier=False,
@@ -262,7 +259,7 @@ def budget_ratio_sd(main, ds):
     """Per-subject sd of budget_ratio (sd across subjects of per-subject means)."""
     ps = per_subject(main, ["budget_ratio"])
     rows = []
-    for p in ["CALM", "CALM-cc", "EU-lambda", "DPP-plugin", "CALM-expcost"]:
+    for p in ["CALM", "CALM-marg", "EU-lambda", "DPP-plugin", "CALM-expcost"]:
         q = ps[ps.policy == p]["budget_ratio"]
         if len(q) == 0:
             continue
@@ -320,7 +317,7 @@ def robustness_summary(ds):
     return out
 
 
-STATE_COV_POLICIES = ["CALM-static", "CALM", "CALM-cc"]
+STATE_COV_POLICIES = ["CALM-static", "CALM-marg", "CALM"]
 
 
 def coverage_by_state_table(out_dir):
@@ -345,7 +342,7 @@ def coverage_by_state_table(out_dir):
         blocks.append(f"\\multirow{{{len(rows)}}}{{*}}{{\\shortstack[l]{{{label}\\\\($n={n}$)}}}}\n" + "\n".join(rows))
     tex = f"""\\begin{{table*}}[t]
 \\centering
-\\caption{{Coverage of the prediction sets by true state, with the resulting spend and strained interruptions. Marginal sets (CALM-static, CALM) target $1-\\alpha=0.9$ over all steps; class-conditional sets (CALM-cc) target it within each state. Mean $\\pm$ sd across participants of per-participant means over 5 seeds $\\times$ 5 days.}}
+\\caption{{Coverage of the prediction sets by true state, with the resulting spend and strained interruptions. CALM and CALM-static use class-conditional sets, which target $1-\\alpha=0.9$ within each state (CALM-static without recalibration); CALM-marg uses marginal sets, which target it over all steps. Mean $\\pm$ sd across participants of per-participant means over 5 seeds $\\times$ 5 days.}}
 \\label{{tab:statecov}}
 \\resizebox{{\\textwidth}}{{!}}{{%
 \\begin{{tabular}}{{llrrrrrr}}

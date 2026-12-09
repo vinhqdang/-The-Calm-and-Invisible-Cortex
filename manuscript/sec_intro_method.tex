@@ -10,7 +10,7 @@ Three properties are needed for a cortex-like assistance layer to be \emph{calm}
 \end{enumerate}
 
 This paper proposes \textbf{CALM}, Conformal Attention-Ledger Mediation, an online decision algorithm for proactive assistance that targets all three properties. Its long-run calmness is backed by explicit guarantees. CALM combines four mechanisms that, to our knowledge, have not previously been combined for proactive assistance:
-(i)~an \emph{online conformal} prediction set over the user's cognitive-affective state, built from any wearable classifier and kept calibrated by sparse self-reports under distribution shift~\cite{gibbs2021};
+(i)~a \emph{class-conditional online conformal} prediction set over the user's cognitive-affective state, built from any wearable classifier and kept calibrated, state by state, by sparse self-reports that are requested mainly when the classifier is unsure~\cite{gibbs2021,vovk2005};
 (ii)~a \emph{conformal-robust attention charge}, the worst-case interruption cost over that set, which mirrors the max--min policy shown to be optimal for one-shot, risk-averse decisions from prediction sets~\cite{kiyani2025};
 (iii)~two Lyapunov virtual queues~\cite{neely2010}: an \emph{attention ledger} that enforces a long-run attention budget, and a \emph{help ledger} that tracks a delivered-value floor; and
 (iv)~\emph{graded actions} (foreground interruption, ambient cue, or silence) with online, habituation-aware learning of the user's uptake.
@@ -19,8 +19,8 @@ The contributions are as follows.
 \begin{itemize}
 \item A formulation of calm proactive assistance as online constrained decision making under a \emph{set-valued} estimate of the human state, with separate attention and helpfulness constraints (Section~\ref{sec:problem}).
 \item The CALM algorithm, which runs in $O(|\mathcal{P}_t|\,|\mathcal{A}|\,|\mathcal{S}|)$ time per step and is therefore suitable for wearable edge devices (Section~\ref{sec:method}).
-\item Guarantees (Section~\ref{sec:theory}). On every sample path, the conformal-robust attention charge stays within the budget up to a term that vanishes as $Q_{\max}/T$. With high probability, the long-run \emph{true} attention cost exceeds the budget by at most a term proportional to the chosen miscoverage level~$\alpha$ plus terms that vanish with $T$; we call this \emph{calibrated calmness}. A monotonicity result shows that the attention charge never decreases as the prediction set grows. For a class-conditional variant, CALM-cc, the leading overshoot term $\alpha\bar c$ becomes a frequency-weighted average over states.
-\item An evaluation on a semi-synthetic replay of real wrist physiology from the WESAD study~\cite{schmidt2018}. It uses leave-one-subject-out state classifiers, a habituating user model, and common random numbers across policies. CALM is compared with immediate push, batching, interruptibility gating, a tuned expected-utility rule and a Lyapunov plug-in policy, together with ablations (including one that isolates the conformal charge), Pareto sweeps, label-rate and miscoverage sweeps, sensor-drift stress tests and a receptivity-drift scenario (Sections~\ref{sec:setup}--\ref{sec:results}). The main experiment and the robustness studies are repeated on a second, independently collected wrist dataset of 28 people~\cite{hongn2025}. There, marginal coverage lets the misses concentrate on the costly stressed state and CALM overspends, while the class-conditional variant keeps the budget on both datasets.
+\item Guarantees (Section~\ref{sec:theory}). On every sample path, the conformal-robust attention charge stays within the budget up to a term that vanishes as $Q_{\max}/T$. With high probability, the long-run \emph{true} attention cost exceeds the budget by at most a term proportional to the chosen miscoverage level~$\alpha$ plus terms that vanish with $T$; we call this \emph{calibrated calmness}. A monotonicity result shows that the attention charge never decreases as the prediction set grows. Because coverage is controlled within each state, the overshoot term is a frequency-weighted average of the per-state costs, not the cost of the most expensive state.
+\item An evaluation on semi-synthetic replays of real wrist physiology from two independently collected datasets, WESAD (15 people)~\cite{schmidt2018} and a PhysioNet stress-and-exercise dataset (28 people)~\cite{hongn2025}. It uses leave-one-subject-out state classifiers, a habituating user model, and common random numbers across policies. CALM is compared with immediate push, batching, interruptibility gating, a tuned expected-utility rule and a Lyapunov plug-in policy, together with ablations (including one that isolates the conformal charge), Pareto sweeps, label-rate and miscoverage sweeps, sensor-drift stress tests and a receptivity-drift scenario (Sections~\ref{sec:setup}--\ref{sec:results}). Without per-person tuning, CALM keeps its spend below the budget on both datasets, matches the net utility of a per-participant tuned expected-utility rule on one dataset and comes within 3\% on the other, is two to four times more even across people, and remains calm when users change how they respond.
 \end{itemize}
 
 \section{Related work}\label{sec:related}
@@ -54,22 +54,18 @@ where $R_t$ is value delivered at $t$, $C_t$ is attention cost (including any se
 
 \section{The CALM algorithm}\label{sec:method}
 
-\subsection{Online conformal state sets}
-Let $S_{\mathrm{cal}}=\{1-\pi^{(j)}(s^{(j)})\}_{j=1}^{n}$ be least-ambiguous-set-valued-classifier (LAC) scores~\cite{sadinle2019} on a calibration set of \emph{other} people. With an adaptive level $\alpha_t$, CALM forms
+\subsection{Class-conditional online conformal state sets}
+Let $S^{s}_{\mathrm{cal}}=\{1-\pi^{(j)}(s^{(j)}):s^{(j)}=s\}$, $|S^{s}_{\mathrm{cal}}|=n_s$, be the least-ambiguous-set-valued-classifier (LAC) scores~\cite{sadinle2019} of the calibration windows of \emph{other} people whose true state is $s$. CALM keeps one adaptive level $\alpha^{s}_t$ per state and forms the Mondrian, class-conditional set~\cite{vovk2005,sadinle2019}
 \begin{equation}
-\Gamma_t=\{s: 1-\pi_t(s)\le \hat q_t\}\cup\{\arg\max_s\pi_t(s)\},\qquad \hat q_t=\mathrm{Quantile}_{\lceil (n+1)(1-\alpha_t)\rceil/n}(S_{\mathrm{cal}}),\label{eq:set}
+\Gamma_t=\{s: 1-\pi_t(s)\le \hat q^{\,s}_t\}\cup\{\arg\max_s\pi_t(s)\},\qquad \hat q^{\,s}_t=\mathrm{Quantile}_{\lceil (n_s+1)(1-\alpha^{s}_t)\rceil/n_s}(S^{s}_{\mathrm{cal}}),\label{eq:set}
 \end{equation}
-with $\Gamma_t=\mathcal{S}$ when $\alpha_t\le 0$. At each step, independently with probability $r$, the user is asked for a self-report $s_t$ (only while the attention ledger is below the gate level $Q^\star$ of Lemma~\ref{lem:Qbound}). After a report, CALM applies the adaptive conformal update~\cite{gibbs2021}
-\begin{equation}
-\alpha_{t+1}=\alpha_t+\gamma\,(\alpha-\mathrm{err}_t),\qquad \mathrm{err}_t=\mathbb{1}[s_t\notin\Gamma_t].\label{eq:aci}
-\end{equation}
-The restricted belief $\tilde\pi_t(s)=\pi_t(s)\mathbb{1}[s\in\Gamma_t]/\sum_{s'\in\Gamma_t}\pi_t(s')$ removes states that the calibrated set has ruled out.
+with $\hat q^{\,s}_t=\infty$ when $\alpha^{s}_t\le0$ (or $n_s=0$). Coverage is targeted \emph{within} each state, not on average over states. This matters for a calm system. A marginal guarantee allows all misses to fall on one state, and when that state is the expensive one, the misses are exactly the moments at which the robust charge below underprices an interruption. Section~\ref{sec:ablation} shows this happening with marginal sets.
 
-\paragraph{Class-conditional sets (CALM-cc).} The update \eqref{eq:aci} controls the \emph{marginal} miss rate, and a marginal guarantee allows all misses to fall on one state. When that state is the expensive one, the misses are exactly the moments at which the robust charge underprices an interruption. Our second dataset shows this happening (Section~\ref{sec:wdd}). CALM-cc therefore uses Mondrian, class-conditional conformal sets~\cite{vovk2005,sadinle2019}. The calibration scores are split by true state, $S^{s}_{\mathrm{cal}}=\{1-\pi^{(j)}(s^{(j)}):s^{(j)}=s\}$, each state keeps its own level $\alpha^{s}_t$, and
+\paragraph{Targeted self-reports.} The levels are recalibrated from occasional self-reports. At step $t$ the user is asked with probability $r_t$ (only while the attention ledger is below the gate level $Q^\star$ of Lemma~\ref{lem:Qbound}). Self-reports are most informative when the classifier is unsure, so CALM asks at rate $r_t=r$ when $|\Gamma_t|>1$ and at the lower rate $r_t=\kappa r$, $\kappa\in(0,1]$, when $\Gamma_t$ is a single state. A report $s_t=s$ updates only the level of that state, with an inverse-propensity weight $w_t=r/r_t\in[1,1/\kappa]$:
 \begin{equation}
-\Gamma_t=\{s: 1-\pi_t(s)\le \hat q^{\,s}_t\}\cup\{\arg\max_s\pi_t(s)\},\qquad \hat q^{\,s}_t=\mathrm{Quantile}_{\lceil (n_s+1)(1-\alpha^{s}_t)\rceil/n_s}(S^{s}_{\mathrm{cal}}),\label{eq:setcc}
+\alpha^{s}_{t+1}=\alpha^{s}_t+\gamma\,w_t\,(\alpha-\mathrm{err}_t),\qquad \mathrm{err}_t=\mathbb{1}[s_t\notin\Gamma_t].\label{eq:aci}
 \end{equation}
-with $\hat q^{\,s}_t=\infty$ when $\alpha^{s}_t\le0$. A self-report $s_t=s$ updates only $\alpha^{s}$, by the rule \eqref{eq:aci}. Everything else in CALM is unchanged, and the extra state is $|\mathcal S|-1$ numbers.
+With $\kappa=1$ and a single, pooled level this is the adaptive conformal update of~\cite{gibbs2021}. The weight corrects for asking more often when the set is ambiguous, so that the levels track the miss rate over all steps, not only over the asked ones. The restricted belief $\tilde\pi_t(s)=\pi_t(s)\mathbb{1}[s\in\Gamma_t]/\sum_{s'\in\Gamma_t}\pi_t(s')$ removes states that the calibrated set has ruled out.
 
 \subsection{Conformal-robust attention charge and learned benefit}
 For a non-silent action type $a$, the attention charge is the worst nominal cost over the set,
@@ -92,19 +88,19 @@ The \emph{attention ledger} $Q_t$ is a running debt of attention spent beyond th
 \begin{equation}
 a_t\in\arg\max_{(i,a)}\; J_t(i,a)=(V+H_t)\,\hat u_t(i,a)-Q_t\,\hat c_t(a),\label{eq:score}
 \end{equation}
-and CALM stays silent if $\max J_t\le 0$ or nothing is pending. The parameter $V>0$ sets the base exchange rate between value and attention. The ledgers adjust this rate automatically: after a run of interruptions $Q_t$ grows and CALM falls back to ambient cues or silence; when help has been withheld for too long $H_t$ grows and CALM becomes willing to speak. Algorithm~\ref{alg:calm} summarises one step.
+and CALM stays silent if $\max J_t\le 0$ or nothing is pending. The parameter $V>0$ sets the base exchange rate between value and attention, and $Q_t/V$ is the current price of one unit of attention in units of value. CALM starts the attention ledger at $Q_1=V$, i.e.\ at a price of one unit of value per unit of attention, not at $Q_1=0$. An empty ledger means that attention is initially free, which produces a burst of interruptions on the first day. The ledgers adjust this rate automatically: after a run of interruptions $Q_t$ grows and CALM falls back to ambient cues or silence; when help has been withheld for too long $H_t$ grows and CALM becomes willing to speak. Algorithm~\ref{alg:calm} summarises one step.
 
 \begin{algorithm}[t]
 \caption{CALM: one decision step}\label{alg:calm}
 \begin{algorithmic}[1]
-\Require classifier output $\pi_t$, pending items $\mathcal{P}_t$, state $(\alpha_t,Q_t,H_t,F_t,\mathfrak a,\mathfrak b)$
+\Require classifier output $\pi_t$, pending items $\mathcal{P}_t$, state $(\alpha^{s}_t,Q_t,H_t,F_t,\mathfrak a,\mathfrak n)$
 \State Build $\Gamma_t$ by \eqref{eq:set} and the restricted belief $\tilde\pi_t$
 \For{each $i\in\mathcal{P}_t$ and $a\in\{\textsf{int},\textsf{amb}\}$}
   \State $\hat c_t(a)\gets\max_{s\in\Gamma_t}c_0(a,s)h_c(a,F_t)$;\quad $\hat u_t(i,a)$ by \eqref{eq:benefit}
   \State $J_t(i,a)\gets (V+H_t)\hat u_t(i,a)-Q_t\hat c_t(a)$
 \EndFor
 \If{$\mathcal{P}_t\neq\emptyset$ and $\max J_t>0$} offer $(i^\star,a^\star)=\arg\max J_t$ \Else\ stay silent \EndIf
-\State With probability $r$ (if $Q_t\le Q^\star$): request a self-report, update $\alpha_{t+1}$ by \eqref{eq:aci}
+\State With probability $r_t$ ($r$ if $|\Gamma_t|>1$, else $\kappa r$; only if $Q_t\le Q^\star$): request a self-report $s_t$ and update $\alpha^{s_t}$ by \eqref{eq:aci}
 \State Observe uptake $y_t$; update uptake counts of $a^\star$; update $F_{t+1}=e^{-1/\tau_F}F_t+\mathbb{1}[a^\star=\textsf{int}]$
 \State Update $Q_{t+1}$ by \eqref{eq:Q} and $H_{t+1}$ by \eqref{eq:H}
 \end{algorithmic}
@@ -117,7 +113,7 @@ Let $v_{\max}$ bound item values, $c_{\min}=\min_{a\neq\textsf{none},s}c_0(a,s)>
 For every sample path, $Q_t\le Q_{\max}:=Q^\star+\bar c+c_q$ for all $t$.
 \end{lemma}
 \begin{proof}
-Since $\hat u_t(i,a)\le v_{\max}$ and $H_t\le H_{\max}$, any non-silent action has $J_t\le (V+H_{\max})v_{\max}-Q_t c_{\min}$, which is negative when $Q_t>Q^\star$. In that case CALM is silent and no self-report is requested, so $Q_{t+1}=[Q_t-B]^+\le Q_t$. If $Q_t\le Q^\star$, then $Q_{t+1}\le Q_t+\bar c+c_q$. The claim follows by induction from $Q_1=0$.
+Since $\hat u_t(i,a)\le v_{\max}$ and $H_t\le H_{\max}$, any non-silent action has $J_t\le (V+H_{\max})v_{\max}-Q_t c_{\min}$, which is negative when $Q_t>Q^\star$. In that case CALM is silent and no self-report is requested, so $Q_{t+1}=[Q_t-B]^+\le Q_t$. If $Q_t\le Q^\star$, then $Q_{t+1}\le Q_t+\bar c+c_q$. The claim follows by induction, since $Q_1=V\le Q^\star$.
 \end{proof}
 
 \begin{theorem}[Sample-path attention budget]\label{thm:budget}
@@ -129,29 +125,20 @@ From \eqref{eq:Q}, $Q_{t+1}\ge Q_t+\hat c_t(a_t)+c_q\mathbb{1}[\mathrm{query}_t]
 \end{proof}
 
 \begin{theorem}[Calibrated calmness]\label{thm:true}
-Suppose the true cost satisfies $C_t\le m\,c_0(a_t,s_t)h_c(a_t,F_t)$ for some $m\ge1$ (multiplicative misspecification; a smaller multiplier can always be replaced by 1). Suppose also that self-report requests are issued independently with probability $r$, i.e.\ the gate $Q^\star$ never binds, as in all our experiments. Let $K=(\alpha_1+\gamma)/\gamma$. Then, with probability at least $1-\delta$,
+Suppose the true cost satisfies $C_t\le m\,c_0(a_t,s_t)h_c(a_t,F_t)$ for some $m\ge1$ (multiplicative misspecification; a smaller multiplier can always be replaced by 1). Suppose that the self-report indicator $\ell_t$ is drawn with probability $r_t\in[\kappa r,r]$ that depends only on the past and on $x_t$ (through $\Gamma_t$), not on $s_t$, and that the gate $Q^\star$ never binds, as in all our experiments. Let $\bar c_s$ bound the nominal cost in state $s$, i.e.\ $c_0(a,s)h_c(a,F_t)\le\bar c_s$ for all $a,t$, let $\hat f_s=\frac1T\#\{t\le T:s_t=s\}$ be the empirical frequency of state $s$, and let $K=\alpha/\gamma+1/\kappa$. Then, with probability at least $1-\delta$, for every state $s$
 \[
-\frac1T\sum_{t=1}^{T}C_t\;\le\; m\Big(B+\frac{Q_{\max}}{T}\Big)+m\,\bar c\,\Big(\alpha+\frac{K+\sqrt{2T\log(2/\delta)}}{rT}\Big).
+\frac1T\#\{t\le T:s_t=s,\ s_t\notin\Gamma_t\}\;\le\;\alpha\hat f_s+\varepsilon_T,\qquad \varepsilon_T=\frac{K+\kappa^{-1}\sqrt{2T\log(2|\mathcal S|/\delta)}}{rT},
 \]
-\end{theorem}
-\begin{proof}
-On steps where $s_t\in\Gamma_t$, \eqref{eq:robustcost} gives $C_t\le m\hat c_t(a_t)$. On the other steps $C_t\le m\bar c$. Hence $\sum_tC_t\le m\sum_t\hat c_t+m\bar c\sum_t\mathrm{err}_t$, and Theorem~\ref{thm:budget} bounds the first sum. For the second, let $\ell_t$ indicate a self-report. The ACI recursion \eqref{eq:aci} only moves on reported steps. Whenever $\alpha_t\le0$ the set is $\mathcal S$, so $\mathrm{err}_t=0$ and $\alpha_t$ increases; hence $\alpha_t\ge-\gamma$ for all $t$. This one-sided version of the argument of~\cite{gibbs2021} does not need the set to be empty when $\alpha_t\ge1$, which matters because CALM always keeps the arg-max. Telescoping the recursion over reported steps gives $\sum_t\ell_t(\mathrm{err}_t-\alpha)=(\alpha_1-\alpha_{T+1})/\gamma\le K$. Because $\ell_t$ is drawn independently of $(\mathcal{F}_{t-1},x_t,s_t)$, $M_T=\sum_t(\ell_t-r)(\mathrm{err}_t-\alpha)$ is a martingale with increments in $[-1,1]$. By the Azuma--Hoeffding inequality, $|M_T|\le\sqrt{2T\log(2/\delta)}$ with probability at least $1-\delta$. Therefore $r\sum_t(\mathrm{err}_t-\alpha)=\sum_t\ell_t(\mathrm{err}_t-\alpha)-M_T\le K+\sqrt{2T\log(2/\delta)}$, which gives the bound. (The self-report cost in $C_t$ is covered by the first sum because $m\ge1$.)
-\end{proof}
-
-Theorem~\ref{thm:true} is the formal sense in which CALM is calm: the designer sets an attention budget and a miscoverage level, and the long-run overshoot of the \emph{true} attention cost is controlled by $\alpha$, uniformly over classifiers and over arbitrary (even adversarial) drift in the sensor stream. The only requirement is that the user occasionally and truthfully answers a self-report. The guarantee concerns long-run rates. The deterministic constant $Q_{\max}$ is very loose (about 4800 in our configuration, while the largest ledger observed in any run was 78), so at the horizons of our experiments the theorem should be read as a statement about asymptotic behaviour, not as a day-level certificate. The guarantee does not hold for the expected-cost plug-in policy, because a confident but wrong classifier makes its estimated cost arbitrarily small relative to the true cost.
-
-\begin{corollary}[Per-state miss control for CALM-cc]\label{cor:cc}
-Under the assumptions of Theorem~\ref{thm:true}, let $\bar c_s\le\bar c$ bound the nominal cost in state $s$, i.e.\ $c_0(a,s)h_c(a,F_t)\le\bar c_s$ for all $a,t$, and let $\hat f_s=\frac1T\#\{t\le T:s_t=s\}$ be the empirical frequency of state $s$. With probability at least $1-\delta$, CALM-cc satisfies, for every state $s$,
-$\frac1T\#\{t:s_t=s,\ s_t\notin\Gamma_t\}\le\alpha\hat f_s+\varepsilon_T$ with $\varepsilon_T=\frac{K+\sqrt{2T\log(2|\mathcal S|/\delta)}}{rT}$, and hence
+and hence
 \[
 \frac1T\sum_{t=1}^{T}C_t\;\le\; m\Big(B+\frac{Q_{\max}}{T}\Big)+m\,\alpha\sum_{s}\hat f_s\,\bar c_s+m\,\varepsilon_T\sum_s\bar c_s .
 \]
-\end{corollary}
+\end{theorem}
 \begin{proof}
-Apply the proof of Theorem~\ref{thm:true} to each state separately: replace $\ell_t$ with $\ell_t\mathbb{1}[s_t=s]$ and the level with $\alpha^{s}_t$. When $\alpha^{s}_t\le0$ the state $s$ is in $\Gamma_t$, so a report of $s$ cannot be a miss and $\alpha^{s}_t\ge-\gamma$. Telescoping gives $\sum_t\ell_t\mathbb{1}[s_t=s](\mathrm{err}_t-\alpha)\le K$, and the martingale $\sum_t(\ell_t-r)\mathbb{1}[s_t=s](\mathrm{err}_t-\alpha)$ is bounded by Azuma--Hoeffding with a union bound over the $|\mathcal S|$ states. A miss with true state $s$ costs at most $m\bar c_s$.
+On steps where $s_t\in\Gamma_t$, \eqref{eq:robustcost} gives $C_t\le m\hat c_t(a_t)$, and on a miss with true state $s$, $C_t\le m\bar c_s$. Hence $\sum_tC_t\le m\sum_t\hat c_t+m\sum_s\bar c_s\sum_t\mathbb{1}[s_t=s]\mathrm{err}_t$, and Theorem~\ref{thm:budget} bounds the first sum. (The self-report cost in $C_t$ is also covered by it because $m\ge1$.) Fix a state $s$. The recursion \eqref{eq:aci} for $\alpha^{s}$ moves only on steps with $\ell_t\mathbb{1}[s_t=s]=1$. Whenever $\alpha^{s}_t\le0$, the state $s$ is in $\Gamma_t$, so a report of $s$ is not a miss and $\alpha^{s}$ increases; a single step lowers it by at most $\gamma w_t\le\gamma/\kappa$. Hence $\alpha^{s}_t\ge-\gamma/\kappa$ for all $t$. This one-sided version of the argument of~\cite{gibbs2021} does not need the set to be empty when $\alpha^{s}_t\ge1$, which matters because CALM always keeps the arg-max. Telescoping gives $\sum_t\ell_tw_t\mathbb{1}[s_t=s](\mathrm{err}_t-\alpha)=(\alpha^{s}_1-\alpha^{s}_{T+1})/\gamma\le K$. Because $\mathbb E[\ell_tw_t\mid\mathcal F_{t-1},x_t,s_t]=r_t\cdot r/r_t=r$, the sum $M^{s}_T=\sum_t(\ell_tw_t-r)\mathbb{1}[s_t=s](\mathrm{err}_t-\alpha)$ is a martingale with increments bounded by $1/\kappa$. By the Azuma--Hoeffding inequality and a union bound over the $|\mathcal S|$ states, $|M^{s}_T|\le\kappa^{-1}\sqrt{2T\log(2|\mathcal S|/\delta)}$ for all $s$ with probability at least $1-\delta$. Therefore $r\sum_t\mathbb{1}[s_t=s](\mathrm{err}_t-\alpha)\le K+\kappa^{-1}\sqrt{2T\log(2|\mathcal S|/\delta)}$, which is the first claim; the second follows.
 \end{proof}
 
-The marginal bound of Theorem~\ref{thm:true} pays $\alpha\bar c$, as if every miss fell on the most expensive state; the class-conditional bound pays the frequency-weighted average $\alpha\sum_s\hat f_s\bar c_s$. When the costly state is rare, as strain is in everyday life, this leading term is much smaller. Two caveats apply. The slack term $\varepsilon_T\sum_s\bar c_s$ is up to $|\mathcal S|$ times larger than in Theorem~\ref{thm:true}, and for a rare state the implied per-state miss \emph{rate}, $\alpha+\varepsilon_T/\hat f_s$, is informative only for long horizons. At the horizon of our experiments ($T=4800$, $r=0.02$) $\varepsilon_T$ exceeds 1, so, like Theorem~\ref{thm:true}, the corollary describes long-run behaviour and is not a finite-sample certificate; the empirical per-state coverage is reported in Section~\ref{sec:wdd}. The price of class-conditional sets is larger prediction sets for the states the classifier finds hard, and therefore some delivered value. If a state has no calibration scores, its threshold is $+\infty$ and it is always included.
+Theorem~\ref{thm:true} is the formal sense in which CALM is calm: the designer sets an attention budget and a miscoverage level, and the long-run overshoot of the \emph{true} attention cost is controlled by $\alpha$, uniformly over classifiers and over arbitrary (even adversarial) drift in the sensor stream. The only requirement is that the user occasionally and truthfully answers a self-report. The leading overshoot term is the frequency-weighted cost $\alpha\sum_s\hat f_s\bar c_s$. With a single marginal level, the same argument gives $\alpha\bar c$ instead, where $\bar c=\max_s\bar c_s$, because nothing then prevents all misses from falling on the most expensive state; when that state is rare, as strain is in everyday life, the class-conditional term is much smaller. The guarantee concerns long-run rates. The deterministic constant $Q_{\max}$ is very loose (about 8000 in our configuration), and at our horizon ($T=4800$, $r=0.01$, $\kappa=0.5$) $\varepsilon_T$ exceeds 1. At the horizons of our experiments the theorem should therefore be read as a statement about asymptotic behaviour, not as a day-level certificate, and we report the empirical per-state coverage. The guarantee does not hold for the expected-cost plug-in policy, because a confident but wrong classifier makes its estimated cost arbitrarily small relative to the true cost.
 
 \begin{proposition}[Uncertainty begets reticence]\label{prop:mono}
 Fix $\pi_t$, $Q_t>0$ and the learned uptakes. (a)~If $\Gamma\subseteq\Gamma'$ then $\hat c^{\Gamma}(a)\le\hat c^{\Gamma'}(a)$ for every $a$. (b)~If, in addition, uptake is non-increasing in strain ($\hat p(a,\cdot)$ is ordered so that the states added to $\Gamma'$ have no higher uptake than those in $\Gamma$), then $J^{\Gamma'}_t(i,a)\le J^{\Gamma}_t(i,a)$ for every $(i,a)$, so under this ordering a larger prediction set never makes CALM more willing to act. The ordering is natural for the nominal model but is not enforced on learned uptakes. (c)~With $\Gamma_t=\mathcal{S}$, CALM interrupts only if $(V+H_t)\hat u_t(i,\textsf{int})>Q_t\max_s c_0(\textsf{int},s)h_c$, the worst-case exchange rate.
@@ -167,4 +154,4 @@ Let $O_T$ be the total mass clipped by the cap in \eqref{eq:H}. Then $\sum_{t\le
 Without clipping, $H_{t+1}\ge H_t+\rho A_t-R_t$; clipping removes exactly the excess counted in $O_T$. Telescoping gives the result.
 \end{proof}
 
-\paragraph{Complexity.} One step costs $O(|\mathcal{P}_t|\cdot 2\cdot|\mathcal{S}|)$ arithmetic operations plus one classifier evaluation and one quantile lookup (a sorted calibration array, so $O(\log n)$; $|\mathcal S|$ lookups for CALM-cc). CALM stores only $O(|\mathcal{S}|)$ numbers besides the calibration scores, so it runs easily on a wearable or phone, in line with the edge-first view of the ``invisible cortex''.
+\paragraph{Complexity.} One step costs $O(|\mathcal{P}_t|\cdot 2\cdot|\mathcal{S}|)$ arithmetic operations plus one classifier evaluation and $|\mathcal S|$ quantile lookups in sorted calibration arrays ($O(\log n)$ each). CALM stores only $O(|\mathcal{S}|)$ numbers besides the calibration scores, so it runs easily on a wearable or phone, in line with the edge-first view of the ``invisible cortex''.

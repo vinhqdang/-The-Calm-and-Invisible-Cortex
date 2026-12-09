@@ -79,18 +79,15 @@ Commands (run from the repository root):
 ```bash
 python -m calm.features_wdd --root data/raw/WDD/Wearable_Dataset --out data/processed/wdd_wrist_features.csv
 python experiments/run_main.py --features data/processed/wdd_wrist_features.csv --results results/wdd
-python experiments/run_sweeps.py --features data/processed/wdd_wrist_features.csv --results results/wdd --families drift,receptivity
+python experiments/run_sweeps.py --features data/processed/wdd_wrist_features.csv --results results/wdd
 python experiments/make_tables.py --dataset wdd     # manuscript/tables/wdd_*.tex, results/wdd/summary_*.csv
 python experiments/make_figures.py --dataset wdd    # manuscript/figures/wdd_*.pdf
 ```
 
-The class-conditional variant `CALM-cc` is part of the main policy list and of the drift
-and receptivity sweeps on both datasets. `make_tables.py` also writes
-`manuscript/tables/state_coverage.tex` (coverage by true state on both datasets).
+`make_tables.py` also writes `manuscript/tables/state_coverage.tex` (coverage by true
+state on both datasets). Every sweep family is run on both datasets.
 
-`run_sweeps.py --families` selects the sweep families to run (default: all). For dataset 2
-only the drift (E3) and receptivity (E4) experiments are run; the Pareto, label-rate and
-alpha sweeps are WESAD-only.
+`run_sweeps.py --families` selects the sweep families to run (default: all). 
 
 ## Layout
 

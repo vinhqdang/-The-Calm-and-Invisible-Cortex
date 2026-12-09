@@ -46,8 +46,7 @@ def mean_se(df, group, col):
     return m, hw.fillna(0.0)
 
 
-def fig_pareto(pareto, main):
-    fig, ax = plt.subplots(figsize=(5.2, 3.6))
+def _pareto_panel(ax, pareto, main, title):
     styles = {"CALM": (OI["blue"], "o", "CALM (V)"), "DPP-plugin": (OI["orange"], "s", "DPP-plugin (V)"),
               "EU-lambda": (OI["green"], "^", "EU-lambda ($\\lambda$)"), "Batch": (OI["purple"], "D", "Batch-K (K)")}
     for fam, (c, mk, lab) in styles.items():
@@ -58,7 +57,6 @@ def fig_pareto(pareto, main):
         for v, row in g.iterrows():
             ax.annotate(f"{v:g}", (row["cost"], row["value"]), textcoords="offset points",
                         xytext=(3, 3), fontsize=6, color=c)
-    # Main-run operating points (N = 15 subjects x 5 seeds, D = 5).
     for name, mk in [("CALM", "*"), ("EU-lambda", "*"), ("Gate", "P"), ("Push", "X")]:
         r = main[main["policy"] == name]
         if len(r):
@@ -68,43 +66,57 @@ def fig_pareto(pareto, main):
                         textcoords="offset points", xytext=(4, -8), fontsize=7)
     ax.axvline(BUDGET_PER_HOUR, ls="--", color=OI["grey"], lw=1)
     ax.set_xlim(0, 22)
-    ax.set_ylim(10, 19)
-    ax.set_xlabel("True attention cost per hour (zoom; budget $B$ = 7.2/h)")
-    ax.set_ylabel("Delivered value per hour")
-    ax.legend(frameon=False, loc="lower right")
+    ax.set_ylim(10, 19.5)
+    ax.set_title(title)
+    ax.set_xlabel("true attention cost per hour (budget 7.2/h)")
+
+
+def fig_pareto(panels):
+    fig, axes = plt.subplots(1, len(panels), figsize=(7.2, 3.3), sharey=True)
+    for ax, (pareto, main, title) in zip(np.atleast_1d(axes), panels):
+        _pareto_panel(ax, pareto, main, title)
+    np.atleast_1d(axes)[0].set_ylabel("delivered value per hour")
+    np.atleast_1d(axes)[-1].legend(frameon=False, loc="lower right", fontsize=7)
+    fig.tight_layout()
     fig.savefig(os.path.join(OUT, "pareto.pdf"))
     plt.close(fig)
 
 
-def fig_rate(lbl, alp):
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.8))
-    for ax, d, x, xlab, target in [
-        (axes[0], lbl, "param_value", "Self-report rate $r$ (per step)", None),
-        (axes[1], alp, "param_value", "Target miscoverage $\\alpha$", None)]:
-        m, hw = mean_se(d, [x], "coverage")
-        ax.errorbar(m.index, m.values, yerr=hw.values, marker="o", color=OI["blue"], capsize=2,
-                    label="empirical coverage")
-        if x == "param_value" and ax is axes[1]:
-            ax.plot(m.index, 1 - m.index, ls="--", color=OI["grey"], label="$1-\\alpha$")
-            ax.set_xlabel(xlab)
-        else:
-            ax.axhline(0.9, ls="--", color=OI["grey"], label="$1-\\alpha = 0.9$")
-            ax.set_xlabel(xlab)
-        ax.set_ylabel("coverage of $\\Gamma_t$")
-        ax.set_ylim(0.5, 1.02)
-        ax2 = ax.twinx()
-        mb, hb = mean_se(d, [x], "budget_ratio")
-        ax2.errorbar(mb.index, mb.values, yerr=hb.values, marker="s", color=OI["red"], capsize=2,
-                     ls=":", label="cost / budget")
-        ax2.axhline(1.0, color=OI["red"], lw=0.6, alpha=0.5)
-        ax2.set_ylabel("cost / budget ($B T$)")
-        ax2.spines["top"].set_visible(False)
-        h1, l1 = ax.get_legend_handles_labels()
-        h2, l2 = ax2.get_legend_handles_labels()
-        ax.legend(h1 + h2, l1 + l2, frameon=False, loc="lower right", fontsize=7)
-    axes[0].set_xscale("log")
-    axes[0].set_xticks([0.005, 0.01, 0.02, 0.05, 0.1])
-    axes[0].set_xticklabels(["0.005", "0.01", "0.02", "0.05", "0.1"])
+def fig_rate(panels):
+    fig, axes = plt.subplots(len(panels), 2, figsize=(7.2, 2.6 * len(panels)), squeeze=False)
+    for row, (lbl, alp, title) in enumerate(panels):
+        for col, d in enumerate([lbl, alp]):
+            ax = axes[row, col]
+            m, hw = mean_se(d, ["param_value"], "coverage")
+            ax.errorbar(m.index, m.values, yerr=hw.values, marker="o", color=OI["blue"], capsize=2,
+                        label="coverage")
+            ms_, hs_ = mean_se(d, ["param_value"], "coverage_strained")
+            ax.errorbar(ms_.index, ms_.values, yerr=hs_.values, marker="v", color=OI["sky"], capsize=2,
+                        label="coverage (strained)")
+            if col == 1:
+                ax.plot(m.index, 1 - m.index, ls="--", color=OI["grey"], label="$1-\\alpha$")
+                ax.set_xlabel("target miscoverage $\\alpha$")
+            else:
+                ax.axhline(0.9, ls="--", color=OI["grey"], label="$1-\\alpha = 0.9$")
+                ax.set_xlabel("self-report rate $r$ (per step)")
+                ax.set_xscale("log")
+                ax.set_xticks([0.005, 0.01, 0.02, 0.05, 0.1])
+                ax.set_xticklabels(["0.005", "0.01", "0.02", "0.05", "0.1"])
+            ax.set_ylabel("coverage of $\\Gamma_t$")
+            ax.set_ylim(0.5, 1.02)
+            ax.set_title(title, fontsize=8)
+            ax2 = ax.twinx()
+            mb, hb = mean_se(d, ["param_value"], "budget_ratio")
+            ax2.errorbar(mb.index, mb.values, yerr=hb.values, marker="s", color=OI["red"], capsize=2,
+                         ls=":", label="cost / budget")
+            ax2.axhline(1.0, color=OI["red"], lw=0.6, alpha=0.5)
+            ax2.set_ylim(0.6, 1.6)
+            ax2.set_ylabel("cost / budget ($B T$)")
+            ax2.spines["top"].set_visible(False)
+            h1, l1 = ax.get_legend_handles_labels()
+            h2, l2 = ax2.get_legend_handles_labels()
+            if row == 0 and col == 0:
+                ax.legend(h1 + h2, l1 + l2, frameon=False, loc="lower left", fontsize=6)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "coverage_budget_label_rate.pdf"))
     plt.close(fig)
@@ -112,7 +124,7 @@ def fig_rate(lbl, alp):
 
 def fig_drift(drift, name="drift_robustness.pdf"):
     deltas = sorted(drift["delta"].unique())
-    pols = ["CALM", "CALM-cc", "CALM-static", "DPP-plugin", "EU-lambda"]  # Gate (~37/h) is off-scale
+    pols = ["CALM", "CALM-marg", "CALM-static", "DPP-plugin", "EU-lambda"]  # Gate (~37/h) is off-scale
     fig, axes = plt.subplots(2, len(deltas), figsize=(7.2, 4.4), sharex=True, sharey="row")
     for j, dl in enumerate(deltas):
         sub = drift[drift["delta"] == dl]
@@ -140,7 +152,7 @@ def fig_drift(drift, name="drift_robustness.pdf"):
 
 def fig_receptivity(rec, name="receptivity_drift.pdf"):
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.7))
-    pols = ["CALM", "CALM-cc", "CALM-nolearn", "EU-lambda", "DPP-plugin"]
+    pols = ["CALM", "CALM-marg", "CALM-nolearn", "EU-lambda", "DPP-plugin"]
     for i, p in enumerate(pols):
         d = rec[rec["policy"] == p]
         m, hw = mean_se(d, ["day"], "value")
@@ -212,17 +224,15 @@ def main(argv=None):
     if args.dataset == "wdd":
         return main_wdd()
     main_df = pd.read_csv(os.path.join(RES, "main_daily.csv"))
-    pareto = pd.read_csv(os.path.join(RES, "pareto.csv"))
-    lbl = pd.read_csv(os.path.join(RES, "robustness_label_rate.csv"))
-    alp = pd.read_csv(os.path.join(RES, "robustness_alpha.csv"))
-    drift = pd.read_csv(os.path.join(RES, "robustness_drift.csv"))
-    rec = pd.read_csv(os.path.join(RES, "robustness_receptivity.csv"))
-    trace = pd.read_csv(os.path.join(RES, "example_trace.csv"))
-    fig_pareto(pareto, main_df)
-    fig_rate(lbl, alp)
-    fig_drift(drift)
-    fig_receptivity(rec)
-    fig_timeline(trace)
+    w = os.path.join(RES, "wdd")
+    main_w = pd.read_csv(os.path.join(w, "main_daily.csv"))
+    rd = lambda base, f: pd.read_csv(os.path.join(base, f))
+    fig_pareto([(rd(RES, "pareto.csv"), main_df, "WESAD"), (rd(w, "pareto.csv"), main_w, "Dataset 2 (WDD)")])
+    fig_rate([(rd(RES, "robustness_label_rate.csv"), rd(RES, "robustness_alpha.csv"), "WESAD"),
+              (rd(w, "robustness_label_rate.csv"), rd(w, "robustness_alpha.csv"), "Dataset 2 (WDD)")])
+    fig_drift(rd(RES, "robustness_drift.csv"))
+    fig_receptivity(rd(RES, "robustness_receptivity.csv"))
+    fig_timeline(rd(RES, "example_trace.csv"))
     print("figures written to", OUT)
 
 

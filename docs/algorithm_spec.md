@@ -57,21 +57,22 @@ Value when delivered after age d: `v*exp(-d/deadline)`; item expires (lost) when
 * True cost of action a at step t: `m_c*c0(a,s_t)*(1 + 0.1*F_t if a==INT else 1)`.
 * True uptake prob: `sigmoid(logit(p0(a,s_t)) + z) * (exp(-0.15*F_t) if a==INT else 1)`.
 * If uptake: item delivered, value realized, removed from queue. Otherwise it stays.
-* Self-report (EMA) for calibration: each step, with probability `r` (default 0.02) a
+* Self-report (EMA) for calibration: each step, with probability `r_t` (CALM: `r = 0.01` if
+  `|Gamma_t| > 1`, `kappa*r = 0.005` otherwise) a
   policy that *uses labels* asks the user for their state; costs `c_q = 0.3`
   (charged to that policy's true cost), returns true `s_t`.
 
 ## 5. CALM algorithm (proposed)
 
-State kept: calibration scores `S_cal`, ACI level `alpha_t`, ledgers `Q_t`, `H_t`,
+State kept: per-state calibration scores `S_cal^s`, per-state ACI levels `alpha^s_t`, ledgers `Q_t`, `H_t`,
 uptake counts `(A_{a,s}, N_{a,s})`, habituation estimate `F_t` (the assistant knows
 its own interruption history).
 
 At each step t:
 
-1. `pi_t = f(x_t)`.  Conformal set (LAC score `1 - pi(s)`):
-   `q_t = Quantile_{ceil((n+1)(1-alpha_t))/n}(S_cal)` (if alpha_t <= 0 -> q=+inf, full set);
-   `Gamma_t = {s : 1 - pi_t(s) <= q_t}`, always add argmax.
+1. `pi_t = f(x_t)`.  Class-conditional (Mondrian) conformal set (LAC score `1 - pi(s)`):
+   `q^s_t = Quantile_{ceil((n_s+1)(1-alpha^s_t))/n_s}(S_cal^s)` (+inf if alpha^s_t <= 0 or n_s = 0);
+   `Gamma_t = {s : 1 - pi_t(s) <= q^s_t}`, always add argmax.
    `pt_t(s) = pi_t(s) / sum_{Gamma_t} pi_t` for s in Gamma_t, else 0.
 2. Robust (conformal) cost: `chat(a) = max_{s in Gamma_t} c0(a,s) * hab(a)`, with
    `hab(INT) = 1 + 0.1 F_t`, `hab(AMB) = 1`.
@@ -89,11 +90,12 @@ At each step t:
 6. Ledgers: `Q_{t+1} = max(Q_t + chat(a_t) + c_q*1[queried] - B, 0)`
    (chat(NONE)=0); `H_{t+1} = min(max(H_t + rho*A_t - R_t, 0), H_max)`, where
    `A_t` = sum of base values of items arriving at t, `R_t` = value delivered at t.
-7. If a self-report label arrived (prob r): `err = 1[s_t not in Gamma_t]`,
-   `alpha_{t+1} = alpha_t + gamma*(alpha - err)`.
+7. Self-report requested with prob `r_t = r` if `|Gamma_t| > 1`, else `kappa*r` (targeted).
+   If a label s arrived: `err = 1[s not in Gamma_t]`, weight `w = r / r_t`,
+   `alpha^s <- alpha^s + gamma*w*(alpha - err)` (only the reported state's level moves).
 
-Defaults: `B = 0.06`, `rho = 0.5`, `V = 10`, `H_max = 50`, `alpha = 0.1`,
-`gamma = 0.05`, `r = 0.02`, `delta = 0.998`. ACI state, ledgers and uptake counts persist across the
+Defaults: `B = 0.06`, `rho = 0.5`, `V = 50`, `Q_1 = V` (warm start at unit exchange rate),
+`H_max = 50`, `alpha = 0.1`, `gamma = 0.05`, `r = 0.01`, `kappa = 0.5`, `delta = 0.998`. ACI state, ledgers and uptake counts persist across the
 D days of the same simulated user (Q/H are reset to 0 at the start of each day? NO:
 they persist; F resets each day).
 
@@ -114,12 +116,10 @@ they persist; F resets each day).
 * Ablations: `CALM-expcost` (CALM with the expected nominal cost `E_pi[c0]*hab` as the
   ledger charge; isolates the conformal charge), `CALM-noH` (H = 0), `CALM-noAMB` (INT only), `CALM-nolearn` (phat = p0),
   `CALM-oracle` (Gamma_t = {s_t}, pt = one-hot, no query cost) as an upper reference.
-* `CALM-cc` (class-conditional / Mondrian sets; added after the first dataset-2 run showed
-  that marginal misses concentrated on the strained state): calibration scores are split
-  by true state, `S_cal^s`; one ACI level `alpha^s_t` per state (all start at alpha);
-  `Gamma_t = {s : 1 - pi_t(s) <= q^s_t}` plus argmax, with
-  `q^s_t = Quantile_{ceil((n_s+1)(1-alpha^s_t))/n_s}(S_cal^s)` (+inf if alpha^s_t <= 0);
-  a self-report `s_t = s` updates only `alpha^s`. Everything else is as in CALM.
+* `CALM-marg`: marginal conformal sets with a single ACI level (shows why per-state coverage
+  matters). `CALM-uniformSR`: self-reports at rate r on every step. `CALM-coldstart`: Q_1 = 0.
+  `CALM-static` uses class-conditional split conformal sets without ACI updates or queries.
+  DPP-plugin uses the same V and warm start as CALM.
 
 ## 7. Classifier
 

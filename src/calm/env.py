@@ -35,7 +35,7 @@ HAB_DECAY = np.exp(-1.0 / 40.0)
 HAB_UPTAKE = 0.15        # uptake factor exp(-0.15 F) for INT
 HAB_COST = 0.1           # cost factor (1 + 0.1 F) for INT
 C_QUERY = 0.3
-DEFAULT_R = 0.02
+DEFAULT_R = 0.01
 
 
 def logit(p):

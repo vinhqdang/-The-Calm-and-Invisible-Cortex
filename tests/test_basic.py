@@ -25,9 +25,12 @@ def synthetic_subject(seed=0, n=400, n_days=3, subject=99):
     pi = probs(states)
     s_cal_states = rng.choice(3, size=600)
     p_cal = probs(s_cal_states)
-    s_cal = np.sort(1.0 - p_cal[np.arange(600), s_cal_states])
+    scores = 1.0 - p_cal[np.arange(600), s_cal_states]
+    s_cal = np.sort(scores)
     pi_by_day = np.broadcast_to(pi, (n_days, n, 3)).copy()
-    return SubjectInputs(subject=subject, states=states, pi_by_day=pi_by_day, s_cal=s_cal)
+    inp = SubjectInputs(subject=subject, states=states, pi_by_day=pi_by_day, s_cal=s_cal)
+    inp.s_cal_cls = [np.sort(scores[s_cal_states == k]) for k in range(3)]
+    return inp
 
 
 def test_conformal_coverage_iid():
@@ -71,7 +74,7 @@ def test_aci_static_does_not_move_and_adaptive_reacts():
 def test_ledgers_nonnegative_and_capped():
     inp = synthetic_subject()
     cfg = PolicyConfig()
-    pol = make_policy("CALM", cfg, inp.s_cal)
+    pol = make_policy("CALM", cfg, inp.s_cal, s_cal_cls=inp.s_cal_cls)
     _, trace = run_subject(pol, inp, seed=3, n_days=3, trace=True)
     Q = np.array([t["Q"] for t in trace])
     H = np.array([t["H"] for t in trace])
@@ -81,7 +84,7 @@ def test_ledgers_nonnegative_and_capped():
 
 def test_crn_arrivals_and_states_identical_across_policies():
     inp = synthetic_subject()
-    _, tr_a = run_subject(make_policy("CALM", PolicyConfig(), inp.s_cal), inp, seed=7,
+    _, tr_a = run_subject(make_policy("CALM", PolicyConfig(), inp.s_cal, s_cal_cls=inp.s_cal_cls), inp, seed=7,
                           n_days=2, trace=True)
     _, tr_b = run_subject(make_policy("Push", PolicyConfig(), inp.s_cal), inp, seed=7,
                           n_days=2, trace=True)
@@ -124,7 +127,7 @@ def test_push_respects_item_cooldown():
 
 
 def test_class_conditional_sets_cover_each_state():
-    """CALM-cc keeps long-run coverage for every state, even one the classifier
+    """CALM (class-conditional) keeps long-run coverage for every state, even one the classifier
     systematically under-scores (where a marginal set misses it far more often)."""
     rng = np.random.default_rng(3)
 
@@ -143,7 +146,7 @@ def test_class_conditional_sets_cover_each_state():
     y, p = stream(6000, 1.5)          # test stream: state 2 harder than at calibration
     cfg = PolicyConfig()
     out = {}
-    for name in ("CALM", "CALM-cc"):
+    for name in ("CALM-marg", "CALM"):
         pol = make_policy(name, cfg, s_cal, s_cal_cls=s_cls)
         hit = np.zeros(len(y), dtype=bool)
         for t in range(len(y)):
@@ -154,5 +157,5 @@ def test_class_conditional_sets_cover_each_state():
             else:
                 pol.aci.update(0 if hit[t] else 1)
         out[name] = [hit[y == k].mean() for k in range(3)]
-    assert min(out["CALM-cc"]) >= 1 - cfg.alpha - 0.03
-    assert out["CALM"][2] < out["CALM-cc"][2]
+    assert min(out["CALM"]) >= 1 - cfg.alpha - 0.03
+    assert out["CALM-marg"][2] < out["CALM"][2]

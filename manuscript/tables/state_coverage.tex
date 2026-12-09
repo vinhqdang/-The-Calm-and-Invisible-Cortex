@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Coverage of the prediction sets by true state, with the resulting spend and strained interruptions. Marginal sets (CALM-static, CALM) target $1-\alpha=0.9$ over all steps; class-conditional sets (CALM-cc) target it within each state. Mean $\pm$ sd across participants of per-participant means over 5 seeds $\times$ 5 days.}
+\caption{Coverage of the prediction sets by true state, with the resulting spend and strained interruptions. CALM and CALM-static use class-conditional sets, which target $1-\alpha=0.9$ within each state (CALM-static without recalibration); CALM-marg uses marginal sets, which target it over all steps. Mean $\pm$ sd across participants of per-participant means over 5 seeds $\times$ 5 days.}
 \label{tab:statecov}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llrrrrrr}
@@ -8,14 +8,14 @@
 Data & Policy & Cov.\ calm & Cov.\ engaged & Cov.\ strained & Spend$/B$ & Strained INT/day & Value/day \\
 \midrule
 \multirow{3}{*}{\shortstack[l]{WESAD\\($n=15$)}}
-& CALM-static & 0.939 $\pm$ 0.092 & 0.346 $\pm$ 0.343 & 0.908 $\pm$ 0.225 & 1.31 $\pm$ 0.41 & 3.13 $\pm$ 2.31 & 140.78 $\pm$ 13.75 \\
-& CALM & 0.984 $\pm$ 0.019 & 0.666 $\pm$ 0.103 & 0.977 $\pm$ 0.059 & 1.02 $\pm$ 0.19 & 1.59 $\pm$ 0.68 & 134.86 $\pm$ 12.27 \\
-& CALM-cc & 0.934 $\pm$ 0.051 & 0.937 $\pm$ 0.080 & 0.962 $\pm$ 0.063 & 0.96 $\pm$ 0.11 & 1.66 $\pm$ 0.66 & 134.17 $\pm$ 13.14 \\
+& CALM-static & 0.904 $\pm$ 0.109 & 0.834 $\pm$ 0.275 & 0.884 $\pm$ 0.267 & 1.00 $\pm$ 0.35 & 1.85 $\pm$ 1.61 & 139.49 $\pm$ 12.80 \\
+& CALM-marg & 0.980 $\pm$ 0.023 & 0.663 $\pm$ 0.093 & 0.968 $\pm$ 0.085 & 0.95 $\pm$ 0.22 & 1.25 $\pm$ 1.22 & 135.15 $\pm$ 12.04 \\
+& CALM & 0.918 $\pm$ 0.077 & 0.916 $\pm$ 0.121 & 0.945 $\pm$ 0.102 & 0.94 $\pm$ 0.16 & 1.38 $\pm$ 0.98 & 137.41 $\pm$ 12.39 \\
 \midrule
 \multirow{3}{*}{\shortstack[l]{Dataset 2 (WDD)\\($n=28$)}}
-& CALM-static & 0.941 $\pm$ 0.084 & 0.958 $\pm$ 0.071 & 0.412 $\pm$ 0.389 & 1.96 $\pm$ 0.64 & 7.27 $\pm$ 3.48 & 144.66 $\pm$ 13.89 \\
-& CALM & 0.970 $\pm$ 0.042 & 0.979 $\pm$ 0.046 & 0.713 $\pm$ 0.112 & 1.45 $\pm$ 0.28 & 4.21 $\pm$ 1.32 & 136.42 $\pm$ 12.55 \\
-& CALM-cc & 0.937 $\pm$ 0.055 & 0.955 $\pm$ 0.057 & 0.951 $\pm$ 0.065 & 0.94 $\pm$ 0.15 & 1.38 $\pm$ 1.03 & 126.52 $\pm$ 14.63 \\
+& CALM-static & 0.911 $\pm$ 0.107 & 0.933 $\pm$ 0.111 & 0.899 $\pm$ 0.229 & 0.99 $\pm$ 0.37 & 1.79 $\pm$ 2.75 & 132.56 $\pm$ 14.88 \\
+& CALM-marg & 0.967 $\pm$ 0.041 & 0.975 $\pm$ 0.047 & 0.690 $\pm$ 0.138 & 1.46 $\pm$ 0.33 & 4.29 $\pm$ 1.65 & 138.81 $\pm$ 12.78 \\
+& CALM & 0.929 $\pm$ 0.067 & 0.946 $\pm$ 0.078 & 0.945 $\pm$ 0.092 & 0.93 $\pm$ 0.20 & 1.20 $\pm$ 1.47 & 130.56 $\pm$ 14.04 \\
 \bottomrule
 \end{tabular}}
 \end{table*}

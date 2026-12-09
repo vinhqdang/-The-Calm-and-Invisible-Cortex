@@ -362,6 +362,19 @@ arXiv preprint
 \endbibitem
 
 %%% 20
+\bibitem[\protect\citeauthoryear{Vovk et~al.}{2005}]{vovk2005}
+\begin{bbook}
+\bauthor{\bsnm{Vovk}, \binits{V.}},
+\bauthor{\bsnm{Gammerman}, \binits{A.}},
+\bauthor{\bsnm{Shafer}, \binits{G.}}:
+\bbtitle{Algorithmic Learning in a Random World}.
+\bpublisher{Springer}, \blocation{???}
+(\byear{2005}).
+\doiurl{10.1007/b106715}
+\end{bbook}
+\endbibitem
+
+%%% 21
 \bibitem[\protect\citeauthoryear{Kiyani et~al.}{2025}]{kiyani2025}
 \begin{botherref}
 \oauthor{\bsnm{Kiyani}, \binits{S.}},
@@ -376,7 +389,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 21
+%%% 22
 \bibitem[\protect\citeauthoryear{Neely}{2010}]{neely2010}
 \begin{bbook}
 \bauthor{\bsnm{Neely}, \binits{M.J.}}:
@@ -388,7 +401,7 @@ arXiv preprint
 \end{bbook}
 \endbibitem
 
-%%% 22
+%%% 23
 \bibitem[\protect\citeauthoryear{Hongn et~al.}{2025}]{hongn2025}
 \begin{botherref}
 \oauthor{\bsnm{Hongn}, \binits{A.}},
@@ -404,7 +417,7 @@ Scientific Data
 \end{botherref}
 \endbibitem
 
-%%% 23
+%%% 24
 \bibitem[\protect\citeauthoryear{Horvitz et~al.}{2003}]{horvitz2003}
 \begin{barticle}
 \bauthor{\bsnm{Horvitz}, \binits{E.}},
@@ -420,7 +433,7 @@ Scientific Data
 \end{barticle}
 \endbibitem
 
-%%% 24
+%%% 25
 \bibitem[\protect\citeauthoryear{Ho and Intille}{2005}]{ho2005}
 \begin{bchapter}
 \bauthor{\bsnm{Ho}, \binits{J.}},
@@ -435,7 +448,7 @@ pp. \bfpage{909}--\blpage{918}
 \end{bchapter}
 \endbibitem
 
-%%% 25
+%%% 26
 \bibitem[\protect\citeauthoryear{Okoshi et~al.}{2015}]{okoshi2015}
 \begin{bchapter}
 \bauthor{\bsnm{Okoshi}, \binits{T.}},
@@ -454,7 +467,7 @@ pp. \bfpage{96}--\blpage{104}
 \end{bchapter}
 \endbibitem
 
-%%% 26
+%%% 27
 \bibitem[\protect\citeauthoryear{Mehrotra et~al.}{2016}]{mehrotra2016}
 \begin{bchapter}
 \bauthor{\bsnm{Mehrotra}, \binits{A.}},
@@ -471,7 +484,7 @@ pp. \bfpage{1021}--\blpage{1032}
 \end{bchapter}
 \endbibitem
 
-%%% 27
+%%% 28
 \bibitem[\protect\citeauthoryear{Pielot et~al.}{2017}]{pielot2017}
 \begin{barticle}
 \bauthor{\bsnm{Pielot}, \binits{M.}},
@@ -490,7 +503,7 @@ pp. \bfpage{1021}--\blpage{1032}
 \end{barticle}
 \endbibitem
 
-%%% 28
+%%% 29
 \bibitem[\protect\citeauthoryear{Z{\"{u}}ger et~al.}{2018}]{zuger2018}
 \begin{bchapter}
 \bauthor{\bsnm{Z{\"{u}}ger}, \binits{M.}},
@@ -506,7 +519,7 @@ pp. \bfpage{1}--\blpage{14}
 \end{bchapter}
 \endbibitem
 
-%%% 29
+%%% 30
 \bibitem[\protect\citeauthoryear{Poreba and Sobernig}{2026}]{interrupt2026emse}
 \begin{botherref}
 \oauthor{\bsnm{Poreba}, \binits{F.}},
@@ -520,7 +533,7 @@ Empirical Software Engineering
 \end{botherref}
 \endbibitem
 
-%%% 30
+%%% 31
 \bibitem[\protect\citeauthoryear{Lingler et~al.}{2026}]{lingler2026}
 \begin{bchapter}
 \bauthor{\bsnm{Lingler}, \binits{A.}},
@@ -538,7 +551,7 @@ pp. \bfpage{406}--\blpage{419}
 \end{bchapter}
 \endbibitem
 
-%%% 31
+%%% 32
 \bibitem[\protect\citeauthoryear{Dissanayake et~al.}{2026}]{dissanayake2026}
 \begin{bchapter}
 \bauthor{\bsnm{Dissanayake}, \binits{D.}},
@@ -554,7 +567,7 @@ pp. \bfpage{1}--\blpage{9}
 \end{bchapter}
 \endbibitem
 
-%%% 32
+%%% 33
 \bibitem[\protect\citeauthoryear{Zheng et~al.}{2026}]{mrnotif2026}
 \begin{barticle}
 \bauthor{\bsnm{Zheng}, \binits{J.}},
@@ -571,7 +584,7 @@ pp. \bfpage{1}--\blpage{9}
 \end{barticle}
 \endbibitem
 
-%%% 33
+%%% 34
 \bibitem[\protect\citeauthoryear{Liu et~al.}{2026}]{liu2026tgl}
 \begin{botherref}
 \oauthor{\bsnm{Liu}, \binits{X.}},
@@ -589,7 +602,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 34
+%%% 35
 \bibitem[\protect\citeauthoryear{Chen}{2026}]{chen2026speak}
 \begin{botherref}
 \oauthor{\bsnm{Chen}, \binits{B.}}:
@@ -601,7 +614,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 35
+%%% 36
 \bibitem[\protect\citeauthoryear{Beyer et~al.}{2026}]{beyer2026}
 \begin{barticle}
 \bauthor{\bsnm{Beyer}, \binits{M.}},
@@ -618,7 +631,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 36
+%%% 37
 \bibitem[\protect\citeauthoryear{B{\'{e}}rub{\'{e}}
   et~al.}{2024}]{proactiveva2024}
 \begin{barticle}
@@ -649,7 +662,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 37
+%%% 38
 \bibitem[\protect\citeauthoryear{Schmidt}{2000}]{schmidt2000}
 \begin{barticle}
 \bauthor{\bsnm{Schmidt}, \binits{A.}}:
@@ -662,7 +675,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 38
+%%% 39
 \bibitem[\protect\citeauthoryear{Fairclough}{2009}]{fairclough2009}
 \begin{barticle}
 \bauthor{\bsnm{Fairclough}, \binits{S.H.}}:
@@ -675,7 +688,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 39
+%%% 40
 \bibitem[\protect\citeauthoryear{Zander and Kothe}{2011}]{zander2011}
 \begin{barticle}
 \bauthor{\bsnm{Zander}, \binits{T.O.}},
@@ -690,7 +703,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 40
+%%% 41
 \bibitem[\protect\citeauthoryear{Gjoreski et~al.}{2017}]{gjoreski2017}
 \begin{barticle}
 \bauthor{\bsnm{Gjoreski}, \binits{M.}},
@@ -706,7 +719,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 41
+%%% 42
 \bibitem[\protect\citeauthoryear{Wickens}{2008}]{wickens2008}
 \begin{barticle}
 \bauthor{\bsnm{Wickens}, \binits{C.D.}}:
@@ -720,7 +733,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 42
+%%% 43
 \bibitem[\protect\citeauthoryear{Parasuraman et~al.}{2000}]{parasuraman2000}
 \begin{barticle}
 \bauthor{\bsnm{Parasuraman}, \binits{R.}},
@@ -736,7 +749,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 43
+%%% 44
 \bibitem[\protect\citeauthoryear{Amershi et~al.}{2019}]{amershi2019}
 \begin{bchapter}
 \bauthor{\bsnm{Amershi}, \binits{S.}},
@@ -759,19 +772,6 @@ pp. \bfpage{1}--\blpage{13}
 (\byear{2019}).
 \doiurl{10.1145/3290605.3300233}
 \end{bchapter}
-\endbibitem
-
-%%% 44
-\bibitem[\protect\citeauthoryear{Vovk et~al.}{2005}]{vovk2005}
-\begin{bbook}
-\bauthor{\bsnm{Vovk}, \binits{V.}},
-\bauthor{\bsnm{Gammerman}, \binits{A.}},
-\bauthor{\bsnm{Shafer}, \binits{G.}}:
-\bbtitle{Algorithmic Learning in a Random World}.
-\bpublisher{Springer}, \blocation{???}
-(\byear{2005}).
-\doiurl{10.1007/b106715}
-\end{bbook}
 \endbibitem
 
 %%% 45

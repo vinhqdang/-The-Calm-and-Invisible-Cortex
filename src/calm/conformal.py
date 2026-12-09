@@ -50,7 +50,8 @@ class ACI:
         self.static = bool(static)
         self.alpha = float(target)
 
-    def update(self, err):
+    def update(self, err, weight=1.0):
+        """ACI step; ``weight`` is the inverse-propensity factor r / r_t of the report."""
         if self.static:
             return
-        self.alpha = self.alpha + self.gamma * (self.target - float(err))
+        self.alpha = self.alpha + self.gamma * float(weight) * (self.target - float(err))

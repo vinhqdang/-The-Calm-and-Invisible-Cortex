@@ -32,11 +32,14 @@ COOLDOWN = 20              # steps before a heuristic re-offers the same item
 class PolicyConfig:
     B: float = 0.06
     rho: float = 0.5
-    V: float = 10.0
+    V: float = 50.0
     Hmax: float = 50.0
     alpha: float = 0.1
     gamma: float = 0.05
     delta: float = 0.998
+    q0: float = 1.0           # initial attention ledger Q_1 = q0 * V (unit exchange rate)
+    q_lo: float = 0.5         # self-report rate multiplier when Gamma_t is a singleton
+    q_hi: float = 1.0         # self-report rate multiplier when |Gamma_t| > 1
     lam: float = 1.0          # EU-lambda
     K: int = 60               # Batch-K
 
@@ -69,6 +72,11 @@ class Policy:
     def start_day(self):
         self.F = 0.0
         self.last_offer = {}
+
+    def query_rate(self, r):
+        """Probability of requesting a self-report this step (base rate r)."""
+        self._qrate = r
+        return r
 
     def _eligible(self, items, t):
         """Items not offered within the last COOLDOWN steps (heuristics only)."""
@@ -177,12 +185,17 @@ class CALMPolicy(Policy):
     oracle    : Gamma = {s_t}, one-hot pt, no query cost
     s_cal_cls : per-state calibration scores; if given, sets are class-conditional
                 (Mondrian): state s enters Gamma when 1 - pi(s) <= q_s, with one
-                ACI level per state updated only on labels of that state
+                ACI level per state updated only on labels of that state; if None,
+                sets are marginal (one ACI level), the CALM-marg ablation
+    uniform_sr: self-reports at the base rate r on every step (else targeted:
+                r * cfg.q_hi when |Gamma_t| > 1 and r * cfg.q_lo otherwise)
+    cold_start: start with an empty attention ledger (else Q_1 = cfg.q0 * V)
     """
 
     def __init__(self, cfg, name, s_cal, *, conformal=True, cost_mode="max",
                  use_H=True, use_amb=True, learn=True, aci_static=False,
-                 uses_labels=True, oracle=False, s_cal_cls=None):
+                 uses_labels=True, oracle=False, s_cal_cls=None, uniform_sr=False,
+                 cold_start=False):
         super().__init__(cfg)
         self.name = name
         self.s_cal = np.sort(np.asarray(s_cal, dtype=float))
@@ -205,6 +218,12 @@ class CALMPolicy(Policy):
         # exposures N (prior: 5 pseudo-exposures at nominal uptake p0).
         self.A = 5.0 * P0.copy()
         self.N = 5.0 * np.ones_like(P0)
+        # Uncertainty-targeted self-reports: rate q_lo*r when Gamma_t is a singleton,
+        # q_hi*r otherwise; ACI steps are inverse-propensity weighted by r / r_t.
+        self.q_lo, self.q_hi = (1.0, 1.0) if uniform_sr else (float(cfg.q_lo), float(cfg.q_hi))
+        # Warm start: initial ledger at the unit exchange rate (Q/V = 1).
+        self.Q = 0.0 if cold_start else float(cfg.q0) * cfg.V
+        self._qrate = None
         self._chat_chosen = 0.0
         self._pt = np.zeros(3)
         self.last = {}
@@ -263,6 +282,15 @@ class CALMPolicy(Policy):
         self.last["J"] = float(J.flat[flat])
         return action, obs["items"][i]["id"]
 
+    def query_rate(self, r):
+        if self.q_lo == 1.0 and self.q_hi == 1.0:
+            self._qrate = r
+        else:
+            multi = self.last_gamma is not None and self.last_gamma.sum() > 1
+            self._qrate = r * (self.q_hi if multi else self.q_lo)
+        self._r_base = r
+        return self._qrate
+
     def _on_feedback(self, fb):
         cfg = self.cfg
         a = fb["action"]
@@ -289,10 +317,13 @@ class CALMPolicy(Policy):
         if self.conformal and self.uses_labels and fb["label"] is not None:
             lab = int(fb["label"])
             err = 0 if self.last_gamma[lab] else 1
+            w = 1.0
+            if self._qrate and (self.q_lo != 1.0 or self.q_hi != 1.0):
+                w = self._r_base / self._qrate
             if self.mondrian:
-                self.aci_cls[lab].update(err)
+                self.aci_cls[lab].update(err, weight=w)
             else:
-                self.aci.update(err)
+                self.aci.update(err, weight=w)
 
 def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
     """Factory for every policy named in the spec (section 6)."""
@@ -309,30 +340,29 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
     if name == "DPP-plugin":
         return CALMPolicy(cfg, name, s_cal, conformal=False, cost_mode="expected",
                           use_H=False, learn=False, uses_labels=False)
-    if name == "CALM":
-        return CALMPolicy(cfg, name, s_cal)
-    if name == "CALM-static":
-        return CALMPolicy(cfg, name, s_cal, aci_static=True, uses_labels=False)
-    if name == "CALM-noH":
-        return CALMPolicy(cfg, name, s_cal, use_H=False)
-    if name == "CALM-noAMB":
-        return CALMPolicy(cfg, name, s_cal, use_amb=False)
-    if name == "CALM-nolearn":
-        return CALMPolicy(cfg, name, s_cal, learn=False)
-    if name == "CALM-expcost":
-        # Isolates the conformal-robust charge: identical to CALM except that the
-        # attention ledger is charged the classifier's expected nominal cost.
-        return CALMPolicy(cfg, name, s_cal, cost_mode="expected")
-    if name == "CALM-cc":
-        # Class-conditional (Mondrian) conformal sets with per-state ACI levels.
-        if s_cal_cls is None:
-            raise ValueError("CALM-cc needs per-state calibration scores")
-        return CALMPolicy(cfg, name, s_cal, s_cal_cls=s_cal_cls)
     if name == "CALM-oracle":
         return CALMPolicy(cfg, name, s_cal, oracle=True)
+    if name == "CALM-marg":
+        # Marginal conformal sets with a single ACI level (no per-state coverage).
+        return CALMPolicy(cfg, name, s_cal)
+    if s_cal_cls is None:
+        raise ValueError(f"{name} needs per-state calibration scores")
+    variants = {
+        "CALM": {},
+        "CALM-static": dict(aci_static=True, uses_labels=False),
+        "CALM-noH": dict(use_H=False),
+        "CALM-noAMB": dict(use_amb=False),
+        "CALM-nolearn": dict(learn=False),
+        # Isolates the conformal-robust charge: the ledger is charged E_pi[c0].
+        "CALM-expcost": dict(cost_mode="expected"),
+        "CALM-uniformSR": dict(uniform_sr=True),
+        "CALM-coldstart": dict(cold_start=True),
+    }
+    if name in variants:
+        return CALMPolicy(cfg, name, s_cal, s_cal_cls=s_cal_cls, **variants[name])
     raise ValueError(f"unknown policy {name}")
 
 
 MAIN_POLICIES = ["Push", "Batch-60", "Gate", "EU-lambda", "DPP-plugin", "CALM-static",
-                 "CALM", "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-expcost", "CALM-cc",
-                 "CALM-oracle"]
+                 "CALM", "CALM-marg", "CALM-uniformSR", "CALM-coldstart", "CALM-noH",
+                 "CALM-noAMB", "CALM-nolearn", "CALM-expcost", "CALM-oracle"]
