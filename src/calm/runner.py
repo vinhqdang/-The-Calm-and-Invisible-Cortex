@@ -18,15 +18,29 @@ def _cfg(**overrides):
     return PolicyConfig(**overrides)
 
 
+def subject_seed_keys(subjects):
+    """Integer SeedSequence key for every subject id.
+
+    Numeric ids (WESAD subject numbers) are their own key, so WESAD seeds are
+    unchanged. String ids (dataset 2) use their index in the sorted subject list.
+    """
+    subjects = list(subjects)
+    if all(isinstance(s, (int, np.integer)) for s in subjects):
+        return {s: int(s) for s in subjects}
+    return {s: i for i, s in enumerate(sorted(subjects))}
+
+
 def main_job(df, fold, subject_index):
     """Inputs for the main experiment for the fold's test subject."""
     j = fold.test
+    keys = subject_seed_keys(df["subject"].unique())
     return {
         "subject": j,
         "subject_index": subject_index,
         "s_cal": fold.s_cal,
-        "test_inputs": build_inputs(df, fold, j, n_days=MAX_DAYS),
-        "calib_inputs": [build_inputs(df, fold, c, n_days=MAX_DAYS) for c in fold.calib],
+        "test_inputs": build_inputs(df, fold, j, n_days=MAX_DAYS, seed_id=keys[j]),
+        "calib_inputs": [build_inputs(df, fold, c, n_days=MAX_DAYS, seed_id=keys[c])
+                         for c in fold.calib],
     }
 
 
@@ -56,11 +70,13 @@ def run_main_subject(job):
 def sweep_subject_job(df, folds_by_subject, subject, delta_list, seeds, lam_map):
     """Build every input (per drift level and seed) needed by a sweep worker."""
     fold = folds_by_subject[subject]
+    keys = subject_seed_keys(folds_by_subject.keys())
     inputs = {}
     for delta in delta_list:
         for seed in seeds:
             inputs[(delta, seed)] = build_inputs(df, fold, subject, n_days=MAX_DAYS,
-                                                 delta=delta, drift_seed=seed)
+                                                 delta=delta, drift_seed=seed,
+                                                 seed_id=keys[subject])
     return {"subject": subject, "s_cal": fold.s_cal, "inputs": inputs,
             "lam": lam_map.get(subject, 1.0)}
 

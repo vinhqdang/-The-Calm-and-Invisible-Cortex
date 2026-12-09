@@ -28,6 +28,7 @@ DRIFT_POLICIES = ["CALM", "CALM-static", "DPP-plugin", "EU-lambda", "Gate"]
 RECEPTIVITY_POLICIES = ["CALM", "CALM-nolearn", "EU-lambda", "DPP-plugin"]
 RECEPTIVITY = (0.1, -0.25)   # INT logit +0.1/day, AMB logit -0.25/day
 RECEPTIVITY_DAYS = 10
+FAMILIES = ("pareto", "label", "alpha", "drift", "receptivity")
 
 
 def pareto_tasks():
@@ -84,7 +85,14 @@ def main(argv=None):
     ap.add_argument("--features", default=os.path.join(ROOT, "data/processed/wesad_wrist_features.csv"))
     ap.add_argument("--results", default=os.path.join(ROOT, "results"))
     ap.add_argument("--procs", type=int, default=4)
+    ap.add_argument("--families", default=",".join(FAMILIES),
+                    help="comma-separated subset of: " + ",".join(FAMILIES)
+                    + " (dataset 2 uses drift,receptivity)")
     args = ap.parse_args(argv)
+    families = set(args.families.split(","))
+    unknown = families - set(FAMILIES)
+    if unknown:
+        ap.error(f"unknown sweep families: {sorted(unknown)}")
     t0 = time.time()
 
     df = pd.read_csv(args.features)
@@ -96,17 +104,18 @@ def main(argv=None):
         pd.DataFrame(rows).to_csv(os.path.join(args.results, name), index=False, float_format="%.6g")
         print(f"wrote {name} ({len(rows)} rows) at {time.time() - t0:.0f}s", flush=True)
 
+    # (family, deltas, tasks builder, output file); the order matches the WESAD run.
+    plan = [
+        ("pareto", [0.0], pareto_tasks, "pareto.csv"),
+        ("label", [0.0], label_tasks, "robustness_label_rate.csv"),
+        ("alpha", [0.0], alpha_tasks, "robustness_alpha.csv"),
+        ("drift", DRIFT_DELTAS, drift_tasks, "robustness_drift.csv"),
+        ("receptivity", [0.0], receptivity_tasks, "robustness_receptivity.csv"),
+    ]
     with mp.Pool(args.procs) as pool:
-        pareto = run_phase(pool, df, folds_by_subject, lam_map, [0.0], pareto_tasks())
-        save(pareto, "pareto.csv")
-        save(run_phase(pool, df, folds_by_subject, lam_map, [0.0], label_tasks()),
-             "robustness_label_rate.csv")
-        save(run_phase(pool, df, folds_by_subject, lam_map, [0.0], alpha_tasks()),
-             "robustness_alpha.csv")
-        save(run_phase(pool, df, folds_by_subject, lam_map, DRIFT_DELTAS, drift_tasks()),
-             "robustness_drift.csv")
-        save(run_phase(pool, df, folds_by_subject, lam_map, [0.0], receptivity_tasks()),
-             "robustness_receptivity.csv")
+        for fam, deltas, builder, name in plan:
+            if fam in families:
+                save(run_phase(pool, df, folds_by_subject, lam_map, deltas, builder()), name)
     print(f"sweeps done in {time.time() - t0:.0f}s")
 
 

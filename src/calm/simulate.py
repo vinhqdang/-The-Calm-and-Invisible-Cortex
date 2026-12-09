@@ -16,21 +16,24 @@ BUDGET = 0.06
 @dataclass
 class SubjectInputs:
     """Everything a policy may see about one subject (plus true states)."""
-    subject: int
+    subject: object           # subject id (int for WESAD, string for dataset 2)
     states: np.ndarray        # (n_windows,) true state per window
     pi_by_day: np.ndarray     # (D, n_windows, 3) classifier probabilities per day
     s_cal: np.ndarray         # LAC calibration scores (from calibration subjects)
+    seed_id: object = None    # integer key for SeedSequence (None: int(subject))
 
 
 def build_inputs(df, fold, subject, n_days=5, delta=0.0, drift_seed=0,
-                 feature_cols=FEATURE_NAMES):
+                 feature_cols=FEATURE_NAMES, seed_id=None):
     """Inputs for one subject using its fold's LOSO model.
 
     With ``delta > 0`` the drift experiment is applied: on day k the EDA/TEMP
     features are shifted by ``k * delta`` and every feature receives Gaussian
     noise with standard deviation ``delta``; probabilities are recomputed with
-    the same fold model.
+    the same fold model. ``seed_id`` is the integer used in every SeedSequence
+    key (defaults to ``int(subject)``, which is the WESAD subject number).
     """
+    key = int(subject) if seed_id is None else int(seed_id)
     sub = df[df["subject"] == subject]
     states = sub["state"].to_numpy(dtype=np.int64)
     X = sub[feature_cols].to_numpy(dtype=float)
@@ -41,13 +44,13 @@ def build_inputs(df, fold, subject, n_days=5, delta=0.0, drift_seed=0,
         shift_cols = [feature_cols.index(f) for f in EDA_TEMP_FEATURES]
         pi_by_day = np.empty((n_days, X.shape[0], 3))
         for k in range(n_days):
-            rng = np.random.default_rng(np.random.SeedSequence([int(drift_seed), int(subject), k, 5]))
+            rng = np.random.default_rng(np.random.SeedSequence([int(drift_seed), key, k, 5]))
             Xk = X.copy()
             Xk[:, shift_cols] += k * delta
             Xk += rng.normal(0.0, delta, size=X.shape)
             pi_by_day[k] = fold.model.predict_proba(Xk)
-    return SubjectInputs(subject=int(subject), states=states,
-                         pi_by_day=pi_by_day, s_cal=fold.s_cal)
+    return SubjectInputs(subject=subject, states=states, pi_by_day=pi_by_day,
+                         s_cal=fold.s_cal, seed_id=key)
 
 
 def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=False,
@@ -60,13 +63,13 @@ def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=Fa
     ``receptivity = (d_int, d_amb)`` (default off) shifts the true uptake logit
     by ``d_int * day`` for INT and ``d_amb * day`` for AMB (co-adaptation, E4).
     """
-    subject = inputs.subject
-    user = draw_user(seed, subject)
+    key = int(inputs.subject) if inputs.seed_id is None else int(inputs.seed_id)
+    user = draw_user(seed, key)
     pools = make_pools(inputs.states)
     rows, trace_rec = [], []
     prev_clip = policy.clipped_total
     for day in range(n_days):
-        ds = make_day_stream(seed, subject, day, pools, T, heterogeneity=heterogeneity)
+        ds = make_day_stream(seed, key, day, pools, T, heterogeneity=heterogeneity)
         shift_int = receptivity[0] * day
         shift_amb = receptivity[1] * day
         pi_day = inputs.pi_by_day[day]

@@ -98,6 +98,42 @@ def window_condition(label, t0):
     return cond, counts[cond] / len(seg)
 
 
+def window_features(t0, eda_w, eda_lp_w, temp_w, acc_w, mag, peak_t):
+    """The 17 raw features of one 60 s window (shared by WESAD and dataset 2).
+
+    ``t0`` is the window start on the same clock as ``peak_t`` (sorted BVP peak
+    times in seconds). ``eda_w``, ``eda_lp_w``, ``temp_w``, ``acc_w`` (n, 3) and
+    ``mag`` are the window slices of the raw EDA, 1 Hz-lowpassed EDA, TEMP, ACC
+    and ACC magnitude signals.
+    """
+    e_t = np.arange(len(eda_w)) / EDA_HZ
+    temp_t = np.arange(len(temp_w)) / TEMP_HZ
+    scr_peaks, _ = signal.find_peaks(eda_lp_w, prominence=0.02)
+
+    # IBIs from BVP peaks whose both ends lie inside the window.
+    pi0 = np.searchsorted(peak_t, t0)
+    pi1 = np.searchsorted(peak_t, t0 + WIN_S)
+    ibi = np.diff(peak_t[pi0:pi1])
+    ibi = ibi[(ibi >= MIN_IBI_S) & (ibi <= MAX_IBI_S)]
+    if len(ibi) >= 3:
+        hr_mean = 60.0 / ibi.mean()
+        ibi_sdnn = ibi.std(ddof=1)
+        ibi_rmssd = np.sqrt(np.mean(np.diff(ibi) ** 2))
+    else:
+        hr_mean = ibi_sdnn = ibi_rmssd = np.nan
+
+    return [
+        np.nanmean(eda_w), np.nanstd(eda_w), _slope(e_t, eda_w),
+        np.nanmax(eda_w) - np.nanmin(eda_w) if len(eda_w) else np.nan,
+        float(len(scr_peaks)),
+        np.nanmean(temp_w), np.nanstd(temp_w), _slope(temp_t, temp_w),
+        hr_mean, ibi_sdnn, ibi_rmssd,
+        np.nanmean(mag), np.nanstd(mag),
+        np.nanmean(acc_w[:, 0]), np.nanmean(acc_w[:, 1]), np.nanmean(acc_w[:, 2]),
+        np.percentile(mag, 95) if len(mag) else np.nan,
+    ]
+
+
 def extract_subject(sid, path):
     """Compute the raw (un-normalised) feature table for one subject."""
     d = safe_load(path)
@@ -129,39 +165,8 @@ def extract_subject(sid, path):
         e0, e1 = int(round(t0 * EDA_HZ)), int(round((t0 + WIN_S) * EDA_HZ))
         te0, te1 = int(round(t0 * TEMP_HZ)), int(round((t0 + WIN_S) * TEMP_HZ))
         a0, a1 = int(round(t0 * ACC_HZ)), int(round((t0 + WIN_S) * ACC_HZ))
-
-        eda_w = eda[e0:e1]
-        eda_lp_w = eda_lp[e0:e1]
-        e_t = np.arange(len(eda_w)) / EDA_HZ
-        temp_w = temp[te0:te1]
-        temp_t = np.arange(len(temp_w)) / TEMP_HZ
-        mag = acc_mag_all[a0:a1]
-        acc_w = acc[a0:a1]
-
-        scr_peaks, _ = signal.find_peaks(eda_lp_w, prominence=0.02)
-
-        # IBIs from BVP peaks whose both ends lie inside the window.
-        pi0 = np.searchsorted(peak_t, t0)
-        pi1 = np.searchsorted(peak_t, t0 + WIN_S)
-        ibi = np.diff(peak_t[pi0:pi1])
-        ibi = ibi[(ibi >= MIN_IBI_S) & (ibi <= MAX_IBI_S)]
-        if len(ibi) >= 3:
-            hr_mean = 60.0 / ibi.mean()
-            ibi_sdnn = ibi.std(ddof=1)
-            ibi_rmssd = np.sqrt(np.mean(np.diff(ibi) ** 2))
-        else:
-            hr_mean = ibi_sdnn = ibi_rmssd = np.nan
-
-        feats = [
-            np.nanmean(eda_w), np.nanstd(eda_w), _slope(e_t, eda_w),
-            np.nanmax(eda_w) - np.nanmin(eda_w) if len(eda_w) else np.nan,
-            float(len(scr_peaks)),
-            np.nanmean(temp_w), np.nanstd(temp_w), _slope(temp_t, temp_w),
-            hr_mean, ibi_sdnn, ibi_rmssd,
-            np.nanmean(mag), np.nanstd(mag),
-            np.nanmean(acc_w[:, 0]), np.nanmean(acc_w[:, 1]), np.nanmean(acc_w[:, 2]),
-            np.percentile(mag, 95) if len(mag) else np.nan,
-        ]
+        feats = window_features(t0, eda[e0:e1], eda_lp[e0:e1], temp[te0:te1],
+                                acc[a0:a1], acc_mag_all[a0:a1], peak_t)
         rows.append([sid, t0, cond, CONDITION_TO_STATE[cond]] + feats)
 
     del label, acc, bvp, eda, temp, eda_lp, bvp_bp, acc_mag_all

@@ -1,5 +1,17 @@
-"""LaTeX tables (manuscript/tables/) and summary CSVs (results/)."""
+"""LaTeX tables (manuscript/tables/) and summary CSVs (results/).
 
+Usage::
+
+    python experiments/make_tables.py                 # dataset 1 (WESAD), results/
+    python experiments/make_tables.py --dataset wdd   # dataset 2 (WDD), results/wdd/
+
+The WDD run writes ``wdd_main_results.tex``, ``wdd_ablation.tex`` and
+``wdd_classifier_loso.tex`` (labels tab:wdd_main, tab:wdd_ablation,
+tab:wdd_classifier), ``results/wdd/summary_main.csv``, ``results/wdd/stats_main.csv``,
+``results/wdd/summary_budget_ratio.csv`` and ``results/wdd/summary_robustness.csv``.
+"""
+
+import argparse
 import os
 import sys
 
@@ -15,6 +27,18 @@ MAIN_ORDER = ["Push", "Batch-60", "Gate", "EU-lambda", "DPP-plugin", "CALM-stati
               "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-oracle"]
 CALM_FAMILY = {"CALM", "CALM-static", "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-expcost", "CALM-oracle"}
 ABLATION = ["CALM", "CALM-expcost", "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-static", "CALM-oracle", "DPP-plugin"]
+# Dataset 2 reports every main policy, including CALM-expcost (same order as
+# calm.policies.MAIN_POLICIES).
+MAIN_ORDER_WDD = ["Push", "Batch-60", "Gate", "EU-lambda", "DPP-plugin", "CALM-static", "CALM",
+                  "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-expcost", "CALM-oracle"]
+
+DATASETS = {
+    "wesad": dict(res=RES, prefix="", head="", main_order=MAIN_ORDER, compact_classifier=False,
+                  labels=dict(main="tab:main", ablation="tab:ablation", classifier="tab:classifier")),
+    "wdd": dict(res=os.path.join(RES, "wdd"), prefix="wdd_", head="Dataset 2 (WDD, {n} participants). ",
+                main_order=MAIN_ORDER_WDD, compact_classifier=True,
+                labels=dict(main="tab:wdd_main", ablation="tab:wdd_ablation", classifier="tab:wdd_classifier")),
+}
 
 
 def holm(pvals):
@@ -61,31 +85,41 @@ def tex_escape(s):
     return s.replace("_", "\\_").replace("%", "\\%").replace("&", "\\&")
 
 
-def write(name, text):
-    if name in ("main_results.tex", "ablation.tex"):
+def write(path, name, text):
+    if name.endswith(("main_results.tex", "ablation.tex")):
         # Wide tables: full text width, scaled to fit.
         text = text.replace("\\begin{table}[t]", "\\begin{table*}[t]").replace("\\end{table}", "\\end{table*}")
         text = text.replace("\\begin{tabular}", "\\resizebox{\\textwidth}{!}{\\begin{tabular}").replace("\\end{tabular}", "\\end{tabular}}")
-    with open(os.path.join(OUT, name), "w") as fh:
+    with open(os.path.join(path, name), "w") as fh:
         fh.write(text)
     print("wrote", os.path.join("manuscript/tables", name))
 
 
-def summary_main(main):
+def counts(main):
+    return dict(n=main["subject"].nunique(), seeds=main["seed"].nunique(), days=main["day"].nunique())
+
+
+def head(ds, c):
+    return ds["head"].format(n=c["n"])
+
+
+def summary_main(main, ds):
     cols = ["value", "cost", "cost_per_hour", "net", "budget_ok", "budget_ratio", "strained_int",
             "help_ratio", "coverage", "mean_gamma", "n_int", "n_amb", "n_query"]
-    s = main.groupby("policy")[cols].mean().reindex(MAIN_ORDER)
-    s.to_csv(os.path.join(RES, "summary_main.csv"), float_format="%.4f")
+    s = main.groupby("policy")[cols].mean().reindex(ds["main_order"])
+    s.to_csv(os.path.join(ds["res"], "summary_main.csv"), float_format="%.4f")
     return s
 
 
-def main_table(main):
+def main_table(main, ds):
+    c = counts(main)
+    order = ds["main_order"]
     metrics = ["value", "cost_per_hour", "net", "strained_int", "budget_ok", "budget_ratio", "coverage", "cost"]
     ps = per_subject(main, metrics)
     calm_ps = ps[ps.policy == "CALM"].set_index("subject")
     rows, stat_rows = [], []
     pvals_net, pvals_cost = [], []
-    others = [p for p in MAIN_ORDER if p != "CALM"]
+    others = [p for p in order if p != "CALM"]
     for p in others:
         q = ps[ps.policy == p].set_index("subject")
         common = calm_ps.index.intersection(q.index)
@@ -94,9 +128,8 @@ def main_table(main):
     adj_net = holm(pvals_net)
     adj_cost = holm(pvals_cost)
     padj = {p: (adj_net[i], adj_cost[i], pvals_net[i], pvals_cost[i]) for i, p in enumerate(others)}
-    for p in MAIN_ORDER:
+    for p in order:
         q = ps[ps.policy == p]
-        cov = q["coverage"] if p in CALM_FAMILY or p == "DPP-plugin" else None
         cov_txt = "--"
         if p in CALM_FAMILY:
             cov_txt = fmt(q["coverage"].mean(), q["coverage"].std(ddof=1), 3)
@@ -115,12 +148,12 @@ def main_table(main):
             f"{fmt(100 * q['budget_ok'].mean(), 100 * q['budget_ok'].std(ddof=1), 0)} & "
             f"{fmt(q['budget_ratio'].mean(), q['budget_ratio'].std(ddof=1), 2)} & {cov_txt} & "
             f"{pn} & {pc} \\\\")
-    pd.DataFrame(stat_rows).to_csv(os.path.join(RES, "stats_main.csv"), index=False, float_format="%.4g")
+    pd.DataFrame(stat_rows).to_csv(os.path.join(ds["res"], "stats_main.csv"), index=False, float_format="%.4g")
     body = "\n".join(rows)
     tex = f"""\\begin{{table}}[t]
 \\centering
-\\caption{{Main results: 15 subjects $\\times$ 5 seeds $\\times$ 5 days. Entries are mean $\\pm$ sd across subjects of per-subject means. Value and net are per 8-hour day; cost per hour is the true attention cost (incl.\\ self-report cost). Days in budget = share of days with cost $\\le B T$; Spend$/B$ = attention spend relative to the budget, averaged within participant. Coverage is the empirical rate of $s_t\\in\\Gamma_t$ (conformal policies only). $p$: two-sided Wilcoxon signed-rank test of CALM against each policy over the 15 subjects, Holm-corrected over the 10 comparisons.}}
-\\label{{tab:main}}
+\\caption{{{head(ds, c)}Main results: {c['n']} subjects $\\times$ {c['seeds']} seeds $\\times$ {c['days']} days. Entries are mean $\\pm$ sd across subjects of per-subject means. Value and net are per 8-hour day; cost per hour is the true attention cost (incl.\\ self-report cost). Days in budget = share of days with cost $\\le B T$; Spend$/B$ = attention spend relative to the budget, averaged within participant. Coverage is the empirical rate of $s_t\\in\\Gamma_t$ (conformal policies only). $p$: two-sided Wilcoxon signed-rank test of CALM against each policy over the {c['n']} subjects, Holm-corrected over the {len(others)} comparisons.}}
+\\label{{{ds['labels']['main']}}}
 \\small
 \\begin{{tabular}}{{lrrrrrrrrr}}
 \\toprule
@@ -131,11 +164,29 @@ Policy & Value/day & Cost/h & Net/day & Strained INT/day & Days in budget (\\%) 
 \\end{{tabular}}
 \\end{{table}}
 """
-    write("main_results.tex", tex)
+    write(ds["res_tex"], ds["prefix"] + "main_results.tex", tex)
 
 
-def classifier_table():
-    t = pd.read_csv(os.path.join(RES, "classifier_loso.csv"))
+def classifier_table(ds):
+    t = pd.read_csv(os.path.join(ds["res"], "classifier_loso.csv"), dtype={"test_subject": str})
+    if ds["compact_classifier"]:
+        # Compact one-row summary: mean +- sd over subjects.
+        n = len(t)
+        tex = f"""\\begin{{table}}[t]
+\\centering
+\\caption{{{head(ds, {'n': n})}Leave-one-subject-out wrist-state classifier, summarised over {n} test subjects (mean $\\pm$ sd across subjects; three calibration and {n - 4} training subjects per fold). ECE uses 15 equal-width bins.}}
+\\label{{{ds['labels']['classifier']}}}
+\\begin{{tabular}}{{rrrr}}
+\\toprule
+Accuracy & Macro-F1 & ECE & Subjects \\\\
+\\midrule
+{fmt(t.accuracy.mean(), t.accuracy.std(ddof=1), 3)} & {fmt(t.macro_f1.mean(), t.macro_f1.std(ddof=1), 3)} & {fmt(t.ece.mean(), t.ece.std(ddof=1), 3)} & {n} \\\\
+\\bottomrule
+\\end{{tabular}}
+\\end{{table}}
+"""
+        write(ds["res_tex"], ds["prefix"] + "classifier_loso.tex", tex)
+        return
     rows = []
     for _, r in t.iterrows():
         rows.append(f"{int(r.test_subject)} & {int(r.n_windows)} & {r.accuracy:.3f} & {r.macro_f1:.3f} & {r.ece:.3f} \\\\")
@@ -146,7 +197,7 @@ def classifier_table():
     tex = f"""\\begin{{table}}[t]
 \\centering
 \\caption{{Leave-one-subject-out wrist-state classifier (test subject's windows; three calibration subjects and eleven training subjects per fold). ECE uses 15 equal-width bins.}}
-\\label{{tab:classifier}}
+\\label{{{ds['labels']['classifier']}}}
 \\begin{{tabular}}{{rrrrr}}
 \\toprule
 Test subject & Windows & Accuracy & Macro-F1 & ECE \\\\
@@ -156,10 +207,11 @@ Test subject & Windows & Accuracy & Macro-F1 & ECE \\\\
 \\end{{tabular}}
 \\end{{table}}
 """
-    write("classifier_loso.tex", tex)
+    write(ds["res_tex"], ds["prefix"] + "classifier_loso.tex", tex)
 
 
-def ablation_table(main):
+def ablation_table(main, ds):
+    c = counts(main)
     metrics = ["value", "cost_per_hour", "net", "strained_int", "budget_ratio", "coverage"]
     ps = per_subject(main[main.policy.isin(ABLATION)], metrics)
     calm = ps[ps.policy == "CALM"].set_index("subject")
@@ -167,8 +219,8 @@ def ablation_table(main):
     raw = []
     for p in others:
         q = ps[ps.policy == p].set_index("subject")
-        c = calm.index.intersection(q.index)
-        raw.append(wilcoxon_p(calm.loc[c, "net"], q.loc[c, "net"]))
+        cidx = calm.index.intersection(q.index)
+        raw.append(wilcoxon_p(calm.loc[cidx, "net"], q.loc[cidx, "net"]))
     adj = holm(raw)
     rows = []
     for p in ABLATION:
@@ -177,9 +229,9 @@ def ablation_table(main):
             dnet, pa = "--", "--"
         else:
             i = others.index(p)
-            c = calm.index.intersection(q.set_index("subject").index)
-            dnet = fmt(float((calm.loc[c, "net"] - q.set_index("subject").loc[c, "net"]).mean()),
-                       float((calm.loc[c, "net"] - q.set_index("subject").loc[c, "net"]).std(ddof=1)))
+            cidx = calm.index.intersection(q.set_index("subject").index)
+            dnet = fmt(float((calm.loc[cidx, "net"] - q.set_index("subject").loc[cidx, "net"]).mean()),
+                       float((calm.loc[cidx, "net"] - q.set_index("subject").loc[cidx, "net"]).std(ddof=1)))
             pa = fmt_p(adj[i])
         cov = fmt(q["coverage"].mean(), q["coverage"].std(ddof=1), 3) if p in CALM_FAMILY else "--"
         rows.append(f"{tex_escape(p)} & {fmt(q['value'].mean(), q['value'].std(ddof=1))} & "
@@ -189,8 +241,8 @@ def ablation_table(main):
                     f"{fmt(q['budget_ratio'].mean(), q['budget_ratio'].std(ddof=1), 2)} & {cov} \\\\")
     tex = f"""\\begin{{table}}[t]
 \\centering
-\\caption{{Ablations of CALM and the DPP-plugin baseline (same simulations as Table~\\ref{{tab:main}}). $\\Delta$Net is CALM minus the variant, mean $\\pm$ sd across subjects; $p$ is the Holm-corrected Wilcoxon p-value over the seven comparisons with CALM. Spend$/B$ is the 5-day attention spend relative to the budget, averaged within participant.}}
-\\label{{tab:ablation}}
+\\caption{{{head(ds, c)}Ablations of CALM and the DPP-plugin baseline (same simulations as Table~\\ref{{{ds['labels']['main']}}}). $\\Delta$Net is CALM minus the variant, mean $\\pm$ sd across subjects; $p$ is the Holm-corrected Wilcoxon p-value over the {len(others)} comparisons with CALM. Spend$/B$ is the 5-day attention spend relative to the budget, averaged within participant.}}
+\\label{{{ds['labels']['ablation']}}}
 \\small
 \\begin{{tabular}}{{lrrrrrrrr}}
 \\toprule
@@ -201,17 +253,94 @@ Variant & Value/day & Cost/h & Net/day & $\\Delta$Net & $p$ & Strained INT/day &
 \\end{{tabular}}
 \\end{{table}}
 """
-    write("ablation.tex", tex)
+    write(ds["res_tex"], ds["prefix"] + "ablation.tex", tex)
 
 
-def main():
-    os.makedirs(OUT, exist_ok=True)
-    main_df = pd.read_csv(os.path.join(RES, "main_daily.csv"))
-    summary = summary_main(main_df)
-    main_table(main_df)
-    classifier_table()
-    ablation_table(main_df)
+def budget_ratio_sd(main, ds):
+    """Per-subject sd of budget_ratio (sd across subjects of per-subject means)."""
+    ps = per_subject(main, ["budget_ratio"])
+    rows = []
+    for p in ["CALM", "EU-lambda", "DPP-plugin", "CALM-expcost"]:
+        q = ps[ps.policy == p]["budget_ratio"]
+        if len(q) == 0:
+            continue
+        rows.append({"policy": p, "n_subjects": len(q), "budget_ratio_mean": q.mean(),
+                     "budget_ratio_sd_across_subjects": q.std(ddof=1)})
+    out = pd.DataFrame(rows)
+    out.to_csv(os.path.join(ds["res"], "summary_budget_ratio.csv"), index=False, float_format="%.4f")
+    return out
+
+
+def robustness_summary(ds):
+    """Drift and receptivity: per-subject means, then mean/sd across subjects, plus Wilcoxon vs CALM."""
+    rows = []
+    specs = [("drift", "robustness_drift.csv", "delta"),
+             ("receptivity", "robustness_receptivity.csv", None)]
+    for exp, fname, key in specs:
+        path = os.path.join(ds["res"], fname)
+        if not os.path.isfile(path):
+            continue
+        df = pd.read_csv(path, dtype={"subject": str})
+        settings = [(f"delta={d:g}", df[df[key] == d]) for d in sorted(df[key].unique())] if key \
+            else [("d_int=0.1,d_amb=-0.25", df)]
+        for setting, sub in settings:
+            last_day = sub["day"].max()
+            pols = list(dict.fromkeys(sub["policy"]))
+            per = {}
+            for pol in pols:
+                q = sub[sub.policy == pol]
+                ps_all = q.groupby("subject")[["budget_ratio", "value", "coverage", "net"]].mean()
+                ps_last = q[q.day == last_day].groupby("subject")[["budget_ratio", "value", "coverage", "net"]].mean()
+                per[pol] = (ps_all, ps_last)
+            calm_all = per["CALM"][0] if "CALM" in per else None
+            pvals = []
+            comp = [p for p in pols if p != "CALM"]
+            for p in comp:
+                if calm_all is None:
+                    pvals.append(np.nan)
+                    continue
+                cidx = calm_all.index.intersection(per[p][0].index)
+                pvals.append(wilcoxon_p(calm_all.loc[cidx, "net"], per[p][0].loc[cidx, "net"]))
+            adj = holm(pvals)
+            padj = dict(zip(comp, adj))
+            for pol in pols:
+                ps_all, ps_last = per[pol]
+                row = {"experiment": exp, "setting": setting, "policy": pol,
+                       "n_subjects": len(ps_all), "n_days": int(sub["day"].nunique())}
+                for m in ["budget_ratio", "value", "coverage", "net"]:
+                    row[f"{m}_mean"] = ps_all[m].mean()
+                    row[f"{m}_sd"] = ps_all[m].std(ddof=1)
+                    row[f"{m}_lastday_mean"] = ps_last[m].mean()
+                row["p_net_vs_CALM_holm"] = padj.get(pol, np.nan)
+                rows.append(row)
+    out = pd.DataFrame(rows)
+    out.to_csv(os.path.join(ds["res"], "summary_robustness.csv"), index=False, float_format="%.4f")
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--dataset", choices=sorted(DATASETS), default="wesad")
+    ap.add_argument("--res", default=None, help="results directory (default: per dataset)")
+    ap.add_argument("--out", default=OUT, help="LaTeX table directory")
+    args = ap.parse_args(argv)
+    ds = dict(DATASETS[args.dataset])
+    ds["res"] = args.res or ds["res"]
+    ds["res_tex"] = args.out
+    os.makedirs(args.out, exist_ok=True)
+    main_df = pd.read_csv(os.path.join(ds["res"], "main_daily.csv"), dtype={"subject": str}
+                          if args.dataset == "wdd" else None)
+    summary = summary_main(main_df, ds)
+    main_table(main_df, ds)
+    classifier_table(ds)
+    ablation_table(main_df, ds)
     print(summary.round(3).to_string())
+    if args.dataset == "wdd":
+        print("\nPer-subject sd of budget_ratio:")
+        print(budget_ratio_sd(main_df, ds).round(3).to_string(index=False))
+        print("\nRobustness summary (wrote summary_robustness.csv):")
+        print(robustness_summary(ds).round(3).to_string(index=False))
+    return 0
 
 
 if __name__ == "__main__":

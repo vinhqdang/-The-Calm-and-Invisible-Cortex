@@ -52,12 +52,49 @@ in the specification (`docs/algorithm_spec.md`).
    pytest
    ```
 
+## Dataset 2: Wearable Device Dataset (induced stress and structured exercise)
+
+The second dataset is the *Wearable Device Dataset from Induced Stress and Structured
+Exercise Sessions* (PhysioNet, version 1.0.1, Empatica E4 wrist recordings, ODC-By).
+Download it from https://physionet.org/content/wearable-device-dataset/1.0.1/ and
+extract the archive so that the folder `Wearable_Dataset/` with its `STRESS/` and
+`AEROBIC/` sub-folders is available, for example at
+`data/raw/WDD/Wearable_Dataset`. Raw data is not part of this repository.
+
+The pipeline is the same as for WESAD, with these differences:
+
+* The 28 participants (16 from the first recording batch `S..`, 12 from the second
+  batch `f..`) are listed in `src/calm/features_wdd.py`. S02, S12, f07, f14 and
+  f15-f18 are excluded as described there.
+* States: calm = baseline and rest segments, engaged = stationary cycling (AEROBIC
+  session, from the first to the last button press), strained = TMCT and the speech
+  or arithmetic blocks. The segments are defined by button-press index in
+  `features_wdd.py`; the Stroop block of the first batch and the short speech tasks of
+  the second batch are not used.
+* Windows and the 17 features are computed by the same code as WESAD
+  (`calm.features.window_features`).
+
+Commands (run from the repository root):
+
+```bash
+python -m calm.features_wdd --root data/raw/WDD/Wearable_Dataset --out data/processed/wdd_wrist_features.csv
+python experiments/run_main.py --features data/processed/wdd_wrist_features.csv --results results/wdd
+python experiments/run_sweeps.py --features data/processed/wdd_wrist_features.csv --results results/wdd --families drift,receptivity
+python experiments/make_tables.py --dataset wdd     # manuscript/tables/wdd_*.tex, results/wdd/summary_*.csv
+python experiments/make_figures.py --dataset wdd    # manuscript/figures/wdd_*.pdf
+```
+
+`run_sweeps.py --families` selects the sweep families to run (default: all). For dataset 2
+only the drift (E3) and receptivity (E4) experiments are run; the Pareto, label-rate and
+alpha sweeps are WESAD-only.
+
 ## Layout
 
 ```
 src/calm/
   safe_pickle.py   restricted loader for WESAD pickles
   features.py      60 s / 15 s windows, 17 per-window features, per-subject z-scoring
+  features_wdd.py  dataset 2 segments, windows and features (same feature code)
   classifier.py    leave-one-subject-out HistGradientBoosting classifier, ECE, metrics
   conformal.py     split conformal sets (LAC score) and adaptive conformal inference
   env.py           day generator (semi-Markov replay), items, ground-truth user model
@@ -66,9 +103,9 @@ src/calm/
   tune.py          EU-lambda tuning on calibration subjects
   runner.py        job builders and per-subject workers for the experiments
 experiments/       run_main.py, run_sweeps.py, make_figures.py, make_tables.py
-tests/test_basic.py
-data/processed/    wesad_wrist_features.csv (committed)
-results/           CSV outputs of all experiments (committed)
+tests/test_basic.py, tests/test_features_wdd.py
+data/processed/    wesad_wrist_features.csv, wdd_wrist_features.csv (committed)
+results/           CSV outputs of all experiments (committed); results/wdd/ for dataset 2
 manuscript/        figures/ and tables/ generated from results/
 docs/algorithm_spec.md   the specification the code follows
 ```

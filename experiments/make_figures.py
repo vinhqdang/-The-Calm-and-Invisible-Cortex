@@ -1,5 +1,13 @@
-"""Figures (PDF) for the manuscript, written to manuscript/figures/."""
+"""Figures (PDF) for the manuscript, written to manuscript/figures/.
 
+Usage::
+
+    python experiments/make_figures.py                 # dataset 1 (WESAD)
+    python experiments/make_figures.py --dataset wdd   # dataset 2: wdd_drift_robustness.pdf,
+                                                       #            wdd_receptivity_drift.pdf
+"""
+
+import argparse
 import os
 import sys
 
@@ -101,7 +109,7 @@ def fig_rate(lbl, alp):
     plt.close(fig)
 
 
-def fig_drift(drift):
+def fig_drift(drift, name="drift_robustness.pdf"):
     deltas = sorted(drift["delta"].unique())
     pols = ["CALM", "CALM-static", "DPP-plugin", "EU-lambda"]  # Gate (~37/h) is off-scale
     fig, axes = plt.subplots(2, len(deltas), figsize=(7.2, 4.4), sharex=True, sharey="row")
@@ -125,11 +133,11 @@ def fig_drift(drift):
     axes[1, 0].set_ylabel("coverage of $\\Gamma_t$")
     axes[0, -1].legend(frameon=False, fontsize=7, loc="upper left", bbox_to_anchor=(1.0, 1.0))
     fig.tight_layout()
-    fig.savefig(os.path.join(OUT, "drift_robustness.pdf"))
+    fig.savefig(os.path.join(OUT, name))
     plt.close(fig)
 
 
-def fig_receptivity(rec):
+def fig_receptivity(rec, name="receptivity_drift.pdf"):
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.7))
     pols = ["CALM", "CALM-nolearn", "EU-lambda", "DPP-plugin"]
     for i, p in enumerate(pols):
@@ -147,7 +155,7 @@ def fig_receptivity(rec):
         ax.set_xlabel("day")
     axes[0].legend(frameon=False, fontsize=7)
     fig.tight_layout()
-    fig.savefig(os.path.join(OUT, "receptivity_drift.pdf"))
+    fig.savefig(os.path.join(OUT, name))
     plt.close(fig)
 
 
@@ -184,8 +192,22 @@ def fig_timeline(tr):
     plt.close(fig)
 
 
-def main():
+def main_wdd():
+    res = os.path.join(RES, "wdd")
+    drift = pd.read_csv(os.path.join(res, "robustness_drift.csv"))
+    rec = pd.read_csv(os.path.join(res, "robustness_receptivity.csv"))
+    fig_drift(drift, name="wdd_drift_robustness.pdf")
+    fig_receptivity(rec, name="wdd_receptivity_drift.pdf")
+    print("figures written to", OUT)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--dataset", choices=["wesad", "wdd"], default="wesad")
+    args = ap.parse_args(argv)
     os.makedirs(OUT, exist_ok=True)
+    if args.dataset == "wdd":
+        return main_wdd()
     main_df = pd.read_csv(os.path.join(RES, "main_daily.csv"))
     pareto = pd.read_csv(os.path.join(RES, "pareto.csv"))
     lbl = pd.read_csv(os.path.join(RES, "robustness_label_rate.csv"))
