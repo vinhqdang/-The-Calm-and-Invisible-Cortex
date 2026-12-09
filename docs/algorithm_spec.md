@@ -114,6 +114,12 @@ they persist; F resets each day).
 * Ablations: `CALM-expcost` (CALM with the expected nominal cost `E_pi[c0]*hab` as the
   ledger charge; isolates the conformal charge), `CALM-noH` (H = 0), `CALM-noAMB` (INT only), `CALM-nolearn` (phat = p0),
   `CALM-oracle` (Gamma_t = {s_t}, pt = one-hot, no query cost) as an upper reference.
+* `CALM-cc` (class-conditional / Mondrian sets; added after the first dataset-2 run showed
+  that marginal misses concentrated on the strained state): calibration scores are split
+  by true state, `S_cal^s`; one ACI level `alpha^s_t` per state (all start at alpha);
+  `Gamma_t = {s : 1 - pi_t(s) <= q^s_t}` plus argmax, with
+  `q^s_t = Quantile_{ceil((n_s+1)(1-alpha^s_t))/n_s}(S_cal^s)` (+inf if alpha^s_t <= 0);
+  a self-report `s_t = s` updates only `alpha^s`. Everything else is as in CALM.
 
 ## 7. Classifier
 

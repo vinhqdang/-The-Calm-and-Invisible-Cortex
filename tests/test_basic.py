@@ -121,3 +121,38 @@ def test_push_respects_item_cooldown():
             assert t["t"] - last.get(key, -10**9) >= COOLDOWN
             last[key] = t["t"]
     assert offers > 0
+
+
+def test_class_conditional_sets_cover_each_state():
+    """CALM-cc keeps long-run coverage for every state, even one the classifier
+    systematically under-scores (where a marginal set misses it far more often)."""
+    rng = np.random.default_rng(3)
+
+    def stream(m, hard_shift):
+        y = rng.choice(3, size=m, p=[0.5, 0.4, 0.1])
+        logits = rng.normal(0, 1, size=(m, 3))
+        boost = np.where(y == 2, 2.0 - hard_shift, 2.0)
+        logits[np.arange(m), y] += boost
+        e = np.exp(logits)
+        return y, e / e.sum(axis=1, keepdims=True)
+
+    yc, pc = stream(3000, 0.0)
+    scores = 1.0 - pc[np.arange(len(yc)), yc]
+    s_cal = np.sort(scores)
+    s_cls = [np.sort(scores[yc == k]) for k in range(3)]
+    y, p = stream(6000, 1.5)          # test stream: state 2 harder than at calibration
+    cfg = PolicyConfig()
+    out = {}
+    for name in ("CALM", "CALM-cc"):
+        pol = make_policy(name, cfg, s_cal, s_cal_cls=s_cls)
+        hit = np.zeros(len(y), dtype=bool)
+        for t in range(len(y)):
+            pol.act({"pi": p[t], "items": [], "true_state": int(y[t])})
+            hit[t] = pol.last_gamma[y[t]]
+            if pol.mondrian:
+                pol.aci_cls[y[t]].update(0 if hit[t] else 1)
+            else:
+                pol.aci.update(0 if hit[t] else 1)
+        out[name] = [hit[y == k].mean() for k in range(3)]
+    assert min(out["CALM-cc"]) >= 1 - cfg.alpha - 0.03
+    assert out["CALM"][2] < out["CALM-cc"][2]

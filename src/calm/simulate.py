@@ -80,7 +80,8 @@ def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=Fa
         acc = dict(value=0.0, cost_act=0.0, cost_q=0.0, strained=0, n_int=0, n_amb=0,
                    n_none=0, n_query=0, n_req=0, n_gate_block=0, n_arr=0, n_del=0,
                    n_exp=0, arrived=0.0, n_hi_arr=0, n_hi_del=0, lat_sum=0.0,
-                   cov_sum=0.0, gam_sum=0.0, n_gam=0, max_Q=0.0)
+                   cov_sum=0.0, gam_sum=0.0, n_gam=0, max_Q=0.0,
+                   cov_s=np.zeros(3), n_s=np.zeros(3))
         for t in range(T):
             if ds.arrive[t]:
                 c = int(ds.item_cls[t])
@@ -156,6 +157,8 @@ def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=Fa
                 acc["cov_sum"] += float(covered)
                 acc["gam_sum"] += float(gamma.sum())
                 acc["n_gam"] += 1
+                acc["cov_s"][s] += float(covered)
+                acc["n_s"][s] += 1
 
             Q_before = policy.Q
             fb = {"t": t, "action": action, "item_id": item_id, "y": y,
@@ -211,6 +214,8 @@ def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=Fa
             "high_ontime": acc["n_hi_del"] / acc["n_hi_arr"] if acc["n_hi_arr"] > 0 else np.nan,
             "coverage": cov,
             "mean_gamma": mg,
+            **{f"coverage_{nm}": (acc["cov_s"][k] / acc["n_s"][k] if acc["n_s"][k] else np.nan)
+               for k, nm in enumerate(("calm", "engaged", "strained"))},
             "latency_s": acc["lat_sum"] / acc["n_del"] if acc["n_del"] else np.nan,
             "n_int": acc["n_int"], "n_amb": acc["n_amb"], "n_none": acc["n_none"],
             "n_query": acc["n_query"], "n_query_requested": acc["n_req"],

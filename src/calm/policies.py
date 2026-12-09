@@ -175,11 +175,14 @@ class CALMPolicy(Policy):
     conformal : Gamma_t from split/ACI conformal sets (else pt = pi, DPP-style)
     cost_mode : "max" (robust, max over Gamma) or "expected" (E_pi[c0])
     oracle    : Gamma = {s_t}, one-hot pt, no query cost
+    s_cal_cls : per-state calibration scores; if given, sets are class-conditional
+                (Mondrian): state s enters Gamma when 1 - pi(s) <= q_s, with one
+                ACI level per state updated only on labels of that state
     """
 
     def __init__(self, cfg, name, s_cal, *, conformal=True, cost_mode="max",
                  use_H=True, use_amb=True, learn=True, aci_static=False,
-                 uses_labels=True, oracle=False):
+                 uses_labels=True, oracle=False, s_cal_cls=None):
         super().__init__(cfg)
         self.name = name
         self.s_cal = np.sort(np.asarray(s_cal, dtype=float))
@@ -193,6 +196,11 @@ class CALMPolicy(Policy):
         self.oracle = bool(oracle)
         self.has_gamma = self.conformal
         self.aci = ACI(cfg.alpha, cfg.gamma, static=aci_static)
+        self.mondrian = s_cal_cls is not None
+        if self.mondrian:
+            self.s_cal_cls = [np.sort(np.asarray(c, dtype=float)) for c in s_cal_cls]
+            self.aci_cls = [ACI(cfg.alpha, cfg.gamma, static=aci_static)
+                            for _ in self.s_cal_cls]
         # Uptake ratio estimator: discounted successes A and habituation-weighted
         # exposures N (prior: 5 pseudo-exposures at nominal uptake p0).
         self.A = 5.0 * P0.copy()
@@ -207,6 +215,13 @@ class CALMPolicy(Policy):
             gamma = np.zeros(3, dtype=bool)
             gamma[int(obs["true_state"])] = True
             pt = gamma.astype(float)
+        elif self.conformal and self.mondrian:
+            q = np.array([conformal_quantile(c, a.alpha)
+                          for c, a in zip(self.s_cal_cls, self.aci_cls)])
+            gamma = (1.0 - np.asarray(pi)) <= q
+            gamma[int(np.argmax(pi))] = True
+            pt = np.where(gamma, pi, 0.0)
+            pt = pt / pt.sum()
         elif self.conformal:
             q = conformal_quantile(self.s_cal, self.aci.alpha)
             gamma = conformal_set(pi, q)
@@ -272,10 +287,14 @@ class CALMPolicy(Policy):
             self.N[ai] += w * h
         # ACI update on self-report labels (spec step 7).
         if self.conformal and self.uses_labels and fb["label"] is not None:
-            err = 0 if self.last_gamma[int(fb["label"])] else 1
-            self.aci.update(err)
+            lab = int(fb["label"])
+            err = 0 if self.last_gamma[lab] else 1
+            if self.mondrian:
+                self.aci_cls[lab].update(err)
+            else:
+                self.aci.update(err)
 
-def make_policy(name, cfg, s_cal, *, lam=None, K=None):
+def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
     """Factory for every policy named in the spec (section 6)."""
     if name == "Push":
         return PushPolicy(cfg)
@@ -304,10 +323,16 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None):
         # Isolates the conformal-robust charge: identical to CALM except that the
         # attention ledger is charged the classifier's expected nominal cost.
         return CALMPolicy(cfg, name, s_cal, cost_mode="expected")
+    if name == "CALM-cc":
+        # Class-conditional (Mondrian) conformal sets with per-state ACI levels.
+        if s_cal_cls is None:
+            raise ValueError("CALM-cc needs per-state calibration scores")
+        return CALMPolicy(cfg, name, s_cal, s_cal_cls=s_cal_cls)
     if name == "CALM-oracle":
         return CALMPolicy(cfg, name, s_cal, oracle=True)
     raise ValueError(f"unknown policy {name}")
 
 
 MAIN_POLICIES = ["Push", "Batch-60", "Gate", "EU-lambda", "DPP-plugin", "CALM-static",
-                 "CALM", "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-expcost", "CALM-oracle"]
+                 "CALM", "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-expcost", "CALM-cc",
+                 "CALM-oracle"]

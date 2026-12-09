@@ -1,0 +1,25 @@
+\begin{table*}[t]
+\centering
+\caption{Dataset 2 (WDD, 28 participants). Main results: 28 subjects $\times$ 5 seeds $\times$ 5 days. Entries are mean $\pm$ sd across subjects of per-subject means. Value and net are per 8-hour day; cost per hour is the true attention cost (incl.\ self-report cost). Days in budget = share of days with cost $\le B T$; Spend$/B$ = attention spend relative to the budget, averaged within participant. Coverage is the empirical rate of $s_t\in\Gamma_t$ (conformal policies only). $p$: two-sided Wilcoxon signed-rank test of CALM against each policy over the 28 subjects, Holm-corrected over the 12 comparisons.}
+\label{tab:wdd_main}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrrrrrr}
+\toprule
+Policy & Value/day & Cost/h & Net/day & Strained INT/day & Days in budget (\%) & Spend$/B$ & Coverage & $p_{\mathrm{net}}$ & $p_{\mathrm{cost}}$ \\
+\midrule
+Push & 74.19 $\pm$ 4.55 & 108.17 $\pm$ 26.89 & -791.17 $\pm$ 215.48 & 44.50 $\pm$ 6.86 & 2 $\pm$ 3 & 15.02 $\pm$ 3.73 & -- & $<$0.001 & $<$0.001 \\
+Batch-60 & 37.08 $\pm$ 2.56 & 27.34 $\pm$ 5.89 & -181.63 $\pm$ 46.88 & 17.04 $\pm$ 2.93 & 8 $\pm$ 8 & 3.80 $\pm$ 0.82 & -- & $<$0.001 & $<$0.001 \\
+Gate & 91.34 $\pm$ 9.05 & 41.13 $\pm$ 20.14 & -237.70 $\pm$ 161.79 & 25.20 $\pm$ 14.44 & 11 $\pm$ 16 & 5.71 $\pm$ 2.80 & -- & $<$0.001 & $<$0.001 \\
+EU-lambda & 132.44 $\pm$ 15.99 & 6.63 $\pm$ 2.88 & 79.42 $\pm$ 14.73 & 0.37 $\pm$ 0.99 & 65 $\pm$ 25 & 0.92 $\pm$ 0.40 & -- & $<$0.001 & $<$0.001 \\
+DPP-plugin & 147.19 $\pm$ 13.33 & 13.16 $\pm$ 2.88 & 41.89 $\pm$ 19.73 & 4.75 $\pm$ 1.87 & 11 $\pm$ 13 & 1.83 $\pm$ 0.40 & -- & 0.003 & $<$0.001 \\
+CALM-static & 144.66 $\pm$ 13.89 & 14.10 $\pm$ 4.61 & 31.88 $\pm$ 32.67 & 7.27 $\pm$ 3.48 & 16 $\pm$ 21 & 1.96 $\pm$ 0.64 & 0.787 $\pm$ 0.134 & 0.003 & $<$0.001 \\
+CALM & 136.42 $\pm$ 12.55 & 10.47 $\pm$ 2.05 & 52.66 $\pm$ 15.73 & 4.21 $\pm$ 1.32 & 26 $\pm$ 16 & 1.45 $\pm$ 0.28 & 0.898 $\pm$ 0.026 & -- & -- \\
+CALM-cc & 126.52 $\pm$ 14.63 & 6.78 $\pm$ 1.11 & 72.27 $\pm$ 13.53 & 1.38 $\pm$ 1.03 & 64 $\pm$ 19 & 0.94 $\pm$ 0.15 & 0.947 $\pm$ 0.033 & $<$0.001 & $<$0.001 \\
+CALM-noH & 136.07 $\pm$ 12.93 & 10.28 $\pm$ 1.99 & 53.86 $\pm$ 15.24 & 3.98 $\pm$ 1.28 & 26 $\pm$ 16 & 1.43 $\pm$ 0.28 & 0.898 $\pm$ 0.026 & 0.003 & $<$0.001 \\
+CALM-noAMB & 86.07 $\pm$ 9.98 & 12.81 $\pm$ 3.21 & -16.42 $\pm$ 22.12 & 8.63 $\pm$ 3.18 & 19 $\pm$ 17 & 1.78 $\pm$ 0.45 & 0.898 $\pm$ 0.026 & $<$0.001 & $<$0.001 \\
+CALM-nolearn & 137.94 $\pm$ 12.40 & 9.67 $\pm$ 1.56 & 60.56 $\pm$ 12.95 & 2.52 $\pm$ 0.70 & 30 $\pm$ 15 & 1.34 $\pm$ 0.22 & 0.898 $\pm$ 0.026 & $<$0.001 & $<$0.001 \\
+CALM-expcost & 144.58 $\pm$ 12.72 & 14.25 $\pm$ 3.50 & 30.61 $\pm$ 24.17 & 6.70 $\pm$ 2.68 & 10 $\pm$ 13 & 1.98 $\pm$ 0.49 & 0.898 $\pm$ 0.026 & $<$0.001 & $<$0.001 \\
+CALM-oracle & 141.97 $\pm$ 12.38 & 7.35 $\pm$ 0.90 & 83.17 $\pm$ 13.74 & 2.33 $\pm$ 0.42 & 50 $\pm$ 15 & 1.02 $\pm$ 0.13 & 1.000 $\pm$ 0.000 & $<$0.001 & $<$0.001 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

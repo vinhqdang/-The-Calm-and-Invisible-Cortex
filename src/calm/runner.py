@@ -38,6 +38,7 @@ def main_job(df, fold, subject_index):
         "subject": j,
         "subject_index": subject_index,
         "s_cal": fold.s_cal,
+        "s_cal_cls": fold.s_cal_cls,
         "test_inputs": build_inputs(df, fold, j, n_days=MAX_DAYS, seed_id=keys[j]),
         "calib_inputs": [build_inputs(df, fold, c, n_days=MAX_DAYS, seed_id=keys[c])
                          for c in fold.calib],
@@ -52,7 +53,7 @@ def run_main_subject(job):
     out_rows, trace = [], []
     for name in MAIN_POLICIES:
         for seed in MAIN_SEEDS:
-            pol = make_policy(name, cfg, job["s_cal"], lam=lam)
+            pol = make_policy(name, cfg, job["s_cal"], lam=lam, s_cal_cls=job["s_cal_cls"])
             rows, _ = run_subject(pol, inp, seed, n_days=N_DAYS)
             for r in rows:
                 out_rows.append({"policy": name, "subject": job["subject"],
@@ -77,7 +78,8 @@ def sweep_subject_job(df, folds_by_subject, subject, delta_list, seeds, lam_map)
             inputs[(delta, seed)] = build_inputs(df, fold, subject, n_days=MAX_DAYS,
                                                  delta=delta, drift_seed=seed,
                                                  seed_id=keys[subject])
-    return {"subject": subject, "s_cal": fold.s_cal, "inputs": inputs,
+    return {"subject": subject, "s_cal": fold.s_cal, "s_cal_cls": fold.s_cal_cls,
+            "inputs": inputs,
             "lam": lam_map.get(subject, 1.0)}
 
 
@@ -94,7 +96,8 @@ def run_sweep_subject(args):
         for seed in t["seeds"]:
             inp = job["inputs"][(t.get("delta", 0.0), seed)]
             lam = t.get("lam", job["lam"])
-            pol = make_policy(t["policy"], cfg, job["s_cal"], lam=lam, K=t.get("K"))
+            pol = make_policy(t["policy"], cfg, job["s_cal"], lam=lam, K=t.get("K"),
+                              s_cal_cls=job["s_cal_cls"])
             rows, _ = run_subject(pol, inp, seed, n_days=t.get("n_days", N_DAYS),
                                   r=t.get("r", 0.02), receptivity=t.get("receptivity", (0.0, 0.0)))
             cfg_used = cfg

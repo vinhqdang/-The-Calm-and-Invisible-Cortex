@@ -84,6 +84,10 @@ python experiments/make_tables.py --dataset wdd     # manuscript/tables/wdd_*.te
 python experiments/make_figures.py --dataset wdd    # manuscript/figures/wdd_*.pdf
 ```
 
+The class-conditional variant `CALM-cc` is part of the main policy list and of the drift
+and receptivity sweeps on both datasets. `make_tables.py` also writes
+`manuscript/tables/state_coverage.tex` (coverage by true state on both datasets).
+
 `run_sweeps.py --families` selects the sweep families to run (default: all). For dataset 2
 only the drift (E3) and receptivity (E4) experiments are run; the Pareto, label-rate and
 alpha sweeps are WESAD-only.

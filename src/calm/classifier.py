@@ -64,6 +64,7 @@ class LOSOFold:
     probs: dict                 # subject -> (n_windows, 3) probabilities
     s_cal: np.ndarray           # sorted LAC scores on calibration windows
     metrics: dict = field(default_factory=dict)
+    s_cal_cls: list = field(default_factory=list)  # sorted LAC scores per true state
 
 
 def fit_loso(df, subjects=None, feature_cols=FEATURE_NAMES):
@@ -85,12 +86,15 @@ def fit_loso(df, subjects=None, feature_cols=FEATURE_NAMES):
         cal = df[df["subject"].isin(calib)]
         p_cal = model.predict_proba(cal[feature_cols].to_numpy())
         y_cal = cal["state"].to_numpy()
-        s_cal = np.sort(1.0 - p_cal[np.arange(len(y_cal)), y_cal])
+        scores = 1.0 - p_cal[np.arange(len(y_cal)), y_cal]
+        s_cal = np.sort(scores)
+        s_cal_cls = [np.sort(scores[y_cal == k]) for k in range(p_cal.shape[1])]
 
         te = df[df["subject"] == test]
         metrics = classification_metrics(probs[test], te["state"].to_numpy())
         folds.append(LOSOFold(test=test, calib=calib, train=train, model=model,
-                              probs=probs, s_cal=s_cal, metrics=metrics))
+                              probs=probs, s_cal=s_cal, metrics=metrics,
+                              s_cal_cls=s_cal_cls))
     return folds
 
 

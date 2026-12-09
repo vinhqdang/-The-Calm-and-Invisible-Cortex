@@ -26,6 +26,7 @@ OI = {"blue": "#0072B2", "orange": "#E69F00", "green": "#009E73", "red": "#D55E0
       "purple": "#CC79A7", "sky": "#56B4E9", "yellow": "#F0E442", "black": "#000000",
       "grey": "#7F7F7F"}
 PAL = [OI["blue"], OI["orange"], OI["green"], OI["red"], OI["purple"], OI["sky"]]
+YMAX_DRIFT = 16
 BUDGET_PER_HOUR = 0.06 * 960 / 8.0   # B * T per 8-hour day = 7.2 cost units per hour
 
 plt.rcParams.update({
@@ -111,7 +112,7 @@ def fig_rate(lbl, alp):
 
 def fig_drift(drift, name="drift_robustness.pdf"):
     deltas = sorted(drift["delta"].unique())
-    pols = ["CALM", "CALM-static", "DPP-plugin", "EU-lambda"]  # Gate (~37/h) is off-scale
+    pols = ["CALM", "CALM-cc", "CALM-static", "DPP-plugin", "EU-lambda"]  # Gate (~37/h) is off-scale
     fig, axes = plt.subplots(2, len(deltas), figsize=(7.2, 4.4), sharex=True, sharey="row")
     for j, dl in enumerate(deltas):
         sub = drift[drift["delta"] == dl]
@@ -126,7 +127,7 @@ def fig_drift(drift, name="drift_robustness.pdf"):
                                     ms=3, lw=1, capsize=1.5, label=p)
         axes[0, j].axhline(BUDGET_PER_HOUR, ls="--", color=OI["grey"], lw=0.8)
         axes[0, j].set_title(f"drift $\\delta = {dl:g}$")
-        axes[0, j].set_ylim(0, 16)
+        axes[0, j].set_ylim(0, YMAX_DRIFT)
         axes[1, j].set_ylim(0.5, 1.0)
         axes[1, j].set_xlabel("day")
     axes[0, 0].set_ylabel("cost per hour")
@@ -139,7 +140,7 @@ def fig_drift(drift, name="drift_robustness.pdf"):
 
 def fig_receptivity(rec, name="receptivity_drift.pdf"):
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.7))
-    pols = ["CALM", "CALM-nolearn", "EU-lambda", "DPP-plugin"]
+    pols = ["CALM", "CALM-cc", "CALM-nolearn", "EU-lambda", "DPP-plugin"]
     for i, p in enumerate(pols):
         d = rec[rec["policy"] == p]
         m, hw = mean_se(d, ["day"], "value")
@@ -193,6 +194,8 @@ def fig_timeline(tr):
 
 
 def main_wdd():
+    global YMAX_DRIFT
+    YMAX_DRIFT = 19
     res = os.path.join(RES, "wdd")
     drift = pd.read_csv(os.path.join(res, "robustness_drift.csv"))
     rec = pd.read_csv(os.path.join(res, "robustness_receptivity.csv"))
