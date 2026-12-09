@@ -300,10 +300,14 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None):
         return CALMPolicy(cfg, name, s_cal, use_amb=False)
     if name == "CALM-nolearn":
         return CALMPolicy(cfg, name, s_cal, learn=False)
+    if name == "CALM-expcost":
+        # Isolates the conformal-robust charge: identical to CALM except that the
+        # attention ledger is charged the classifier's expected nominal cost.
+        return CALMPolicy(cfg, name, s_cal, cost_mode="expected")
     if name == "CALM-oracle":
         return CALMPolicy(cfg, name, s_cal, oracle=True)
     raise ValueError(f"unknown policy {name}")
 
 
 MAIN_POLICIES = ["Push", "Batch-60", "Gate", "EU-lambda", "DPP-plugin", "CALM-static",
-                 "CALM", "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-oracle"]
+                 "CALM", "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-expcost", "CALM-oracle"]

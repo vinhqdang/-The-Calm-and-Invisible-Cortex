@@ -24,7 +24,7 @@ arrives (helpful), and (c) adapt to the individual user.
 * State map: baseline, meditation -> 0 calm; amusement -> 1 engaged; stress -> 2 strained.
 * Windows: 60 s length, 15 s hop, inside contiguous label segments; a window is kept
   only if >= 95 % of its 700 Hz labels equal one condition.
-* Features per window (16): EDA mean, std, slope, range, number of SCR peaks
+* Features per window (17): EDA mean, std, slope, range, number of SCR peaks
   (find_peaks on 1 Hz-lowpassed EDA, prominence 0.02); TEMP mean, std, slope;
   HR mean, IBI SDNN, IBI RMSSD (BVP peaks, distance >= 0.33 s); ACC magnitude mean, std,
   and per-axis means (x,y,z) ; ACC magnitude 95th percentile.
@@ -40,10 +40,12 @@ arrives (helpful), and (c) adapt to the individual user.
 
 ## 3. Assistance items
 
-Per step an item arrives with probability `lam = 0.05` (6 per hour). Class with
+Per step an item arrives with probability `lam_day`, drawn per (seed, subject, day) from
+Uniform(0.02, 0.10) (2.4-12 items per hour). A strain propensity `kappa_day ~ Uniform(0.5, 1.5)`
+multiplies the transition probabilities into state 2 (rows renormalised). Class with
 probs (0.5, 0.35, 0.15): low (v=1, deadline 120 steps), medium (v=3, 40), high (v=8, 20).
 Value when delivered after age d: `v*exp(-d/deadline)`; item expires (lost) when
-`d > deadline`.
+`d >= deadline`.
 
 ## 4. Ground-truth user model (used only by the simulator for outcomes)
 
@@ -62,7 +64,7 @@ Value when delivered after age d: `v*exp(-d/deadline)`; item expires (lost) when
 ## 5. CALM algorithm (proposed)
 
 State kept: calibration scores `S_cal`, ACI level `alpha_t`, ledgers `Q_t`, `H_t`,
-uptake Beta counts `(a_{a,s}, b_{a,s})`, habituation estimate `F_t` (the assistant knows
+uptake counts `(A_{a,s}, N_{a,s})`, habituation estimate `F_t` (the assistant knows
 its own interruption history).
 
 At each step t:
@@ -91,13 +93,14 @@ At each step t:
    `alpha_{t+1} = alpha_t + gamma*(alpha - err)`.
 
 Defaults: `B = 0.06`, `rho = 0.5`, `V = 10`, `H_max = 50`, `alpha = 0.1`,
-`gamma = 0.05`, `r = 0.02`. ACI state, ledgers and Beta counts persist across the
+`gamma = 0.05`, `r = 0.02`, `delta = 0.998`. ACI state, ledgers and uptake counts persist across the
 D days of the same simulated user (Q/H are reset to 0 at the start of each day? NO:
 they persist; F resets each day).
 
 ## 6. Baselines and ablations
 
-* `Push`: INT the oldest pending item every step (immediate notification).
+* `Push`: INT the oldest eligible pending item (immediate notification). Push, Batch-K
+  and Gate never re-offer an item within 20 steps of its last offer (cool-down).
 * `Batch-K`: only at steps t % K == 0 (K = 60) start a digest: INT highest-value
   pending items on consecutive steps until the queue is empty; otherwise NONE.
 * `Gate` (interruptibility classifier): argmax pi = calm and max pi >= 0.5 -> INT the
@@ -108,7 +111,8 @@ they persist; F resets each day).
 * `DPP-plugin`: CALM with expected cost `E_pi[c0]*hab` instead of conformal max,
   no help ledger (H = 0), nominal uptake p0 (no learning), no labels.
 * `CALM-static`: split conformal with fixed alpha (no ACI updates, no queries).
-* Ablations: `CALM-noH` (H = 0), `CALM-noAMB` (INT only), `CALM-nolearn` (phat = p0),
+* Ablations: `CALM-expcost` (CALM with the expected nominal cost `E_pi[c0]*hab` as the
+  ledger charge; isolates the conformal charge), `CALM-noH` (H = 0), `CALM-noAMB` (INT only), `CALM-nolearn` (phat = p0),
   `CALM-oracle` (Gamma_t = {s_t}, pt = one-hot, no query cost) as an upper reference.
 
 ## 7. Classifier
@@ -124,3 +128,8 @@ delivered value; true attention cost (incl. query cost); net utility = value - c
 interruptions during strained state; budget compliance (cost <= B*T);
 help ratio = delivered value / arrived base value; on-time delivery of high items;
 empirical coverage of Gamma (all steps); mean |Gamma|; mean delivery latency.
+
+## 9. Additional experiment
+
+E4 receptivity drift: D = 10 days; true AMB uptake logit decreases by 0.25 per day and
+INT uptake logit increases by 0.1 per day; policies CALM, CALM-nolearn, EU-lambda, DPP-plugin.

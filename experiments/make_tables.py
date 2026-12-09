@@ -13,8 +13,8 @@ OUT = os.path.join(ROOT, "manuscript", "tables")
 
 MAIN_ORDER = ["Push", "Batch-60", "Gate", "EU-lambda", "DPP-plugin", "CALM-static", "CALM",
               "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-oracle"]
-CALM_FAMILY = {"CALM", "CALM-static", "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-oracle"}
-ABLATION = ["CALM", "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-static", "CALM-oracle", "DPP-plugin"]
+CALM_FAMILY = {"CALM", "CALM-static", "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-expcost", "CALM-oracle"}
+ABLATION = ["CALM", "CALM-expcost", "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-static", "CALM-oracle", "DPP-plugin"]
 
 
 def holm(pvals):
@@ -80,7 +80,7 @@ def summary_main(main):
 
 
 def main_table(main):
-    metrics = ["value", "cost_per_hour", "net", "strained_int", "budget_ok", "help_ratio", "coverage", "cost"]
+    metrics = ["value", "cost_per_hour", "net", "strained_int", "budget_ok", "budget_ratio", "coverage", "cost"]
     ps = per_subject(main, metrics)
     calm_ps = ps[ps.policy == "CALM"].set_index("subject")
     rows, stat_rows = [], []
@@ -113,18 +113,18 @@ def main_table(main):
             f"{fmt(q['net'].mean(), q['net'].std(ddof=1))} & "
             f"{fmt(q['strained_int'].mean(), q['strained_int'].std(ddof=1))} & "
             f"{fmt(100 * q['budget_ok'].mean(), 100 * q['budget_ok'].std(ddof=1), 0)} & "
-            f"{fmt(q['help_ratio'].mean(), q['help_ratio'].std(ddof=1), 3)} & {cov_txt} & "
+            f"{fmt(q['budget_ratio'].mean(), q['budget_ratio'].std(ddof=1), 2)} & {cov_txt} & "
             f"{pn} & {pc} \\\\")
     pd.DataFrame(stat_rows).to_csv(os.path.join(RES, "stats_main.csv"), index=False, float_format="%.4g")
     body = "\n".join(rows)
     tex = f"""\\begin{{table}}[t]
 \\centering
-\\caption{{Main results: 15 subjects $\\times$ 5 seeds $\\times$ 5 days. Entries are mean $\\pm$ sd across subjects of per-subject means. Value and net are per 8-hour day; cost per hour is the true attention cost (incl.\\ self-report cost). Budget = share of days with cost $\\le B T$. Coverage is the empirical rate of $s_t\\in\\Gamma_t$ (conformal policies only). $p$: two-sided Wilcoxon signed-rank test of CALM against each policy over the 15 subjects, Holm-corrected over the 10 comparisons.}}
+\\caption{{Main results: 15 subjects $\\times$ 5 seeds $\\times$ 5 days. Entries are mean $\\pm$ sd across subjects of per-subject means. Value and net are per 8-hour day; cost per hour is the true attention cost (incl.\\ self-report cost). Days in budget = share of days with cost $\\le B T$; Spend$/B$ = attention spend relative to the budget, averaged within participant. Coverage is the empirical rate of $s_t\\in\\Gamma_t$ (conformal policies only). $p$: two-sided Wilcoxon signed-rank test of CALM against each policy over the 15 subjects, Holm-corrected over the 10 comparisons.}}
 \\label{{tab:main}}
 \\small
 \\begin{{tabular}}{{lrrrrrrrrr}}
 \\toprule
-Policy & Value/day & Cost/h & Net/day & Strained INT/day & Budget ok (\\%) & Help ratio & Coverage & $p_{{\\mathrm{{net}}}}$ & $p_{{\\mathrm{{cost}}}}$ \\\\
+Policy & Value/day & Cost/h & Net/day & Strained INT/day & Days in budget (\\%) & Spend$/B$ & Coverage & $p_{{\\mathrm{{net}}}}$ & $p_{{\\mathrm{{cost}}}}$ \\\\
 \\midrule
 {body}
 \\bottomrule
@@ -160,7 +160,7 @@ Test subject & Windows & Accuracy & Macro-F1 & ECE \\\\
 
 
 def ablation_table(main):
-    metrics = ["value", "cost_per_hour", "net", "strained_int", "budget_ok", "coverage"]
+    metrics = ["value", "cost_per_hour", "net", "strained_int", "budget_ratio", "coverage"]
     ps = per_subject(main[main.policy.isin(ABLATION)], metrics)
     calm = ps[ps.policy == "CALM"].set_index("subject")
     others = [p for p in ABLATION if p != "CALM"]
@@ -186,15 +186,15 @@ def ablation_table(main):
                     f"{fmt(q['cost_per_hour'].mean(), q['cost_per_hour'].std(ddof=1))} & "
                     f"{fmt(q['net'].mean(), q['net'].std(ddof=1))} & {dnet} & {pa} & "
                     f"{fmt(q['strained_int'].mean(), q['strained_int'].std(ddof=1))} & "
-                    f"{fmt(100 * q['budget_ok'].mean(), 100 * q['budget_ok'].std(ddof=1), 0)} & {cov} \\\\")
+                    f"{fmt(q['budget_ratio'].mean(), q['budget_ratio'].std(ddof=1), 2)} & {cov} \\\\")
     tex = f"""\\begin{{table}}[t]
 \\centering
-\\caption{{Ablations of CALM and the DPP-plugin baseline (same simulations as Table~\\ref{{tab:main}}). $\\Delta$Net is CALM minus the variant, mean $\\pm$ sd across subjects; $p$ is the Holm-corrected Wilcoxon p-value over the six comparisons with CALM.}}
+\\caption{{Ablations of CALM and the DPP-plugin baseline (same simulations as Table~\\ref{{tab:main}}). $\\Delta$Net is CALM minus the variant, mean $\\pm$ sd across subjects; $p$ is the Holm-corrected Wilcoxon p-value over the seven comparisons with CALM. Spend$/B$ is the 5-day attention spend relative to the budget, averaged within participant.}}
 \\label{{tab:ablation}}
 \\small
 \\begin{{tabular}}{{lrrrrrrrr}}
 \\toprule
-Variant & Value/day & Cost/h & Net/day & $\\Delta$Net & $p$ & Strained INT/day & Budget ok (\\%) & Coverage \\\\
+Variant & Value/day & Cost/h & Net/day & $\\Delta$Net & $p$ & Strained INT/day & Spend$/B$ & Coverage \\\\
 \\midrule
 {chr(10).join(rows)}
 \\bottomrule

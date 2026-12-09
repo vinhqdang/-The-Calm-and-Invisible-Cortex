@@ -80,3 +80,17 @@ keyed by (seed, subject, day) or (seed, subject). Arrival streams, state traject
 and uniform draws for uptake and self-reports are therefore identical across policies
 (common random numbers). The classifier and all policies are deterministic given the
 features.
+
+## Manuscript
+
+`manuscript/main.tex` uses the Springer Nature LaTeX template (`sn-jnl.cls`,
+`sn-mathphys-num.bst`) and targets the *Journal of Ambient Intelligence and Humanized
+Computing* collection "The Calm and Invisible Cortex". Build with:
+
+```bash
+cd manuscript && pdflatex main && bibtex main && pdflatex main && pdflatex main
+```
+
+Every entry in `manuscript/references.bib` has a DOI. Each DOI was resolved against
+the DOI registry (Crossref/DataCite), and the bibliographic fields were taken from the
+registry record. The resolved titles are listed in `docs/reference_verification.csv`.
