@@ -43,7 +43,7 @@ def fig_pareto(pareto, main):
               "EU-lambda": (OI["green"], "^", "EU-lambda ($\\lambda$)"), "Batch": (OI["purple"], "D", "Batch-K (K)")}
     for fam, (c, mk, lab) in styles.items():
         d = pareto[pareto["family"] == fam]
-        g = d.groupby("value").agg(cost=("cost_per_hour", "mean"), value=("value_per_hour", "mean"))
+        g = d.groupby("param_value").agg(cost=("cost_per_hour", "mean"), value=("value_per_hour", "mean"))
         g = g.sort_values("cost")
         ax.plot(g["cost"], g["value"], marker=mk, color=c, lw=1.2, ms=4, label=lab)
         for v, row in g.iterrows():
@@ -58,8 +58,9 @@ def fig_pareto(pareto, main):
             ax.annotate(name, (r["cost_per_hour"].mean(), r["value_per_hour"].mean()),
                         textcoords="offset points", xytext=(4, -8), fontsize=7)
     ax.axvline(BUDGET_PER_HOUR, ls="--", color=OI["grey"], lw=1)
-    ax.text(BUDGET_PER_HOUR, ax.get_ylim()[0], " budget $B$", fontsize=7, color=OI["grey"], va="bottom")
-    ax.set_xlabel("True attention cost per hour")
+    ax.set_xlim(0, 22)
+    ax.set_ylim(10, 19)
+    ax.set_xlabel("True attention cost per hour (zoom; budget $B$ = 7.2/h)")
     ax.set_ylabel("Delivered value per hour")
     ax.legend(frameon=False, loc="lower right")
     fig.savefig(os.path.join(OUT, "pareto.pdf"))
@@ -69,12 +70,12 @@ def fig_pareto(pareto, main):
 def fig_rate(lbl, alp):
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.8))
     for ax, d, x, xlab, target in [
-        (axes[0], lbl, "value", "Self-report rate $r$ (per step)", None),
-        (axes[1], alp, "value", "Target miscoverage $\\alpha$", None)]:
+        (axes[0], lbl, "param_value", "Self-report rate $r$ (per step)", None),
+        (axes[1], alp, "param_value", "Target miscoverage $\\alpha$", None)]:
         m, hw = mean_se(d, [x], "coverage")
         ax.errorbar(m.index, m.values, yerr=hw.values, marker="o", color=OI["blue"], capsize=2,
                     label="empirical coverage")
-        if x == "value" and ax is axes[1]:
+        if x == "param_value" and ax is axes[1]:
             ax.plot(m.index, 1 - m.index, ls="--", color=OI["grey"], label="$1-\\alpha$")
             ax.set_xlabel(xlab)
         else:
@@ -102,8 +103,8 @@ def fig_rate(lbl, alp):
 
 def fig_drift(drift):
     deltas = sorted(drift["delta"].unique())
-    pols = ["CALM", "CALM-static", "DPP-plugin", "EU-lambda", "Gate"]
-    fig, axes = plt.subplots(2, len(deltas), figsize=(7.2, 4.4), sharex=True)
+    pols = ["CALM", "CALM-static", "DPP-plugin", "EU-lambda"]  # Gate (~37/h) is off-scale
+    fig, axes = plt.subplots(2, len(deltas), figsize=(7.2, 4.4), sharex=True, sharey="row")
     for j, dl in enumerate(deltas):
         sub = drift[drift["delta"] == dl]
         for i, p in enumerate(pols):
@@ -117,6 +118,8 @@ def fig_drift(drift):
                                     ms=3, lw=1, capsize=1.5, label=p)
         axes[0, j].axhline(BUDGET_PER_HOUR, ls="--", color=OI["grey"], lw=0.8)
         axes[0, j].set_title(f"drift $\\delta = {dl:g}$")
+        axes[0, j].set_ylim(0, 16)
+        axes[1, j].set_ylim(0.5, 1.0)
         axes[1, j].set_xlabel("day")
     axes[0, 0].set_ylabel("cost per hour")
     axes[1, 0].set_ylabel("coverage of $\\Gamma_t$")
@@ -134,11 +137,12 @@ def fig_receptivity(rec):
         m, hw = mean_se(d, ["day"], "value")
         axes[0].errorbar(m.index, m.values, yerr=hw.values, marker="o", ms=3, color=PAL[i], lw=1,
                          capsize=1.5, label=p)
-        m, hw = mean_se(d, ["day"], "n_amb")
+        m, hw = mean_se(d, ["day"], "budget_ratio")
         axes[1].errorbar(m.index, m.values, yerr=hw.values, marker="o", ms=3, color=PAL[i], lw=1,
                          capsize=1.5, label=p)
     axes[0].set_ylabel("delivered value per day")
-    axes[1].set_ylabel("AMB offers per day")
+    axes[1].axhline(1.0, ls="--", color=OI["grey"], lw=1)
+    axes[1].set_ylabel("daily cost / budget $BT$")
     for ax in axes:
         ax.set_xlabel("day")
     axes[0].legend(frameon=False, fontsize=7)

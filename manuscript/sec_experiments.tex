@@ -1,0 +1,89 @@
+\input{sec_setup.tex}
+
+\section{Results}\label{sec:results}
+
+\subsection{State classifier}
+Table~\ref{tab:classifier} reports the LOSO classifier. Mean accuracy is $0.794\pm0.129$, macro-F1 $0.631\pm0.178$ and expected calibration error~\cite{guo2017} $0.188\pm0.114$, and three participants are near chance (accuracies 0.55--0.60). This is typical of cross-person wrist-based affect recognition~\cite{schmidt2018,gjoreski2017}. The miscalibration is the realistic regime that CALM is designed for: a policy that trusts $\pi_t$ will sometimes interrupt confidently at the wrong moment.
+
+\input{tables/classifier_loso.tex}
+
+\subsection{Main comparison}
+Table~\ref{tab:main} summarises 375 simulated user-days per policy. Four findings stand out.
+
+\paragraph{Heuristics are not calm.} Push, Batch-60 and Gate exceed the attention budget by factors of 15.1, 3.8 and 5.2 on average. Push and Gate interrupt strained users 44.8 and 8.3 times per day. Gate is the closest analogue to current sensing-based interruptibility systems. Its cost is dominated by days on which the classifier mistakes stress for calm, which is the failure mode that motivates set-valued estimates.
+
+\paragraph{Plug-in uncertainty breaks the budget.} DPP-plugin uses the same Lyapunov machinery as CALM but charges the classifier's \emph{expected} cost. It overspends the budget by 36.5\% on average and by up to 158\% for individual participants, with 3.1 strained interruptions per day. CALM-static uses conformal sets calibrated on other people but never recalibrates. Its empirical coverage is only $0.752$ against a nominal $0.90$, because calibration across people is not exchangeable, and it overspends by 30.5\%. CALM keeps coverage at $0.890\pm0.027$ through sparse self-reports. Its long-run spend is $1.025\,B$ including the cost of the self-reports themselves (5.7 units per day). It also halves the strained interruptions (1.59 per day; $p_{\mathrm{cost}}<0.001$ against DPP-plugin and $p=0.008$ against CALM-static). These two comparisons isolate the contribution of the conformal-robust charge (Theorem~\ref{thm:true}).
+
+\paragraph{CALM matches a tuned expected-utility rule without tuning.} EU-$\lambda$ is a strong baseline: its trade-off is tuned offline for every test participant on a separate population with the same simulator, so it effectively knows the arrival process and the budget. In-distribution it delivers 3.7\% more value than CALM (139.8 vs.\ 134.9 per day) at the same mean cost. The difference in net utility is not significant after Holm correction ($p=0.083$). However, the offline $\lambda$ transfers unevenly across people. The across-participant standard deviation of the 5-day spend-to-budget ratio is $0.565$ for EU-$\lambda$ and $0.187$ for CALM. The worst participant under EU-$\lambda$ spends $2.80\times$ the budget, against $1.39\times$ for CALM. CALM reaches comparable average performance online, with no tuning set, and with a sample-path guarantee.
+
+\paragraph{The price of calibration.} CALM-oracle knows the true state and pays for no self-reports. It reaches 139.8 value per day at the same cost. The 3.6\% gap between CALM and its oracle is roughly the share of the budget spent on self-reports (9.9\%), turned into value at the current exchange rate. This is the cost of \emph{knowing} that the assistant is calibrated, and Section~\ref{sec:sens} shows how it scales with the self-report rate.
+
+\input{tables/main_results.tex}
+
+\subsection{Ablations}
+Table~\ref{tab:ablation} isolates the components. The ambient channel matters most: without it (CALM-noAMB) delivered value falls by 35\% and the budget is exceeded by 19.6\%, because the only remaining action is expensive. This supports the calm-technology principle that assistance should move between the periphery and the centre of attention~\cite{weiser1997}. The help ledger had no material effect in this regime (CALM-noH, $\Delta$Net $=-0.64$, $p=0.064$). The ledger stayed near zero because the attention ledger, not helpfulness, was the binding constraint. Its role is a safeguard, and with CALM-noAMB, where help is scarce, it rose to a mean of 11 units. Learned uptake slightly \emph{hurt} in this stationary setting (CALM-nolearn: $+3.3$ net, $p<0.001$). Soft attribution through a mis-specified classifier adds variance when the nominal model is already right on average. Uptake learning pays off when the user changes (Section~\ref{sec:recept}).
+
+\input{tables/ablation.tex}
+
+\subsection{Value--attention trade-off}
+Figure~\ref{fig:pareto} sweeps $V$ for CALM and DPP-plugin, $\lambda$ for EU and $K$ for batching. Batching is dominated everywhere. As $V$ increases, CALM moves along a frontier that bends at the budget line, because the ledger turns any extra eagerness into deferral; its spend rises from $0.98B$ ($V=1$) to $1.30B$ ($V=100$). DPP-plugin's curve lies to the right of the budget for every $V$ (spend $1.19B$ to $1.65B$): the plug-in charge is biased, so no setting of $V$ makes it calm. Near the budget the tuned EU frontier sits slightly above CALM's, which is the price of calibration discussed above.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/pareto.pdf}
+\caption{Delivered value against true attention cost per hour (means over 15 participants $\times$ 3 seeds $\times$ 5 days). Labels give $V$ (CALM, DPP-plugin), $\lambda$ (EU) or $K$ (batch, off-scale to the right). Stars mark the main-experiment operating points; the dashed line is the budget.}
+\label{fig:pareto}
+\end{figure}
+
+\subsection{Sensitivity to the self-report rate and miscoverage}\label{sec:sens}
+Figure~\ref{fig:rate} varies $r$ and $\alpha$. Coverage stays within 0.025 of the target for every rate from one self-report every 100 minutes ($r=0.005$, about five per day) to one every 5 minutes ($r=0.1$). Fewer reports mean slower adaptation and a slightly larger spend ($1.09B$ at $r=0.005$); many reports spend attention on calibration itself ($1.13B$ at $r=0.1$, with 6.4\% less value than at $r=0.005$). The miscoverage $\alpha$ behaves as Theorem~\ref{thm:true} predicts: coverage follows $1-\alpha$ closely (0.944, 0.886, 0.789, 0.719 for $\alpha=0.05,\dots,0.3$), and the spend-to-budget ratio grows with $\alpha$ (0.93, 1.06, 1.27, 1.41). $\alpha$ is therefore a single interpretable knob that sets how strictly the attention budget is kept.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/coverage_budget_label_rate.pdf}
+\caption{Left: empirical coverage and spend-to-budget ratio against self-report rate $r$ ($\alpha=0.1$). Right: the same against the target miscoverage $\alpha$ ($r=0.02$). Error bars are 95\% intervals over participants.}
+\label{fig:rate}
+\end{figure}
+
+\subsection{Sensor drift}
+To emulate electrode drift and loosening, EDA and temperature features are shifted by $k\delta$ on day $k$, and all features receive Gaussian noise of standard deviation $\delta$ (Fig.~\ref{fig:drift}). At $\delta=0.5$, CALM-static's coverage decays from 0.72 on the first day to 0.58 on the fifth. CALM's coverage stays near 0.88, and its prediction sets grow from 1.66 to 2.11 states on average. As Proposition~\ref{prop:mono} predicts, the larger sets make CALM more reticent: its spend falls to $0.90B$, so the price of degraded sensing is paid in delivered value ($-6.9\%$) and not in the user's attention. DPP-plugin keeps overspending ($1.29B$--$1.40B$) at every drift level.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/drift_robustness.pdf}
+\caption{Sensor-drift stress test. Top: true attention cost per hour (dashed: budget). Bottom: empirical coverage of the conformal sets. Columns: drift magnitude $\delta$. Error bars are 95\% intervals over participants.}
+\label{fig:drift}
+\end{figure}
+
+\subsection{Co-adaptation under changing receptivity}\label{sec:recept}
+Finally, users adapt to the assistant. In a 10-day scenario the user's uptake logit for ambient cues drops by 0.25 per day, as users learn to ignore the periphery, and the uptake logit for interruptions rises by 0.1 per day. Here the offline-tuned EU-$\lambda$ drifts out of its operating regime: its spend grows from $1.18B$ on day 1 to $1.85B$ on day 10, averaging $1.35B$ (Fig.~\ref{fig:recept}). DPP-plugin averages $1.48B$. CALM stays at $1.09B$ throughout. Uptake learning now helps: over days 8--10, CALM delivers 10\% more value than CALM-nolearn (103.5 vs.\ 94.2 per day) at slightly lower cost. The two fixed-model baselines deliver more value than CALM in this scenario (EU 122.5, DPP 111.9 over days 8--10), but only by spending 67\% and 54\% more attention than the user's budget. Calm in the sense of Theorem~\ref{thm:true} rules that trade out.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/receptivity_drift.pdf}
+\caption{Receptivity drift (users learn to ignore ambient cues). Left: delivered value per day. Right: daily attention cost relative to the budget. Error bars are 95\% intervals over participants.}
+\label{fig:recept}
+\end{figure}
+
+\subsection{What CALM does: an example day}
+Figure~\ref{fig:timeline} shows one simulated day. CALM keeps singleton sets during long calm episodes and widens them when the classifier is unsure, mostly during engaged and strained episodes. It delivers most items through ambient cues, keeps foreground interruptions for high-value items when the attention ledger is low, and goes quiet after bursts of spending until the ledger drains.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/example_timeline.pdf}
+\caption{One simulated day for one participant under CALM: true state, prediction-set size $|\Gamma_t|$ and coverage, attention ledger $Q_t$ and help ledger $H_t$, and actions.}
+\label{fig:timeline}
+\end{figure}
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{Calm as a constraint, not a heuristic.} The main conceptual move of CALM is to treat calmness as a resource constraint on the human's attention that the system must provably respect, and to charge that resource at a price that is honest about what the system does not know about the person. The experiments show why both parts are needed. A budget with a plug-in charge (DPP-plugin) is not calm. Calibration without recalibration (CALM-static) is not calm for a new user. A well-tuned rule (EU-$\lambda$) is calm on average but not for every person, and not once the person changes.
+
+\paragraph{Transparency and control.} CALM's state is small and has a direct meaning: the attention debt $Q_t$, the help debt $H_t$, the set of states the system considers plausible, and the uptake rates it believes. These can be shown to the user (``I am holding three items because you seem busy, and I have used most of today's interruption allowance'') and set by the user: $B$ is a daily allowance, $\alpha$ how strictly it is kept, and $\rho$ how much help is owed. The collection asks for systems that are ``invisible in their integration, yet transparent in their operation''; CALM's parameters are settings a person can reason about, not opaque weights. Self-reports are a small but honest channel of human control. They are charged to the same budget they protect, so the system cannot buy calibration with unlimited user effort.
+
+\paragraph{Deployment in a distributed cortex.} CALM needs a classifier output, a sorted array of calibration scores and a few counters. It can run on the wearable while the classifier runs on the wearable or on a phone, and an edge or cloud agent proposes items. The ledger is also a natural coordination point when several agents (a calendar copilot, a health coach, a smart-home controller) share one human. All of them can be charged to one attention budget, which is a simple form of attention-aware orchestration across the ``cortex''.
+
+\paragraph{Limitations.} First, the evaluation is semi-synthetic. The physiology is real, but the costs, uptake probabilities and habituation follow a parametric model. The ordering of these quantities is grounded in interruption research, but their magnitudes are assumptions, and a field study with real assistance items is the necessary next step. Second, WESAD offers only about 30 minutes of each loaded condition per person, and the replay reuses these windows. Third, the guarantee of Theorem~\ref{thm:true} covers multiplicative cost misspecification and assumes self-reports are truthful and requested at random. Strategic or fatigued reporting would need robust variants. Fourth, uptake learning was neutral to harmful in stationary conditions and helpful only under drift. A change-detection rule that switches learning on when receptivity moves is a natural refinement. Fifth, the help ledger never bound in our regime; scenarios with scarce attention and critical items (for example medication reminders) are needed to test it. Finally, the comparison with a tuned expected-utility rule shows that CALM's advantage is robustness, not peak in-distribution value.
+
+\section{Conclusion}\label{sec:conclusion}
+We introduced CALM, which decides when, through which channel, and whether to offer proactive assistance. It combines online conformal prediction sets over the user's state, a conformal-robust attention charge, Lyapunov attention and help ledgers, and habituation-aware uptake learning. CALM keeps the true long-run attention cost within a user-set budget, up to a term controlled by the chosen miscoverage, and becomes more reticent as uncertainty about the person grows. On a replay of real wrist physiology from 15 people it kept the long-run spend within 2.5\% of the budget without offline tuning, while plug-in and statically calibrated policies overspent by 30--37\%. Its spend was three times more uniform across people than a tuned expected-utility rule, and it stayed within budget when sensors drifted or users changed how they respond. The broader point for co-intelligent ambient systems is that calmness can be engineered as a guarantee, not just designed in as a hope, so that the technology fades into the background in a measurable and controllable way.

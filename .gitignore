@@ -228,3 +228,10 @@ data/interim/
 *.pkl
 !data/processed/*.csv
 !results/*.csv
+
+# LaTeX build files
+manuscript/*.aux
+manuscript/*.blg
+manuscript/*.out
+manuscript/*.log
+manuscript/*.synctex.gz

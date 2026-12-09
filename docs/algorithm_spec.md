@@ -77,12 +77,13 @@ At each step t:
    `exp(-0.15 F_t)` for INT. Benefit `uhat_i(a) = v_i(d_i) * sum_s pt_t(s) phat(a,s)`.
 4. Score `J(i,a) = (V + H_t) * uhat_i(a) - Q_t * chat(a)`. Choose argmax over pending
    items and a in {INT, AMB}; if max J <= 0 or no items: NONE.
-5. Observe uptake y (if acted). Update the Beta counts of the chosen action with soft
-   attribution and a ratio estimator that removes the known habituation factor
-   `h = exp(-0.15 F_t)` for INT (h = 1 for AMB): first discount
-   `a_{a,.} <- delta*a_{a,.}`, `b_{a,.} <- delta*b_{a,.}` (delta = 0.995), then for s in
-   Gamma_t: `a_{a,s} += pt(s)*y`, `b_{a,s} += pt(s)*max(h - y, 0)`.
-   Priors: `a = 5*p0`, `b = 5*(1-p0)`.
+5. Observe uptake y (if acted). Update a discounted ratio estimator for the chosen
+   action with soft attribution, removing the known habituation factor
+   `h = exp(-0.15 F_t)` for INT (h = 1 for AMB): discount `A_{a,.} <- delta*A_{a,.}`,
+   `N_{a,.} <- delta*N_{a,.}` (delta = 0.998), then for s in Gamma_t:
+   `A_{a,s} += pt(s)*y`, `N_{a,s} += pt(s)*h`; `phat = clip(A/N, 0.01, 0.99)`.
+   Since E[y] = p*h, A/N is a consistent estimate of the base uptake p.
+   Priors: `A = 5*p0`, `N = 5`.
 6. Ledgers: `Q_{t+1} = max(Q_t + chat(a_t) + c_q*1[queried] - B, 0)`
    (chat(NONE)=0); `H_{t+1} = min(max(H_t + rho*A_t - R_t, 0), H_max)`, where
    `A_t` = sum of base values of items arriving at t, `R_t` = value delivered at t.

@@ -193,9 +193,10 @@ class CALMPolicy(Policy):
         self.oracle = bool(oracle)
         self.has_gamma = self.conformal
         self.aci = ACI(cfg.alpha, cfg.gamma, static=aci_static)
-        # uptake Beta counts, prior a = 5 p0, b = 5 (1 - p0)
+        # Uptake ratio estimator: discounted successes A and habituation-weighted
+        # exposures N (prior: 5 pseudo-exposures at nominal uptake p0).
         self.A = 5.0 * P0.copy()
-        self.Bc = 5.0 * (1.0 - P0)
+        self.N = 5.0 * np.ones_like(P0)
         self._chat_chosen = 0.0
         self._pt = np.zeros(3)
         self.last = {}
@@ -222,7 +223,7 @@ class CALMPolicy(Policy):
         else:
             chat = np.array([(C0[ai] @ pi) * hab[ai] for ai in range(2)])
 
-        phat = self.A / (self.A + self.Bc)
+        phat = np.clip(self.A / self.N, 0.01, 0.99)
         h_int = math.exp(-HAB_UPTAKE * self.F)
         uh = np.array([(pt * phat[0]).sum() * h_int, (pt * phat[1]).sum()])
 
@@ -264,10 +265,11 @@ class CALMPolicy(Policy):
             h = math.exp(-HAB_UPTAKE * self.F) if a == "INT" else 1.0
             y = 1.0 if fb["y"] else 0.0
             self.A[ai] *= cfg.delta
-            self.Bc[ai] *= cfg.delta
+            self.N[ai] *= cfg.delta
             w = self._pt
+            # E[y] = p * h, so sum(w*y) / sum(w*h) is a consistent ratio estimate of p.
             self.A[ai] += w * y
-            self.Bc[ai] += w * max(h - y, 0.0)
+            self.N[ai] += w * h
         # ACI update on self-report labels (spec step 7).
         if self.conformal and self.uses_labels and fb["label"] is not None:
             err = 0 if self.last_gamma[int(fb["label"])] else 1

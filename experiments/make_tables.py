@@ -62,6 +62,10 @@ def tex_escape(s):
 
 
 def write(name, text):
+    if name in ("main_results.tex", "ablation.tex"):
+        # Wide tables: full text width, scaled to fit.
+        text = text.replace("\\begin{table}[t]", "\\begin{table*}[t]").replace("\\end{table}", "\\end{table*}")
+        text = text.replace("\\begin{tabular}", "\\resizebox{\\textwidth}{!}{\\begin{tabular}").replace("\\end{tabular}", "\\end{tabular}}")
     with open(os.path.join(OUT, name), "w") as fh:
         fh.write(text)
     print("wrote", os.path.join("manuscript/tables", name))

@@ -1,0 +1,1270 @@
+%% BioMed_Central_Bib_Style_v1.01
+
+\begin{thebibliography}{68}
+% BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
+\ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
+\ifx \binits  \undefined \def \binits#1{#1}\fi
+\ifx \bauthor  \undefined \def \bauthor#1{#1}\fi
+\ifx \batitle  \undefined \def \batitle#1{#1}\fi
+\ifx \bjtitle  \undefined \def \bjtitle#1{#1}\fi
+\ifx \bvolume  \undefined \def \bvolume#1{\textbf{#1}}\fi
+\ifx \byear  \undefined \def \byear#1{#1}\fi
+\ifx \bissue  \undefined \def \bissue#1{#1}\fi
+\ifx \bfpage  \undefined \def \bfpage#1{#1}\fi
+\ifx \blpage  \undefined \def \blpage #1{#1}\fi
+\ifx \burl  \undefined \def \burl#1{\textsf{#1}}\fi
+\ifx \doiurl  \undefined \def \doiurl#1{\url{https://doi.org/#1}}\fi
+\ifx \betal  \undefined \def \betal{\textit{et al.}}\fi
+\ifx \binstitute  \undefined \def \binstitute#1{#1}\fi
+\ifx \binstitutionaled  \undefined \def \binstitutionaled#1{#1}\fi
+\ifx \bctitle  \undefined \def \bctitle#1{#1}\fi
+\ifx \beditor  \undefined \def \beditor#1{#1}\fi
+\ifx \bpublisher  \undefined \def \bpublisher#1{#1}\fi
+\ifx \bbtitle  \undefined \def \bbtitle#1{#1}\fi
+\ifx \bedition  \undefined \def \bedition#1{#1}\fi
+\ifx \bseriesno  \undefined \def \bseriesno#1{#1}\fi
+\ifx \blocation  \undefined \def \blocation#1{#1}\fi
+\ifx \bsertitle  \undefined \def \bsertitle#1{#1}\fi
+\ifx \bsnm \undefined \def \bsnm#1{#1}\fi
+\ifx \bsuffix \undefined \def \bsuffix#1{#1}\fi
+\ifx \bparticle \undefined \def \bparticle#1{#1}\fi
+\ifx \barticle \undefined \def \barticle#1{#1}\fi
+\bibcommenthead
+\ifx \bconfdate \undefined \def \bconfdate #1{#1}\fi
+\ifx \botherref \undefined \def \botherref #1{#1}\fi
+\ifx \url \undefined \def \url#1{\textsf{#1}}\fi
+\ifx \bchapter \undefined \def \bchapter#1{#1}\fi
+\ifx \bbook \undefined \def \bbook#1{#1}\fi
+\ifx \bcomment \undefined \def \bcomment#1{#1}\fi
+\ifx \oauthor \undefined \def \oauthor#1{#1}\fi
+\ifx \citeauthoryear \undefined \def \citeauthoryear#1{#1}\fi
+\ifx \endbibitem  \undefined \def \endbibitem {}\fi
+\ifx \bconflocation  \undefined \def \bconflocation#1{#1}\fi
+\ifx \arxivurl  \undefined \def \arxivurl#1{\textsf{#1}}\fi
+\csname PreBibitemsHook\endcsname
+
+%%% 1
+\bibitem[\protect\citeauthoryear{Weiser}{1991}]{weiser1991}
+\begin{barticle}
+\bauthor{\bsnm{Weiser}, \binits{M.}}:
+\batitle{The computer for the 21st century}.
+\bjtitle{Scientific American}
+\bvolume{265}(\bissue{3}),
+\bfpage{94}--\blpage{104}
+(\byear{1991})
+\doiurl{10.1038/scientificamerican0991-94}
+\end{barticle}
+\endbibitem
+
+%%% 2
+\bibitem[\protect\citeauthoryear{Weiser and Brown}{1997}]{weiser1997}
+\begin{bchapter}
+\bauthor{\bsnm{Weiser}, \binits{M.}},
+\bauthor{\bsnm{Brown}, \binits{J.S.}}:
+\bctitle{The coming age of calm technology}.
+In: \bbtitle{Beyond Calculation},
+pp. \bfpage{75}--\blpage{85}.
+\bpublisher{Springer}, \blocation{???}
+(\byear{1997}).
+\doiurl{10.1007/978-1-4612-0685-9_6}
+\end{bchapter}
+\endbibitem
+
+%%% 3
+\bibitem[\protect\citeauthoryear{Sienkiewicz and Indurkhya}{2025}]{calmhri2025}
+\begin{bchapter}
+\bauthor{\bsnm{Sienkiewicz}, \binits{B.}},
+\bauthor{\bsnm{Indurkhya}, \binits{B.}}:
+\bctitle{Equanimity in hri: Applying calm technology principles to human-robot
+  interaction}.
+In: \bbtitle{Lecture Notes in Computer Science},
+pp. \bfpage{488}--\blpage{499}.
+\bpublisher{Springer}, \blocation{???}
+(\byear{2025}).
+\doiurl{10.1007/978-981-96-3525-2_41}
+\end{bchapter}
+\endbibitem
+
+%%% 4
+\bibitem[\protect\citeauthoryear{Hubenschmid
+  et~al.}{2026}]{ambientanalytics2026}
+\begin{barticle}
+\bauthor{\bsnm{Hubenschmid}, \binits{S.}},
+\bauthor{\bsnm{Srinivasan}, \binits{A.}},
+\bauthor{\bsnm{Elmqvist}, \binits{N.}},
+\bauthor{\bsnm{Schmalstieg}, \binits{D.}},
+\bauthor{\bsnm{Sedlmair}, \binits{M.}}:
+\batitle{Ambient analytics: Calm technology for immersive visualization and
+  sensemaking}.
+\bjtitle{IEEE Computer Graphics and Applications}
+\bvolume{46}(\bissue{3}),
+\bfpage{110}--\blpage{117}
+(\byear{2026})
+\doiurl{10.1109/MCG.2026.3667291}
+\end{barticle}
+\endbibitem
+
+%%% 5
+\bibitem[\protect\citeauthoryear{Lu et~al.}{2024}]{lu2025proactive}
+\begin{botherref}
+\oauthor{\bsnm{Lu}, \binits{Y.}},
+\oauthor{\bsnm{Yang}, \binits{S.}},
+\oauthor{\bsnm{Qian}, \binits{C.}},
+\oauthor{\bsnm{Chen}, \binits{G.}},
+\oauthor{\bsnm{Luo}, \binits{Q.}},
+\oauthor{\bsnm{Wu}, \binits{Y.}},
+\oauthor{\bsnm{Wang}, \binits{H.}},
+\oauthor{\bsnm{Cong}, \binits{X.}},
+\oauthor{\bsnm{Zhang}, \binits{Z.}},
+\oauthor{\bsnm{Lin}, \binits{Y.}},
+\oauthor{\bsnm{Liu}, \binits{W.}},
+\oauthor{\bsnm{Wang}, \binits{Y.}},
+\oauthor{\bsnm{Liu}, \binits{Z.}},
+\oauthor{\bsnm{Liu}, \binits{F.}},
+\oauthor{\bsnm{Sun}, \binits{M.}}:
+Proactive Agent: Shifting LLM Agents from Reactive Responses to Active
+  Assistance.
+arXiv preprint
+(2024).
+\doiurl{10.48550/arXiv.2410.12361}
+\end{botherref}
+\endbibitem
+
+%%% 6
+\bibitem[\protect\citeauthoryear{Pu et~al.}{2025}]{pu2025}
+\begin{bchapter}
+\bauthor{\bsnm{Pu}, \binits{K.}},
+\bauthor{\bsnm{Zhang}, \binits{T.}},
+\bauthor{\bsnm{Sendhilnathan}, \binits{N.}},
+\bauthor{\bsnm{Freitag}, \binits{S.}},
+\bauthor{\bsnm{Sodhi}, \binits{R.}},
+\bauthor{\bsnm{Jonker}, \binits{T.R.}}:
+\bctitle{Promemassist: Exploring timely proactive assistance through working
+  memory modeling in multi-modal wearable devices}.
+In: \bbtitle{Proceedings of the 38th Annual ACM Symposium on User Interface
+  Software and Technology},
+pp. \bfpage{1}--\blpage{19}
+(\byear{2025}).
+\doiurl{10.1145/3746059.3747770}
+\end{bchapter}
+\endbibitem
+
+%%% 7
+\bibitem[\protect\citeauthoryear{Tang et~al.}{2026}]{proagentbench2026}
+\begin{botherref}
+\oauthor{\bsnm{Tang}, \binits{Y.}},
+\oauthor{\bsnm{Tang}, \binits{H.}},
+\oauthor{\bsnm{Cao}, \binits{T.}},
+\oauthor{\bsnm{Nguyen}, \binits{L.}},
+\oauthor{\bsnm{Zhang}, \binits{A.}},
+\oauthor{\bsnm{Cao}, \binits{X.}},
+\oauthor{\bsnm{Liu}, \binits{C.}},
+\oauthor{\bsnm{Ding}, \binits{W.}},
+\oauthor{\bsnm{Li}, \binits{Y.}}:
+ProAgentBench: Evaluating LLM Agents for Proactive Assistance with Real-World
+  Data.
+arXiv preprint
+(2026).
+\doiurl{10.48550/arXiv.2602.04482}
+\end{botherref}
+\endbibitem
+
+%%% 8
+\bibitem[\protect\citeauthoryear{Adamczyk and Bailey}{2004}]{adamczyk2004}
+\begin{bchapter}
+\bauthor{\bsnm{Adamczyk}, \binits{P.D.}},
+\bauthor{\bsnm{Bailey}, \binits{B.P.}}:
+\bctitle{If not now, when?}
+In: \bbtitle{Proceedings of the SIGCHI Conference on Human Factors in Computing
+  Systems},
+pp. \bfpage{271}--\blpage{278}
+(\byear{2004}).
+\doiurl{10.1145/985692.985727}
+\end{bchapter}
+\endbibitem
+
+%%% 9
+\bibitem[\protect\citeauthoryear{Iqbal and Bailey}{2008}]{iqbal2008}
+\begin{bchapter}
+\bauthor{\bsnm{Iqbal}, \binits{S.T.}},
+\bauthor{\bsnm{Bailey}, \binits{B.P.}}:
+\bctitle{Effects of intelligent notification management on users and their
+  tasks}.
+In: \bbtitle{Proceedings of the SIGCHI Conference on Human Factors in Computing
+  Systems},
+pp. \bfpage{93}--\blpage{102}
+(\byear{2008}).
+\doiurl{10.1145/1357054.1357070}
+\end{bchapter}
+\endbibitem
+
+%%% 10
+\bibitem[\protect\citeauthoryear{Mark et~al.}{2008}]{mark2008}
+\begin{bchapter}
+\bauthor{\bsnm{Mark}, \binits{G.}},
+\bauthor{\bsnm{Gudith}, \binits{D.}},
+\bauthor{\bsnm{Klocke}, \binits{U.}}:
+\bctitle{The cost of interrupted work}.
+In: \bbtitle{Proceedings of the SIGCHI Conference on Human Factors in Computing
+  Systems},
+pp. \bfpage{107}--\blpage{110}
+(\byear{2008}).
+\doiurl{10.1145/1357054.1357072}
+\end{bchapter}
+\endbibitem
+
+%%% 11
+\bibitem[\protect\citeauthoryear{Ancker et~al.}{2017}]{ancker2017}
+\begin{botherref}
+\oauthor{\bsnm{Ancker}, \binits{J.S.}},
+\oauthor{\bsnm{Edwards}, \binits{A.}},
+\oauthor{\bsnm{Nosal}, \binits{S.}},
+\oauthor{\bsnm{Hauser}, \binits{D.}},
+\oauthor{\bsnm{Mauer}, \binits{E.}},
+\oauthor{\bsnm{Kaushal}, \binits{R.}}:
+Effects of workload, work complexity, and repeated alerts on alert fatigue in a
+  clinical decision support system.
+BMC Medical Informatics and Decision Making
+\textbf{17}(1)
+(2017)
+\doiurl{10.1186/s12911-017-0430-8}
+\end{botherref}
+\endbibitem
+
+%%% 12
+\bibitem[\protect\citeauthoryear{An}{2026}]{an2026}
+\begin{botherref}
+\oauthor{\bsnm{An}, \binits{T.}}:
+When Should the Agent Speak? A Survey of Intervention Timing for Always-On AI
+  Assistants.
+Zenodo
+(2026).
+\doiurl{10.5281/zenodo.21438396}
+\end{botherref}
+\endbibitem
+
+%%% 13
+\bibitem[\protect\citeauthoryear{Kosch et~al.}{2023}]{kosch2023}
+\begin{barticle}
+\bauthor{\bsnm{Kosch}, \binits{T.}},
+\bauthor{\bsnm{Karolus}, \binits{J.}},
+\bauthor{\bsnm{Zagermann}, \binits{J.}},
+\bauthor{\bsnm{Reiterer}, \binits{H.}},
+\bauthor{\bsnm{Schmidt}, \binits{A.}},
+\bauthor{\bsnm{Wo{\'{z}}niak}, \binits{P.W.}}:
+\batitle{A survey on measuring cognitive workload in human-computer
+  interaction}.
+\bjtitle{ACM Computing Surveys}
+\bvolume{55}(\bissue{13s}),
+\bfpage{1}--\blpage{39}
+(\byear{2023})
+\doiurl{10.1145/3582272}
+\end{barticle}
+\endbibitem
+
+%%% 14
+\bibitem[\protect\citeauthoryear{Schmidt et~al.}{2018}]{schmidt2018}
+\begin{bchapter}
+\bauthor{\bsnm{Schmidt}, \binits{P.}},
+\bauthor{\bsnm{Reiss}, \binits{A.}},
+\bauthor{\bsnm{Duerichen}, \binits{R.}},
+\bauthor{\bsnm{Marberger}, \binits{C.}},
+\bauthor{\bsnm{Van~Laerhoven}, \binits{K.}}:
+\bctitle{Introducing wesad, a multimodal dataset for wearable stress and affect
+  detection}.
+In: \bbtitle{Proceedings of the 20th ACM International Conference on Multimodal
+  Interaction},
+pp. \bfpage{400}--\blpage{408}
+(\byear{2018}).
+\doiurl{10.1145/3242969.3242985}
+\end{bchapter}
+\endbibitem
+
+%%% 15
+\bibitem[\protect\citeauthoryear{Horvitz}{1999}]{horvitz1999}
+\begin{bchapter}
+\bauthor{\bsnm{Horvitz}, \binits{E.}}:
+\bctitle{Principles of mixed-initiative user interfaces}.
+In: \bbtitle{Proceedings of the SIGCHI Conference on Human Factors in Computing
+  Systems the CHI Is the Limit - CHI '99},
+pp. \bfpage{159}--\blpage{166}
+(\byear{1999}).
+\doiurl{10.1145/302979.303030}
+\end{bchapter}
+\endbibitem
+
+%%% 16
+\bibitem[\protect\citeauthoryear{Zhang et~al.}{2026}]{zhang2026ask}
+\begin{botherref}
+\oauthor{\bsnm{Zhang}, \binits{X.}},
+\oauthor{\bsnm{Rezaeian}, \binits{A.H.}},
+\oauthor{\bsnm{Ballesteros}, \binits{M.}},
+\oauthor{\bsnm{Sun}, \binits{W.}},
+\oauthor{\bsnm{Geyer}, \binits{W.}},
+\oauthor{\bsnm{Chilton}, \binits{L.B.}},
+\oauthor{\bsnm{Yu}, \binits{Z.}},
+\oauthor{\bsnm{Benajiba}, \binits{Y.}},
+\oauthor{\bsnm{Roth}, \binits{D.}}:
+Ask Less, Ask Better: Allocating User Attention in Proactive LLM Agents with
+  Interruption Budgets.
+arXiv preprint
+(2026).
+\doiurl{10.48550/arXiv.2610.24411}
+\end{botherref}
+\endbibitem
+
+%%% 17
+\bibitem[\protect\citeauthoryear{Nikolaidis et~al.}{2017}]{nikolaidis2017}
+\begin{bchapter}
+\bauthor{\bsnm{Nikolaidis}, \binits{S.}},
+\bauthor{\bsnm{Zhu}, \binits{Y.X.}},
+\bauthor{\bsnm{Hsu}, \binits{D.}},
+\bauthor{\bsnm{Srinivasa}, \binits{S.}}:
+\bctitle{Human-robot mutual adaptation in shared autonomy}.
+In: \bbtitle{Proceedings of the 2017 ACM/IEEE International Conference on
+  Human-Robot Interaction},
+pp. \bfpage{294}--\blpage{302}
+(\byear{2017}).
+\doiurl{10.1145/2909824.3020252}
+\end{bchapter}
+\endbibitem
+
+%%% 18
+\bibitem[\protect\citeauthoryear{Mladin et~al.}{2026}]{mladin2026}
+\begin{barticle}
+\bauthor{\bsnm{Mladin}, \binits{N.C.}},
+\bauthor{\bsnm{Rad}, \binits{D.}},
+\bauthor{\bsnm{Coman}, \binits{D.{\c{S}}.}},
+\bauthor{\bsnm{Popescu}, \binits{M.G.}},
+\bauthor{\bsnm{Felea}, \binits{M.I.}},
+\bauthor{\bsnm{Marcu}, \binits{R.}},
+\bauthor{\bsnm{Rad}, \binits{G.}}:
+\batitle{Algorithmic habituation: A neurocognitive and systems-based framework
+  for human--ai co-adaptation}.
+\bjtitle{Brain Sciences}
+\bvolume{16}(\bissue{5}),
+\bfpage{473}
+(\byear{2026})
+\doiurl{10.3390/brainsci16050473}
+\end{barticle}
+\endbibitem
+
+%%% 19
+\bibitem[\protect\citeauthoryear{Gibbs and Cand{\`{e}}s}{2021}]{gibbs2021}
+\begin{botherref}
+\oauthor{\bsnm{Gibbs}, \binits{I.}},
+\oauthor{\bsnm{Cand{\`{e}}s}, \binits{E.}}:
+Adaptive Conformal Inference Under Distribution Shift.
+arXiv preprint
+(2021).
+\doiurl{10.48550/arXiv.2106.00170}
+\end{botherref}
+\endbibitem
+
+%%% 20
+\bibitem[\protect\citeauthoryear{Kiyani et~al.}{2025}]{kiyani2025}
+\begin{botherref}
+\oauthor{\bsnm{Kiyani}, \binits{S.}},
+\oauthor{\bsnm{Pappas}, \binits{G.}},
+\oauthor{\bsnm{Roth}, \binits{A.}},
+\oauthor{\bsnm{Hassani}, \binits{H.}}:
+Decision Theoretic Foundations for Conformal Prediction: Optimal Uncertainty
+  Quantification for Risk-Averse Agents.
+arXiv preprint
+(2025).
+\doiurl{10.48550/arXiv.2502.02561}
+\end{botherref}
+\endbibitem
+
+%%% 21
+\bibitem[\protect\citeauthoryear{Neely}{2010}]{neely2010}
+\begin{bbook}
+\bauthor{\bsnm{Neely}, \binits{M.J.}}:
+\bbtitle{Stochastic Network Optimization with Application to Communication and
+  Queueing Systems}.
+\bpublisher{Springer}, \blocation{???}
+(\byear{2010}).
+\doiurl{10.2200/S00271ED1V01Y201006CNT007}
+\end{bbook}
+\endbibitem
+
+%%% 22
+\bibitem[\protect\citeauthoryear{Horvitz et~al.}{2003}]{horvitz2003}
+\begin{barticle}
+\bauthor{\bsnm{Horvitz}, \binits{E.}},
+\bauthor{\bsnm{Kadie}, \binits{C.}},
+\bauthor{\bsnm{Paek}, \binits{T.}},
+\bauthor{\bsnm{Hovel}, \binits{D.}}:
+\batitle{Models of attention in computing and communication}.
+\bjtitle{Communications of the ACM}
+\bvolume{46}(\bissue{3}),
+\bfpage{52}--\blpage{59}
+(\byear{2003})
+\doiurl{10.1145/636772.636798}
+\end{barticle}
+\endbibitem
+
+%%% 23
+\bibitem[\protect\citeauthoryear{Ho and Intille}{2005}]{ho2005}
+\begin{bchapter}
+\bauthor{\bsnm{Ho}, \binits{J.}},
+\bauthor{\bsnm{Intille}, \binits{S.S.}}:
+\bctitle{Using context-aware computing to reduce the perceived burden of
+  interruptions from mobile devices}.
+In: \bbtitle{Proceedings of the SIGCHI Conference on Human Factors in Computing
+  Systems},
+pp. \bfpage{909}--\blpage{918}
+(\byear{2005}).
+\doiurl{10.1145/1054972.1055100}
+\end{bchapter}
+\endbibitem
+
+%%% 24
+\bibitem[\protect\citeauthoryear{Okoshi et~al.}{2015}]{okoshi2015}
+\begin{bchapter}
+\bauthor{\bsnm{Okoshi}, \binits{T.}},
+\bauthor{\bsnm{Ramos}, \binits{J.}},
+\bauthor{\bsnm{Nozaki}, \binits{H.}},
+\bauthor{\bsnm{Nakazawa}, \binits{J.}},
+\bauthor{\bsnm{Dey}, \binits{A.K.}},
+\bauthor{\bsnm{Tokuda}, \binits{H.}}:
+\bctitle{Attelia: Reducing user's cognitive load due to interruptive
+  notifications on smart phones}.
+In: \bbtitle{2015 IEEE International Conference on Pervasive Computing and
+  Communications (PerCom)},
+pp. \bfpage{96}--\blpage{104}
+(\byear{2015}).
+\doiurl{10.1109/PERCOM.2015.7146515}
+\end{bchapter}
+\endbibitem
+
+%%% 25
+\bibitem[\protect\citeauthoryear{Mehrotra et~al.}{2016}]{mehrotra2016}
+\begin{bchapter}
+\bauthor{\bsnm{Mehrotra}, \binits{A.}},
+\bauthor{\bsnm{Pejovic}, \binits{V.}},
+\bauthor{\bsnm{Vermeulen}, \binits{J.}},
+\bauthor{\bsnm{Hendley}, \binits{R.}},
+\bauthor{\bsnm{Musolesi}, \binits{M.}}:
+\bctitle{My phone and me}.
+In: \bbtitle{Proceedings of the 2016 CHI Conference on Human Factors in
+  Computing Systems},
+pp. \bfpage{1021}--\blpage{1032}
+(\byear{2016}).
+\doiurl{10.1145/2858036.2858566}
+\end{bchapter}
+\endbibitem
+
+%%% 26
+\bibitem[\protect\citeauthoryear{Pielot et~al.}{2017}]{pielot2017}
+\begin{barticle}
+\bauthor{\bsnm{Pielot}, \binits{M.}},
+\bauthor{\bsnm{Cardoso}, \binits{B.}},
+\bauthor{\bsnm{Katevas}, \binits{K.}},
+\bauthor{\bsnm{Serr{\`{a}}}, \binits{J.}},
+\bauthor{\bsnm{Matic}, \binits{A.}},
+\bauthor{\bsnm{Oliver}, \binits{N.}}:
+\batitle{Beyond interruptibility}.
+\bjtitle{Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous
+  Technologies}
+\bvolume{1}(\bissue{3}),
+\bfpage{1}--\blpage{25}
+(\byear{2017})
+\doiurl{10.1145/3130956}
+\end{barticle}
+\endbibitem
+
+%%% 27
+\bibitem[\protect\citeauthoryear{Z{\"{u}}ger et~al.}{2018}]{zuger2018}
+\begin{bchapter}
+\bauthor{\bsnm{Z{\"{u}}ger}, \binits{M.}},
+\bauthor{\bsnm{M{\"{u}}ller}, \binits{S.C.}},
+\bauthor{\bsnm{Meyer}, \binits{A.N.}},
+\bauthor{\bsnm{Fritz}, \binits{T.}}:
+\bctitle{Sensing interruptibility in the office}.
+In: \bbtitle{Proceedings of the 2018 CHI Conference on Human Factors in
+  Computing Systems},
+pp. \bfpage{1}--\blpage{14}
+(\byear{2018}).
+\doiurl{10.1145/3173574.3174165}
+\end{bchapter}
+\endbibitem
+
+%%% 28
+\bibitem[\protect\citeauthoryear{Poreba and Sobernig}{2026}]{interrupt2026emse}
+\begin{botherref}
+\oauthor{\bsnm{Poreba}, \binits{F.}},
+\oauthor{\bsnm{Sobernig}, \binits{S.}}:
+Interruptibility of software developers and its prediction using
+  psycho-physiological sensors: a replication.
+Empirical Software Engineering
+\textbf{31}(3)
+(2026)
+\doiurl{10.1007/s10664-025-10739-6}
+\end{botherref}
+\endbibitem
+
+%%% 29
+\bibitem[\protect\citeauthoryear{Lingler et~al.}{2026}]{lingler2026}
+\begin{bchapter}
+\bauthor{\bsnm{Lingler}, \binits{A.}},
+\bauthor{\bsnm{Frijns}, \binits{H.A.}},
+\bauthor{\bsnm{Boess}, \binits{L.}},
+\bauthor{\bsnm{Murziakova}, \binits{N.}},
+\bauthor{\bsnm{Wintersberger}, \binits{P.}}:
+\bctitle{Using llms to model notification timing from context-sensitive
+  features}.
+In: \bbtitle{Proceedings of the Augmented Humans International Conference
+  2026},
+pp. \bfpage{406}--\blpage{419}
+(\byear{2026}).
+\doiurl{10.1145/3795011.3795067}
+\end{bchapter}
+\endbibitem
+
+%%% 30
+\bibitem[\protect\citeauthoryear{Dissanayake et~al.}{2026}]{dissanayake2026}
+\begin{bchapter}
+\bauthor{\bsnm{Dissanayake}, \binits{D.}},
+\bauthor{\bsnm{Sasikumar}, \binits{P.}},
+\bauthor{\bsnm{Nanayakkara}, \binits{S.}}:
+\bctitle{Headroom: Lightweight, edge-deployable pipeline for adaptive
+  notification routing}.
+In: \bbtitle{Proceedings of the 39th Annual ACM Symposium on User Interface
+  Software and Technology},
+pp. \bfpage{1}--\blpage{9}
+(\byear{2026}).
+\doiurl{10.1145/3830398.3830518}
+\end{bchapter}
+\endbibitem
+
+%%% 31
+\bibitem[\protect\citeauthoryear{Zheng et~al.}{2026}]{mrnotif2026}
+\begin{barticle}
+\bauthor{\bsnm{Zheng}, \binits{J.}},
+\bauthor{\bsnm{Wang}, \binits{X.}},
+\bauthor{\bsnm{Mayer}, \binits{S.}},
+\bauthor{\bsnm{Lee}, \binits{L.-H.}}:
+\batitle{Non-urgent messages do not jump into my headset suddenly! adaptive
+  notification design in mixed reality}.
+\bjtitle{IEEE Transactions on Visualization and Computer Graphics}
+\bvolume{32}(\bissue{5}),
+\bfpage{4217}--\blpage{4227}
+(\byear{2026})
+\doiurl{10.1109/TVCG.2026.3679090}
+\end{barticle}
+\endbibitem
+
+%%% 32
+\bibitem[\protect\citeauthoryear{Liu et~al.}{2026}]{liu2026tgl}
+\begin{botherref}
+\oauthor{\bsnm{Liu}, \binits{X.}},
+\oauthor{\bsnm{Zhang}, \binits{R.}},
+\oauthor{\bsnm{Abdi}, \binits{A.H.}},
+\oauthor{\bsnm{Galley}, \binits{M.}},
+\oauthor{\bsnm{Chen}, \binits{Z.}},
+\oauthor{\bsnm{Xiong}, \binits{S.}},
+\oauthor{\bsnm{Wang}, \binits{X.}},
+\oauthor{\bsnm{Gao}, \binits{J.}}:
+Do Proactive Agents Need an LLM to Decide When to Act?
+arXiv preprint
+(2026).
+\doiurl{10.48550/arXiv.2605.30152}
+\end{botherref}
+\endbibitem
+
+%%% 33
+\bibitem[\protect\citeauthoryear{Chen}{2026}]{chen2026speak}
+\begin{botherref}
+\oauthor{\bsnm{Chen}, \binits{B.}}:
+Speak When You See It: Proactive Task Assistants Should Wait for Evidence, Not
+  the Clock.
+arXiv preprint
+(2026).
+\doiurl{10.48550/arXiv.2611.30895}
+\end{botherref}
+\endbibitem
+
+%%% 34
+\bibitem[\protect\citeauthoryear{Beyer et~al.}{2026}]{beyer2026}
+\begin{barticle}
+\bauthor{\bsnm{Beyer}, \binits{M.}},
+\bauthor{\bsnm{Ganser}, \binits{J.-P.}},
+\bauthor{\bsnm{Sauer}, \binits{C.R.}},
+\bauthor{\bsnm{Burggraf}, \binits{P.}}:
+\batitle{A formal decision model for context-adaptive proactivity in automotive
+  voice assistants}.
+\bjtitle{IEEE Access}
+\bvolume{14},
+\bfpage{111406}--\blpage{111420}
+(\byear{2026})
+\doiurl{10.1109/ACCESS.2026.3712948}
+\end{barticle}
+\endbibitem
+
+%%% 35
+\bibitem[\protect\citeauthoryear{B{\'{e}}rub{\'{e}}
+  et~al.}{2024}]{proactiveva2024}
+\begin{barticle}
+\bauthor{\bsnm{B{\'{e}}rub{\'{e}}}, \binits{C.}},
+\bauthor{\bsnm{Ni{\ss}en}, \binits{M.}},
+\bauthor{\bsnm{Vinay}, \binits{R.}},
+\bauthor{\bsnm{Geiger}, \binits{A.}},
+\bauthor{\bsnm{Budig}, \binits{T.}},
+\bauthor{\bsnm{Bhandari}, \binits{A.}},
+\bauthor{\bsnm{Pe~Benito}, \binits{C.R.}},
+\bauthor{\bsnm{Ibarcena}, \binits{N.}},
+\bauthor{\bsnm{Pistolese}, \binits{O.}},
+\bauthor{\bsnm{Li}, \binits{P.}},
+\bauthor{\bsnm{Sawad}, \binits{A.B.}},
+\bauthor{\bsnm{Fleisch}, \binits{E.}},
+\bauthor{\bsnm{Stettler}, \binits{C.}},
+\bauthor{\bsnm{Hemsley}, \binits{B.}},
+\bauthor{\bsnm{Berkovsky}, \binits{S.}},
+\bauthor{\bsnm{Kowatsch}, \binits{T.}},
+\bauthor{\bsnm{Kocaballi}, \binits{A.B.}}:
+\batitle{Proactive behavior in voice assistants: A systematic review and
+  conceptual model}.
+\bjtitle{Computers in Human Behavior Reports}
+\bvolume{14},
+\bfpage{100411}
+(\byear{2024})
+\doiurl{10.1016/j.chbr.2024.100411}
+\end{barticle}
+\endbibitem
+
+%%% 36
+\bibitem[\protect\citeauthoryear{Schmidt}{2000}]{schmidt2000}
+\begin{barticle}
+\bauthor{\bsnm{Schmidt}, \binits{A.}}:
+\batitle{Implicit human computer interaction through context}.
+\bjtitle{Personal Technologies}
+\bvolume{4}(\bissue{2-3}),
+\bfpage{191}--\blpage{199}
+(\byear{2000})
+\doiurl{10.1007/BF01324126}
+\end{barticle}
+\endbibitem
+
+%%% 37
+\bibitem[\protect\citeauthoryear{Fairclough}{2009}]{fairclough2009}
+\begin{barticle}
+\bauthor{\bsnm{Fairclough}, \binits{S.H.}}:
+\batitle{Fundamentals of physiological computing}.
+\bjtitle{Interacting with Computers}
+\bvolume{21}(\bissue{1-2}),
+\bfpage{133}--\blpage{145}
+(\byear{2009})
+\doiurl{10.1016/j.intcom.2008.10.011}
+\end{barticle}
+\endbibitem
+
+%%% 38
+\bibitem[\protect\citeauthoryear{Zander and Kothe}{2011}]{zander2011}
+\begin{barticle}
+\bauthor{\bsnm{Zander}, \binits{T.O.}},
+\bauthor{\bsnm{Kothe}, \binits{C.}}:
+\batitle{Towards passive brain--computer interfaces: applying brain--computer
+  interface technology to human--machine systems in general}.
+\bjtitle{Journal of Neural Engineering}
+\bvolume{8}(\bissue{2}),
+\bfpage{025005}
+(\byear{2011})
+\doiurl{10.1088/1741-2560/8/2/025005}
+\end{barticle}
+\endbibitem
+
+%%% 39
+\bibitem[\protect\citeauthoryear{Gjoreski et~al.}{2017}]{gjoreski2017}
+\begin{barticle}
+\bauthor{\bsnm{Gjoreski}, \binits{M.}},
+\bauthor{\bsnm{Lu{\v{s}}trek}, \binits{M.}},
+\bauthor{\bsnm{Gams}, \binits{M.}},
+\bauthor{\bsnm{Gjoreski}, \binits{H.}}:
+\batitle{Monitoring stress with a wrist device using context}.
+\bjtitle{Journal of Biomedical Informatics}
+\bvolume{73},
+\bfpage{159}--\blpage{170}
+(\byear{2017})
+\doiurl{10.1016/j.jbi.2017.08.006}
+\end{barticle}
+\endbibitem
+
+%%% 40
+\bibitem[\protect\citeauthoryear{Wickens}{2008}]{wickens2008}
+\begin{barticle}
+\bauthor{\bsnm{Wickens}, \binits{C.D.}}:
+\batitle{Multiple resources and mental workload}.
+\bjtitle{Human Factors: The Journal of the Human Factors and Ergonomics
+  Society}
+\bvolume{50}(\bissue{3}),
+\bfpage{449}--\blpage{455}
+(\byear{2008})
+\doiurl{10.1518/001872008X288394}
+\end{barticle}
+\endbibitem
+
+%%% 41
+\bibitem[\protect\citeauthoryear{Parasuraman et~al.}{2000}]{parasuraman2000}
+\begin{barticle}
+\bauthor{\bsnm{Parasuraman}, \binits{R.}},
+\bauthor{\bsnm{Sheridan}, \binits{T.B.}},
+\bauthor{\bsnm{Wickens}, \binits{C.D.}}:
+\batitle{A model for types and levels of human interaction with automation}.
+\bjtitle{IEEE Transactions on Systems, Man, and Cybernetics - Part A: Systems
+  and Humans}
+\bvolume{30}(\bissue{3}),
+\bfpage{286}--\blpage{297}
+(\byear{2000})
+\doiurl{10.1109/3468.844354}
+\end{barticle}
+\endbibitem
+
+%%% 42
+\bibitem[\protect\citeauthoryear{Amershi et~al.}{2019}]{amershi2019}
+\begin{bchapter}
+\bauthor{\bsnm{Amershi}, \binits{S.}},
+\bauthor{\bsnm{Weld}, \binits{D.}},
+\bauthor{\bsnm{Vorvoreanu}, \binits{M.}},
+\bauthor{\bsnm{Fourney}, \binits{A.}},
+\bauthor{\bsnm{Nushi}, \binits{B.}},
+\bauthor{\bsnm{Collisson}, \binits{P.}},
+\bauthor{\bsnm{Suh}, \binits{J.}},
+\bauthor{\bsnm{Iqbal}, \binits{S.}},
+\bauthor{\bsnm{Bennett}, \binits{P.N.}},
+\bauthor{\bsnm{Inkpen}, \binits{K.}},
+\bauthor{\bsnm{Teevan}, \binits{J.}},
+\bauthor{\bsnm{Kikin-Gil}, \binits{R.}},
+\bauthor{\bsnm{Horvitz}, \binits{E.}}:
+\bctitle{Guidelines for human-ai interaction}.
+In: \bbtitle{Proceedings of the 2019 CHI Conference on Human Factors in
+  Computing Systems},
+pp. \bfpage{1}--\blpage{13}
+(\byear{2019}).
+\doiurl{10.1145/3290605.3300233}
+\end{bchapter}
+\endbibitem
+
+%%% 43
+\bibitem[\protect\citeauthoryear{Vovk et~al.}{2005}]{vovk2005}
+\begin{bbook}
+\bauthor{\bsnm{Vovk}, \binits{V.}},
+\bauthor{\bsnm{Gammerman}, \binits{A.}},
+\bauthor{\bsnm{Shafer}, \binits{G.}}:
+\bbtitle{Algorithmic Learning in a Random World}.
+\bpublisher{Springer}, \blocation{???}
+(\byear{2005}).
+\doiurl{10.1007/b106715}
+\end{bbook}
+\endbibitem
+
+%%% 44
+\bibitem[\protect\citeauthoryear{Angelopoulos and
+  Bates}{2023}]{angelopoulos2023}
+\begin{barticle}
+\bauthor{\bsnm{Angelopoulos}, \binits{A.N.}},
+\bauthor{\bsnm{Bates}, \binits{S.}}:
+\batitle{Conformal prediction: A gentle introduction}.
+\bjtitle{Foundations and Trends in Machine Learning}
+\bvolume{16}(\bissue{4}),
+\bfpage{494}--\blpage{591}
+(\byear{2023})
+\doiurl{10.1561/2200000101}
+\end{barticle}
+\endbibitem
+
+%%% 45
+\bibitem[\protect\citeauthoryear{Sadinle et~al.}{2018}]{sadinle2019}
+\begin{barticle}
+\bauthor{\bsnm{Sadinle}, \binits{M.}},
+\bauthor{\bsnm{Lei}, \binits{J.}},
+\bauthor{\bsnm{Wasserman}, \binits{L.}}:
+\batitle{Least ambiguous set-valued classifiers with bounded error levels}.
+\bjtitle{Journal of the American Statistical Association}
+\bvolume{114}(\bissue{525}),
+\bfpage{223}--\blpage{234}
+(\byear{2018})
+\doiurl{10.1080/01621459.2017.1395341}
+\end{barticle}
+\endbibitem
+
+%%% 46
+\bibitem[\protect\citeauthoryear{Romano et~al.}{2020}]{romano2020}
+\begin{botherref}
+\oauthor{\bsnm{Romano}, \binits{Y.}},
+\oauthor{\bsnm{Sesia}, \binits{M.}},
+\oauthor{\bsnm{Cand{\`{e}}s}, \binits{E.J.}}:
+Classification with Valid and Adaptive Coverage.
+arXiv preprint
+(2020).
+\doiurl{10.48550/arXiv.2006.02544}
+\end{botherref}
+\endbibitem
+
+%%% 47
+\bibitem[\protect\citeauthoryear{Zaffran et~al.}{2022}]{zaffran2022}
+\begin{botherref}
+\oauthor{\bsnm{Zaffran}, \binits{M.}},
+\oauthor{\bsnm{Dieuleveut}, \binits{A.}},
+\oauthor{\bsnm{F{\'{e}}ron}, \binits{O.}},
+\oauthor{\bsnm{Goude}, \binits{Y.}},
+\oauthor{\bsnm{Josse}, \binits{J.}}:
+Adaptive Conformal Predictions for Time Series.
+arXiv preprint
+(2022).
+\doiurl{10.48550/arXiv.2202.07282}
+\end{botherref}
+\endbibitem
+
+%%% 48
+\bibitem[\protect\citeauthoryear{Lekeufack et~al.}{2024}]{lekeufack2024}
+\begin{bchapter}
+\bauthor{\bsnm{Lekeufack}, \binits{J.}},
+\bauthor{\bsnm{Angelopoulos}, \binits{A.N.}},
+\bauthor{\bsnm{Bajcsy}, \binits{A.}},
+\bauthor{\bsnm{Jordan}, \binits{M.I.}},
+\bauthor{\bsnm{Malik}, \binits{J.}}:
+\bctitle{Conformal decision theory: Safe autonomous decisions from imperfect
+  predictions}.
+In: \bbtitle{2024 IEEE International Conference on Robotics and Automation
+  (ICRA)},
+pp. \bfpage{11668}--\blpage{11675}
+(\byear{2024}).
+\doiurl{10.1109/ICRA57147.2024.10610041}
+\end{bchapter}
+\endbibitem
+
+%%% 49
+\bibitem[\protect\citeauthoryear{Wang and Dobriban}{2026}]{wang2026}
+\begin{botherref}
+\oauthor{\bsnm{Wang}, \binits{T.}},
+\oauthor{\bsnm{Dobriban}, \binits{E.}}:
+Optimal Decision-Making Based on Prediction Sets.
+arXiv preprint
+(2026).
+\doiurl{10.48550/arXiv.2602.00989}
+\end{botherref}
+\endbibitem
+
+%%% 50
+\bibitem[\protect\citeauthoryear{Zhu et~al.}{2026}]{zhu2026}
+\begin{botherref}
+\oauthor{\bsnm{Zhu}, \binits{Z.}},
+\oauthor{\bsnm{Kiyani}, \binits{S.}},
+\oauthor{\bsnm{Pappas}, \binits{G.}},
+\oauthor{\bsnm{Hassani}, \binits{H.}}:
+Conformal Risk-Averse Decision Making with Action Conditional Guarantee.
+arXiv preprint
+(2026).
+\doiurl{10.48550/arXiv.2606.05551}
+\end{botherref}
+\endbibitem
+
+%%% 51
+\bibitem[\protect\citeauthoryear{Zhao et~al.}{2026}]{zhao2026}
+\begin{botherref}
+\oauthor{\bsnm{Zhao}, \binits{L.}},
+\oauthor{\bsnm{Jiang}, \binits{H.}},
+\oauthor{\bsnm{Qi}, \binits{W.}}:
+Conformal Robustness in Prediction-Driven Decision-Making.
+arXiv preprint
+(2026).
+\doiurl{10.48550/arXiv.2609.23170}
+\end{botherref}
+\endbibitem
+
+%%% 52
+\bibitem[\protect\citeauthoryear{Badanidiyuru et~al.}{2018}]{badanidiyuru2018}
+\begin{barticle}
+\bauthor{\bsnm{Badanidiyuru}, \binits{A.}},
+\bauthor{\bsnm{Kleinberg}, \binits{R.}},
+\bauthor{\bsnm{Slivkins}, \binits{A.}}:
+\batitle{Bandits with knapsacks}.
+\bjtitle{Journal of the ACM}
+\bvolume{65}(\bissue{3}),
+\bfpage{1}--\blpage{55}
+(\byear{2018})
+\doiurl{10.1145/3164539}
+\end{barticle}
+\endbibitem
+
+%%% 53
+\bibitem[\protect\citeauthoryear{Cayci et~al.}{2022}]{cayci2022}
+\begin{barticle}
+\bauthor{\bsnm{Cayci}, \binits{S.}},
+\bauthor{\bsnm{Zheng}, \binits{Y.}},
+\bauthor{\bsnm{Eryilmaz}, \binits{A.}}:
+\batitle{A lyapunov-based methodology for constrained optimization with bandit
+  feedback}.
+\bjtitle{Proceedings of the AAAI Conference on Artificial Intelligence}
+\bvolume{36}(\bissue{4}),
+\bfpage{3716}--\blpage{3723}
+(\byear{2022})
+\doiurl{10.1609/aaai.v36i4.20285}
+\end{barticle}
+\endbibitem
+
+%%% 54
+\bibitem[\protect\citeauthoryear{Wang et~al.}{2025}]{wang2025dbq}
+\begin{barticle}
+\bauthor{\bsnm{Wang}, \binits{J.}},
+\bauthor{\bsnm{Yan}, \binits{B.}},
+\bauthor{\bsnm{Liu}, \binits{Y.}}:
+\batitle{Doubly-bounded queue for constrained online learning: Keeping pace
+  with dynamics of both loss and constraint}.
+\bjtitle{Proceedings of the AAAI Conference on Artificial Intelligence}
+\bvolume{39}(\bissue{20}),
+\bfpage{21135}--\blpage{21143}
+(\byear{2025})
+\doiurl{10.1609/aaai.v39i20.35411}
+\end{barticle}
+\endbibitem
+
+%%% 55
+\bibitem[\protect\citeauthoryear{Nahum-Shani et~al.}{2017}]{nahumshani2018}
+\begin{barticle}
+\bauthor{\bsnm{Nahum-Shani}, \binits{I.}},
+\bauthor{\bsnm{Smith}, \binits{S.N.}},
+\bauthor{\bsnm{Spring}, \binits{B.J.}},
+\bauthor{\bsnm{Collins}, \binits{L.M.}},
+\bauthor{\bsnm{Witkiewitz}, \binits{K.}},
+\bauthor{\bsnm{Tewari}, \binits{A.}},
+\bauthor{\bsnm{Murphy}, \binits{S.A.}}:
+\batitle{Just-in-time adaptive interventions (jitais) in mobile health: Key
+  components and design principles for ongoing health behavior support}.
+\bjtitle{Annals of Behavioral Medicine}
+\bvolume{52}(\bissue{6}),
+\bfpage{446}--\blpage{462}
+(\byear{2017})
+\doiurl{10.1007/s12160-016-9830-8}
+\end{barticle}
+\endbibitem
+
+%%% 56
+\bibitem[\protect\citeauthoryear{Liao et~al.}{2020}]{liao2020}
+\begin{barticle}
+\bauthor{\bsnm{Liao}, \binits{P.}},
+\bauthor{\bsnm{Greenewald}, \binits{K.}},
+\bauthor{\bsnm{Klasnja}, \binits{P.}},
+\bauthor{\bsnm{Murphy}, \binits{S.}}:
+\batitle{Personalized heartsteps}.
+\bjtitle{Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous
+  Technologies}
+\bvolume{4}(\bissue{1}),
+\bfpage{1}--\blpage{22}
+(\byear{2020})
+\doiurl{10.1145/3381007}
+\end{barticle}
+\endbibitem
+
+%%% 57
+\bibitem[\protect\citeauthoryear{van Berkel et~al.}{2017}]{vanberkel2017}
+\begin{barticle}
+\bauthor{\bsnm{Berkel}, \binits{N.}},
+\bauthor{\bsnm{Ferreira}, \binits{D.}},
+\bauthor{\bsnm{Kostakos}, \binits{V.}}:
+\batitle{The experience sampling method on mobile devices}.
+\bjtitle{ACM Computing Surveys}
+\bvolume{50}(\bissue{6}),
+\bfpage{1}--\blpage{40}
+(\byear{2017})
+\doiurl{10.1145/3123988}
+\end{barticle}
+\endbibitem
+
+%%% 58
+\bibitem[\protect\citeauthoryear{Eisele et~al.}{2020}]{eisele2020}
+\begin{barticle}
+\bauthor{\bsnm{Eisele}, \binits{G.}},
+\bauthor{\bsnm{Vachon}, \binits{H.}},
+\bauthor{\bsnm{Lafit}, \binits{G.}},
+\bauthor{\bsnm{Kuppens}, \binits{P.}},
+\bauthor{\bsnm{Houben}, \binits{M.}},
+\bauthor{\bsnm{Myin-Germeys}, \binits{I.}},
+\bauthor{\bsnm{Viechtbauer}, \binits{W.}}:
+\batitle{The effects of sampling frequency and questionnaire length on
+  perceived burden, compliance, and careless responding in experience sampling
+  data in a student population}.
+\bjtitle{Assessment}
+\bvolume{29}(\bissue{2}),
+\bfpage{136}--\blpage{151}
+(\byear{2020})
+\doiurl{10.1177/1073191120957102}
+\end{barticle}
+\endbibitem
+
+%%% 59
+\bibitem[\protect\citeauthoryear{Garivier and Moulines}{2011}]{garivier2011}
+\begin{bchapter}
+\bauthor{\bsnm{Garivier}, \binits{A.}},
+\bauthor{\bsnm{Moulines}, \binits{E.}}:
+\bctitle{On upper-confidence bound policies for switching bandit problems}.
+In: \bbtitle{Algorithmic Learning Theory, Lecture Notes in Computer Science},
+pp. \bfpage{174}--\blpage{188}.
+\bpublisher{Springer}, \blocation{???}
+(\byear{2011}).
+\doiurl{10.1007/978-3-642-24412-4_16}
+\end{bchapter}
+\endbibitem
+
+%%% 60
+\bibitem[\protect\citeauthoryear{Boucsein}{2012}]{boucsein2012}
+\begin{bbook}
+\bauthor{\bsnm{Boucsein}, \binits{W.}}:
+\bbtitle{Electrodermal Activity}.
+\bpublisher{Springer}, \blocation{???}
+(\byear{2012}).
+\doiurl{10.1007/978-1-4614-1126-0}
+\end{bbook}
+\endbibitem
+
+%%% 61
+\bibitem[\protect\citeauthoryear{{Task Force of the European Society of
+  Cardiology and the North American Society of Pacing and
+  Electrophysiology}}{1996}]{taskforce1996}
+\begin{barticle}
+\bauthor{\bsnm{{Task Force of the European Society of Cardiology and the North
+  American Society of Pacing and Electrophysiology}}}:
+\batitle{Heart rate variability}.
+\bjtitle{Circulation}
+\bvolume{93}(\bissue{5}),
+\bfpage{1043}--\blpage{1065}
+(\byear{1996})
+\doiurl{10.1161/01.CIR.93.5.1043}
+\end{barticle}
+\endbibitem
+
+%%% 62
+\bibitem[\protect\citeauthoryear{Friedman}{2001}]{friedman2001}
+\begin{barticle}
+\bauthor{\bsnm{Friedman}, \binits{J.H.}}:
+\batitle{Greedy function approximation: A gradient boosting machine.}
+\bjtitle{The Annals of Statistics}
+\bvolume{29}(\bissue{5}),
+\bfpage{1189}--\blpage{1232}
+(\byear{2001})
+\doiurl{10.1214/aos/1013203451}
+\end{barticle}
+\endbibitem
+
+%%% 63
+\bibitem[\protect\citeauthoryear{Hirsch et~al.}{2025}]{hirsch2024}
+\begin{botherref}
+\oauthor{\bsnm{Hirsch}, \binits{P.}},
+\oauthor{\bsnm{Moretti}, \binits{L.}},
+\oauthor{\bsnm{Leichtmann}, \binits{B.}},
+\oauthor{\bsnm{Koch}, \binits{I.}},
+\oauthor{\bsnm{Nitsch}, \binits{V.}}:
+Opportune moments for task interruptions: examining the cognitive mechanisms
+  underlying interruption-timing effects.
+Frontiers in Psychology
+\textbf{15}
+(2025)
+\doiurl{10.3389/fpsyg.2024.1465323}
+\end{botherref}
+\endbibitem
+
+%%% 64
+\bibitem[\protect\citeauthoryear{Wilcoxon}{1945}]{wilcoxon1945}
+\begin{barticle}
+\bauthor{\bsnm{Wilcoxon}, \binits{F.}}:
+\batitle{Individual comparisons by ranking methods}.
+\bjtitle{Biometrics Bulletin}
+\bvolume{1}(\bissue{6}),
+\bfpage{80}
+(\byear{1945})
+\doiurl{10.2307/3001968}
+\end{barticle}
+\endbibitem
+
+%%% 65
+\bibitem[\protect\citeauthoryear{Aickin and Gensler}{1996}]{aickin1996}
+\begin{barticle}
+\bauthor{\bsnm{Aickin}, \binits{M.}},
+\bauthor{\bsnm{Gensler}, \binits{H.}}:
+\batitle{Adjusting for multiple testing when reporting research results: the
+  bonferroni vs holm methods.}
+\bjtitle{American Journal of Public Health}
+\bvolume{86}(\bissue{5}),
+\bfpage{726}--\blpage{728}
+(\byear{1996})
+\doiurl{10.2105/AJPH.86.5.726}
+\end{barticle}
+\endbibitem
+
+%%% 66
+\bibitem[\protect\citeauthoryear{Harris et~al.}{2020}]{harris2020}
+\begin{barticle}
+\bauthor{\bsnm{Harris}, \binits{C.R.}},
+\bauthor{\bsnm{Millman}, \binits{K.J.}},
+\bauthor{\bsnm{Walt}, \binits{S.J.}},
+\bauthor{\bsnm{Gommers}, \binits{R.}},
+\bauthor{\bsnm{Virtanen}, \binits{P.}},
+\bauthor{\bsnm{Cournapeau}, \binits{D.}},
+\bauthor{\bsnm{Wieser}, \binits{E.}},
+\bauthor{\bsnm{Taylor}, \binits{J.}},
+\bauthor{\bsnm{Berg}, \binits{S.}},
+\bauthor{\bsnm{Smith}, \binits{N.J.}},
+\bauthor{\bsnm{Kern}, \binits{R.}},
+\bauthor{\bsnm{Picus}, \binits{M.}},
+\bauthor{\bsnm{Hoyer}, \binits{S.}},
+\bauthor{\bsnm{Kerkwijk}, \binits{M.H.}},
+\bauthor{\bsnm{Brett}, \binits{M.}},
+\bauthor{\bsnm{Haldane}, \binits{A.}},
+\bauthor{\bsnm{R{\'{i}}o}, \binits{J.F.}},
+\bauthor{\bsnm{Wiebe}, \binits{M.}},
+\bauthor{\bsnm{Peterson}, \binits{P.}},
+\bauthor{\bsnm{G{\'{e}}rard-Marchant}, \binits{P.}},
+\bauthor{\bsnm{Sheppard}, \binits{K.}},
+\bauthor{\bsnm{Reddy}, \binits{T.}},
+\bauthor{\bsnm{Weckesser}, \binits{W.}},
+\bauthor{\bsnm{Abbasi}, \binits{H.}},
+\bauthor{\bsnm{Gohlke}, \binits{C.}},
+\bauthor{\bsnm{Oliphant}, \binits{T.E.}}:
+\batitle{Array programming with numpy}.
+\bjtitle{Nature}
+\bvolume{585}(\bissue{7825}),
+\bfpage{357}--\blpage{362}
+(\byear{2020})
+\doiurl{10.1038/s41586-020-2649-2}
+\end{barticle}
+\endbibitem
+
+%%% 67
+\bibitem[\protect\citeauthoryear{Virtanen et~al.}{2020}]{virtanen2020}
+\begin{barticle}
+\bauthor{\bsnm{Virtanen}, \binits{P.}},
+\bauthor{\bsnm{Gommers}, \binits{R.}},
+\bauthor{\bsnm{Oliphant}, \binits{T.E.}},
+\bauthor{\bsnm{Haberland}, \binits{M.}},
+\bauthor{\bsnm{Reddy}, \binits{T.}},
+\bauthor{\bsnm{Cournapeau}, \binits{D.}},
+\bauthor{\bsnm{Burovski}, \binits{E.}},
+\bauthor{\bsnm{Peterson}, \binits{P.}},
+\bauthor{\bsnm{Weckesser}, \binits{W.}},
+\bauthor{\bsnm{Bright}, \binits{J.}},
+\bauthor{\bsnm{Walt}, \binits{S.J.}},
+\bauthor{\bsnm{Brett}, \binits{M.}},
+\bauthor{\bsnm{Wilson}, \binits{J.}},
+\bauthor{\bsnm{Millman}, \binits{K.J.}},
+\bauthor{\bsnm{Mayorov}, \binits{N.}},
+\bauthor{\bsnm{Nelson}, \binits{A.R.J.}},
+\bauthor{\bsnm{Jones}, \binits{E.}},
+\bauthor{\bsnm{Kern}, \binits{R.}},
+\bauthor{\bsnm{Larson}, \binits{E.}},
+\bauthor{\bsnm{Carey}, \binits{C.J.}},
+\bauthor{\bsnm{Polat}, \binits{{\. {I}}.}},
+\bauthor{\bsnm{Feng}, \binits{Y.}},
+\bauthor{\bsnm{Moore}, \binits{E.W.}},
+\bauthor{\bsnm{VanderPlas}, \binits{J.}},
+\bauthor{\bsnm{Laxalde}, \binits{D.}},
+\bauthor{\bsnm{Perktold}, \binits{J.}},
+\bauthor{\bsnm{Cimrman}, \binits{R.}},
+\bauthor{\bsnm{Henriksen}, \binits{I.}},
+\bauthor{\bsnm{Quintero}, \binits{E.A.}},
+\bauthor{\bsnm{Harris}, \binits{C.R.}},
+\bauthor{\bsnm{Archibald}, \binits{A.M.}},
+\bauthor{\bsnm{Ribeiro}, \binits{A.H.}},
+\bauthor{\bsnm{Pedregosa}, \binits{F.}},
+\bauthor{\bsnm{Mulbregt}, \binits{P.}},
+\bauthor{\bsnm{Vijaykumar}, \binits{A.}},
+\bauthor{\bsnm{Bardelli}, \binits{A.P.}},
+\bauthor{\bsnm{Rothberg}, \binits{A.}},
+\bauthor{\bsnm{Hilboll}, \binits{A.}},
+\bauthor{\bsnm{Kloeckner}, \binits{A.}},
+\bauthor{\bsnm{Scopatz}, \binits{A.}},
+\bauthor{\bsnm{Lee}, \binits{A.}},
+\bauthor{\bsnm{Rokem}, \binits{A.}},
+\bauthor{\bsnm{Woods}, \binits{C.N.}},
+\bauthor{\bsnm{Fulton}, \binits{C.}},
+\bauthor{\bsnm{Masson}, \binits{C.}},
+\bauthor{\bsnm{H{\"{a}}ggstr{\"{o}}m}, \binits{C.}},
+\bauthor{\bsnm{Fitzgerald}, \binits{C.}},
+\bauthor{\bsnm{Nicholson}, \binits{D.A.}},
+\bauthor{\bsnm{Hagen}, \binits{D.R.}},
+\bauthor{\bsnm{Pasechnik}, \binits{D.V.}},
+\bauthor{\bsnm{Olivetti}, \binits{E.}},
+\bauthor{\bsnm{Martin}, \binits{E.}},
+\bauthor{\bsnm{Wieser}, \binits{E.}},
+\bauthor{\bsnm{Silva}, \binits{F.}},
+\bauthor{\bsnm{Lenders}, \binits{F.}},
+\bauthor{\bsnm{Wilhelm}, \binits{F.}},
+\bauthor{\bsnm{Young}, \binits{G.}},
+\bauthor{\bsnm{Price}, \binits{G.A.}},
+\bauthor{\bsnm{Ingold}, \binits{G.-L.}},
+\bauthor{\bsnm{Allen}, \binits{G.E.}},
+\bauthor{\bsnm{Lee}, \binits{G.R.}},
+\bauthor{\bsnm{Audren}, \binits{H.}},
+\bauthor{\bsnm{Probst}, \binits{I.}},
+\bauthor{\bsnm{Dietrich}, \binits{J.P.}},
+\bauthor{\bsnm{Silterra}, \binits{J.}},
+\bauthor{\bsnm{Webber}, \binits{J.T.}},
+\bauthor{\bsnm{Slavi{\v{c}}}, \binits{J.}},
+\bauthor{\bsnm{Nothman}, \binits{J.}},
+\bauthor{\bsnm{Buchner}, \binits{J.}},
+\bauthor{\bsnm{Kulick}, \binits{J.}},
+\bauthor{\bsnm{Sch{\"{o}}nberger}, \binits{J.L.}},
+\bauthor{\bsnm{Miranda~Cardoso}, \binits{J.V.}},
+\bauthor{\bsnm{Reimer}, \binits{J.}},
+\bauthor{\bsnm{Harrington}, \binits{J.}},
+\bauthor{\bsnm{Rodr{\'{i}}guez}, \binits{J.L.C.}},
+\bauthor{\bsnm{Nunez-Iglesias}, \binits{J.}},
+\bauthor{\bsnm{Kuczynski}, \binits{J.}},
+\bauthor{\bsnm{Tritz}, \binits{K.}},
+\bauthor{\bsnm{Thoma}, \binits{M.}},
+\bauthor{\bsnm{Newville}, \binits{M.}},
+\bauthor{\bsnm{K{\"{u}}mmerer}, \binits{M.}},
+\bauthor{\bsnm{Bolingbroke}, \binits{M.}},
+\bauthor{\bsnm{Tartre}, \binits{M.}},
+\bauthor{\bsnm{Pak}, \binits{M.}},
+\bauthor{\bsnm{Smith}, \binits{N.J.}},
+\bauthor{\bsnm{Nowaczyk}, \binits{N.}},
+\bauthor{\bsnm{Shebanov}, \binits{N.}},
+\bauthor{\bsnm{Pavlyk}, \binits{O.}},
+\bauthor{\bsnm{Brodtkorb}, \binits{P.A.}},
+\bauthor{\bsnm{Lee}, \binits{P.}},
+\bauthor{\bsnm{McGibbon}, \binits{R.T.}},
+\bauthor{\bsnm{Feldbauer}, \binits{R.}},
+\bauthor{\bsnm{Lewis}, \binits{S.}},
+\bauthor{\bsnm{Tygier}, \binits{S.}},
+\bauthor{\bsnm{Sievert}, \binits{S.}},
+\bauthor{\bsnm{Vigna}, \binits{S.}},
+\bauthor{\bsnm{Peterson}, \binits{S.}},
+\bauthor{\bsnm{More}, \binits{S.}},
+\bauthor{\bsnm{Pudlik}, \binits{T.}},
+\bauthor{\bsnm{Oshima}, \binits{T.}},
+\bauthor{\bsnm{Pingel}, \binits{T.J.}},
+\bauthor{\bsnm{Robitaille}, \binits{T.P.}},
+\bauthor{\bsnm{Spura}, \binits{T.}},
+\bauthor{\bsnm{Jones}, \binits{T.R.}},
+\bauthor{\bsnm{Cera}, \binits{T.}},
+\bauthor{\bsnm{Leslie}, \binits{T.}},
+\bauthor{\bsnm{Zito}, \binits{T.}},
+\bauthor{\bsnm{Krauss}, \binits{T.}},
+\bauthor{\bsnm{Upadhyay}, \binits{U.}},
+\bauthor{\bsnm{Halchenko}, \binits{Y.O.}},
+\bauthor{\bsnm{V{\'{a}}zquez-Baeza}, \binits{Y.}}:
+\batitle{Scipy 1.0: fundamental algorithms for scientific computing in python}.
+\bjtitle{Nature Methods}
+\bvolume{17}(\bissue{3}),
+\bfpage{261}--\blpage{272}
+(\byear{2020})
+\doiurl{10.1038/s41592-019-0686-2}
+\end{barticle}
+\endbibitem
+
+%%% 68
+\bibitem[\protect\citeauthoryear{Guo et~al.}{2017}]{guo2017}
+\begin{botherref}
+\oauthor{\bsnm{Guo}, \binits{C.}},
+\oauthor{\bsnm{Pleiss}, \binits{G.}},
+\oauthor{\bsnm{Sun}, \binits{Y.}},
+\oauthor{\bsnm{Weinberger}, \binits{K.Q.}}:
+On Calibration of Modern Neural Networks.
+arXiv preprint
+(2017).
+\doiurl{10.48550/arXiv.1706.04599}
+\end{botherref}
+\endbibitem
+
+\end{thebibliography}
