@@ -19,10 +19,13 @@ friedman2001,10.1214/aos/1013203451,Greedy function approximation: A gradient bo
 garivier2011,10.1007/978-3-642-24412-4_16,On Upper-Confidence Bound Policies for Switching Bandit Problems,2011,Garivier,Lecture Notes in Computer Science
 gibbs2021,10.48550/arXiv.2106.00170,Adaptive Conformal Inference Under Distribution Shift,2021,Gibbs,arXiv
 gjoreski2017,10.1016/j.jbi.2017.08.006,Monitoring stress with a wrist device using context,2017,Gjoreski,Journal of Biomedical Informatics
+goldberger2000,10.1161/01.CIR.101.23.e215,"PhysioBank, PhysioToolkit, and PhysioNet",2000,Goldberger,Circulation
 guo2017,10.48550/arXiv.1706.04599,On Calibration of Modern Neural Networks,2017,Guo,arXiv
 harris2020,10.1038/s41586-020-2649-2,Array programming with NumPy,2020,Harris,Nature
 hirsch2024,10.3389/fpsyg.2024.1465323,Opportune moments for task interruptions: examining the cognitive mechanisms underlying interruption-timing effects,2025,Hirsch,Frontiers in Psychology
 ho2005,10.1145/1054972.1055100,Using context-aware computing to reduce the perceived burden of interruptions from mobile devices,2005,Ho,Proceedings of the SIGCHI Conference on Human Factors in Computing Systems
+hongn2025,10.1038/s41597-025-04845-9,Wearable Physiological Signals under Acute Stress and Exercise Conditions,2025,Hongn,Scientific Data
+hongn2025data,10.13026/he0v-tf17,Wearable Device Dataset from Induced Stress and Structured Exercise Sessions,2025,Hongn,PhysioNet
 horvitz1999,10.1145/302979.303030,Principles of mixed-initiative user interfaces,1999,Horvitz,Proceedings of the SIGCHI conference on Human factors in computing systems the CHI is the limit - CHI '99
 horvitz2003,10.1145/636772.636798,Models of attention in computing and communication,2003,Horvitz,Communications of the ACM
 interrupt2026emse,10.1007/s10664-025-10739-6,Interruptibility of software developers and its prediction using psycho-physiological sensors: a replication,2026,Poreba,Empirical Software Engineering
