@@ -1,0 +1,69 @@
+key,doi,resolved_title,year,first_author,venue
+adamczyk2004,10.1145/985692.985727,"If not now, when?",2004,Adamczyk,Proceedings of the SIGCHI Conference on Human Factors in Computing Systems
+aickin1996,10.2105/AJPH.86.5.726,Adjusting for multiple testing when reporting research results: the Bonferroni vs Holm methods.,1996,Aickin,American Journal of Public Health
+ambientanalytics2026,10.1109/MCG.2026.3667291,Ambient Analytics: Calm Technology for Immersive Visualization and Sensemaking,2026,Hubenschmid,IEEE Computer Graphics and Applications
+amershi2019,10.1145/3290605.3300233,Guidelines for Human-AI Interaction,2019,Amershi,Proceedings of the 2019 CHI Conference on Human Factors in Computing Systems
+an2026,10.5281/zenodo.21438396,When Should the Agent Speak? A Survey of Intervention Timing for Always-On AI Assistants,2026,An,Zenodo
+ancker2017,10.1186/s12911-017-0430-8,"Effects of workload, work complexity, and repeated alerts on alert fatigue in a clinical decision support system",2017,,BMC Medical Informatics and Decision Making
+angelopoulos2023,10.1561/2200000101,Conformal Prediction: A Gentle Introduction,2023,Angelopoulos,Foundations and Trends® in Machine Learning
+badanidiyuru2018,10.1145/3164539,Bandits with Knapsacks,2018,Badanidiyuru,Journal of the ACM
+beyer2026,10.1109/ACCESS.2026.3712948,A Formal Decision Model for Context-Adaptive Proactivity in Automotive Voice Assistants,2026,Beyer,IEEE Access
+boucsein2012,10.1007/978-1-4614-1126-0,Electrodermal Activity,2012,Boucsein,Springer US
+calmhri2025,10.1007/978-981-96-3525-2_41,Equanimity in HRI: Applying Calm Technology Principles to Human-Robot Interaction,2025,Sienkiewicz,Lecture Notes in Computer Science
+cayci2022,10.1609/aaai.v36i4.20285,A Lyapunov-Based Methodology for Constrained Optimization with Bandit Feedback,2022,Cayci,Proceedings of the AAAI Conference on Artificial Intelligence
+chen2026speak,10.48550/arXiv.2611.30895,"Speak When You See It: Proactive Task Assistants Should Wait for Evidence, Not the Clock",2026,Chen,arXiv
+dissanayake2026,10.1145/3830398.3830518,"HeadRoom: Lightweight, Edge-deployable Pipeline for Adaptive Notification Routing",2026,Dissanayake,Proceedings of the 39th Annual ACM Symposium on User Interface Software and Technology
+eisele2020,10.1177/1073191120957102,"The Effects of Sampling Frequency and Questionnaire Length on Perceived Burden, Compliance, and Careless Responding in Experience Sampling Data in a Student Population",2020,Eisele,Assessment
+fairclough2009,10.1016/j.intcom.2008.10.011,Fundamentals of physiological computing,2009,Fairclough,Interacting with Computers
+friedman2001,10.1214/aos/1013203451,Greedy function approximation: A gradient boosting machine.,2001,Friedman,The Annals of Statistics
+garivier2011,10.1007/978-3-642-24412-4_16,On Upper-Confidence Bound Policies for Switching Bandit Problems,2011,Garivier,Lecture Notes in Computer Science
+gibbs2021,10.48550/arXiv.2106.00170,Adaptive Conformal Inference Under Distribution Shift,2021,Gibbs,arXiv
+gjoreski2017,10.1016/j.jbi.2017.08.006,Monitoring stress with a wrist device using context,2017,Gjoreski,Journal of Biomedical Informatics
+guo2017,10.48550/arXiv.1706.04599,On Calibration of Modern Neural Networks,2017,Guo,arXiv
+harris2020,10.1038/s41586-020-2649-2,Array programming with NumPy,2020,Harris,Nature
+hirsch2024,10.3389/fpsyg.2024.1465323,Opportune moments for task interruptions: examining the cognitive mechanisms underlying interruption-timing effects,2025,Hirsch,Frontiers in Psychology
+ho2005,10.1145/1054972.1055100,Using context-aware computing to reduce the perceived burden of interruptions from mobile devices,2005,Ho,Proceedings of the SIGCHI Conference on Human Factors in Computing Systems
+horvitz1999,10.1145/302979.303030,Principles of mixed-initiative user interfaces,1999,Horvitz,Proceedings of the SIGCHI conference on Human factors in computing systems the CHI is the limit - CHI '99
+horvitz2003,10.1145/636772.636798,Models of attention in computing and communication,2003,Horvitz,Communications of the ACM
+interrupt2026emse,10.1007/s10664-025-10739-6,Interruptibility of software developers and its prediction using psycho-physiological sensors: a replication,2026,Poreba,Empirical Software Engineering
+iqbal2008,10.1145/1357054.1357070,Effects of intelligent notification management on users and their tasks,2008,Iqbal,Proceedings of the SIGCHI Conference on Human Factors in Computing Systems
+kiyani2025,10.48550/arXiv.2502.02561,Decision Theoretic Foundations for Conformal Prediction: Optimal Uncertainty Quantification for Risk-Averse Agents,2025,Kiyani,arXiv
+kosch2023,10.1145/3582272,A Survey on Measuring Cognitive Workload in Human-Computer Interaction,2023,Kosch,ACM Computing Surveys
+lekeufack2024,10.1109/ICRA57147.2024.10610041,Conformal Decision Theory: Safe Autonomous Decisions from Imperfect Predictions,2024,Lekeufack,2024 IEEE International Conference on Robotics and Automation (ICRA)
+liao2020,10.1145/3381007,Personalized HeartSteps,2020,Liao,"Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies"
+lingler2026,10.1145/3795011.3795067,Using LLMs to Model Notification Timing from Context-Sensitive Features,2026,Lingler,Proceedings of the Augmented Humans International Conference 2026
+liu2026tgl,10.48550/arXiv.2605.30152,Do Proactive Agents Need an LLM to Decide When to Act?,2026,Liu,arXiv
+lu2025proactive,10.48550/arXiv.2410.12361,Proactive Agent: Shifting LLM Agents from Reactive Responses to Active Assistance,2024,Lu,arXiv
+mark2008,10.1145/1357054.1357072,The cost of interrupted work,2008,Mark,Proceedings of the SIGCHI Conference on Human Factors in Computing Systems
+mehrotra2016,10.1145/2858036.2858566,My Phone and Me,2016,Mehrotra,Proceedings of the 2016 CHI Conference on Human Factors in Computing Systems
+mladin2026,10.3390/brainsci16050473,Algorithmic Habituation: A Neurocognitive and Systems-Based Framework for Human–AI Co-Adaptation,2026,Mladin,Brain Sciences
+mrnotif2026,10.1109/TVCG.2026.3679090,Non-Urgent Messages Do Not Jump into My Headset Suddenly! Adaptive Notification Design in Mixed Reality,2026,Zheng,IEEE Transactions on Visualization and Computer Graphics
+nahumshani2018,10.1007/s12160-016-9830-8,Just-in-Time Adaptive Interventions (JITAIs) in Mobile Health: Key Components and Design Principles for Ongoing Health Behavior Support,2017,Nahum-Shani,Annals of Behavioral Medicine
+neely2010,10.2200/S00271ED1V01Y201006CNT007,Stochastic Network Optimization with Application to Communication and Queueing Systems,2010,Neely,"Synthesis Lectures on Learning, Networks, and Algorithms"
+nikolaidis2017,10.1145/2909824.3020252,Human-Robot Mutual Adaptation in Shared Autonomy,2017,Nikolaidis,Proceedings of the 2017 ACM/IEEE International Conference on Human-Robot Interaction
+okoshi2015,10.1109/PERCOM.2015.7146515,Attelia: Reducing user's cognitive load due to interruptive notifications on smart phones,2015,Okoshi,2015 IEEE International Conference on Pervasive Computing and Communications (PerCom)
+parasuraman2000,10.1109/3468.844354,A model for types and levels of human interaction with automation,2000,Parasuraman,"IEEE Transactions on Systems, Man, and Cybernetics - Part A: Systems and Humans"
+pielot2017,10.1145/3130956,Beyond Interruptibility,2017,Pielot,"Proceedings of the ACM on Interactive, Mobile, Wearable and Ubiquitous Technologies"
+proactiveva2024,10.1016/j.chbr.2024.100411,Proactive behavior in voice assistants: A systematic review and conceptual model,2024,Bérubé,Computers in Human Behavior Reports
+proagentbench2026,10.48550/arXiv.2602.04482,ProAgentBench: Evaluating LLM Agents for Proactive Assistance with Real-World Data,2026,Tang,arXiv
+pu2025,10.1145/3746059.3747770,ProMemAssist: Exploring Timely Proactive Assistance Through Working Memory Modeling in Multi-Modal Wearable Devices,2025,Pu,Proceedings of the 38th Annual ACM Symposium on User Interface Software and Technology
+romano2020,10.48550/arXiv.2006.02544,Classification with Valid and Adaptive Coverage,2020,Romano,arXiv
+sadinle2019,10.1080/01621459.2017.1395341,Least Ambiguous Set-Valued Classifiers With Bounded Error Levels,2018,Sadinle,Journal of the American Statistical Association
+schmidt2000,10.1007/BF01324126,Implicit human computer interaction through context,2000,Schmidt,Personal Technologies
+schmidt2018,10.1145/3242969.3242985,"Introducing WESAD, a Multimodal Dataset for Wearable Stress and Affect Detection",2018,Schmidt,Proceedings of the 20th ACM International Conference on Multimodal Interaction
+taskforce1996,10.1161/01.CIR.93.5.1043,Heart Rate Variability,1996,Electrophysiology,Circulation
+vanberkel2017,10.1145/3123988,The Experience Sampling Method on Mobile Devices,2017,van Berkel,ACM Computing Surveys
+virtanen2020,10.1038/s41592-019-0686-2,SciPy 1.0: fundamental algorithms for scientific computing in Python,2020,Virtanen,Nature Methods
+vovk2005,10.1007/b106715,Algorithmic Learning in a Random World,2005,,Springer-Verlag
+wang2025dbq,10.1609/aaai.v39i20.35411,Doubly-Bounded Queue for Constrained Online Learning: Keeping Pace with Dynamics of Both Loss and Constraint,2025,Wang,Proceedings of the AAAI Conference on Artificial Intelligence
+wang2026,10.48550/arXiv.2602.00989,Optimal Decision-Making Based on Prediction Sets,2026,Wang,arXiv
+weiser1991,10.1038/scientificamerican0991-94,The Computer for the 21st Century,1991,Weiser,Scientific American
+weiser1997,10.1007/978-1-4612-0685-9_6,The Coming Age of Calm Technology,1997,Weiser,Beyond Calculation
+wickens2008,10.1518/001872008X288394,Multiple Resources and Mental Workload,2008,Wickens,Human Factors: The Journal of the Human Factors and Ergonomics Society
+wilcoxon1945,10.2307/3001968,Individual Comparisons by Ranking Methods,1945,Wilcoxon,Biometrics Bulletin
+zaffran2022,10.48550/arXiv.2202.07282,Adaptive Conformal Predictions for Time Series,2022,Zaffran,arXiv
+zander2011,10.1088/1741-2560/8/2/025005,Towards passive brain–computer interfaces: applying brain–computer interface technology to human–machine systems in general,2011,Zander,Journal of Neural Engineering
+zhang2026ask,10.48550/arXiv.2610.24411,"Ask Less, Ask Better: Allocating User Attention in Proactive LLM Agents with Interruption Budgets",2026,Zhang,arXiv
+zhao2026,10.48550/arXiv.2609.23170,Conformal Robustness in Prediction-Driven Decision-Making,2026,Zhao,arXiv
+zhu2026,10.48550/arXiv.2606.05551,Conformal Risk-Averse Decision Making with Action Conditional Guarantee,2026,Zhu,arXiv
+zuger2018,10.1145/3173574.3174165,Sensing Interruptibility in the Office,2018,Züger,Proceedings of the 2018 CHI Conference on Human Factors in Computing Systems

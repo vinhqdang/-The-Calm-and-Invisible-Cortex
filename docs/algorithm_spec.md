@@ -1,0 +1,125 @@
+# CALM: Conformal Attention-Ledger Mediation — design specification
+
+This document is the authoritative specification for the code in `src/calm/`.
+
+## 1. Problem
+
+An always-on assistant (wearable / ambient) receives *assistance items* (reminders,
+suggestions, alerts). At each decision step (30 s) it chooses one action:
+
+* `NONE`  — stay silent (defer everything),
+* `INT(i)` — foreground interruption delivering item *i* (haptic + audio),
+* `AMB(i)` — ambient / peripheral cue for item *i* (glanceable display).
+
+The user's latent state `s_t ∈ {0: calm, 1: engaged, 2: strained}` is not observed;
+a wrist-sensor classifier gives probabilities `pi_t`. Interrupting in the wrong state
+is costly. The assistant must (a) keep its long-run attention cost below a budget
+`B` per step (calm), (b) deliver a target fraction `rho` of the assistance value that
+arrives (helpful), and (c) adapt to the individual user.
+
+## 2. Data and simulator (semi-synthetic replay of WESAD wrist data)
+
+* WESAD wrist (Empatica E4): ACC 32 Hz (3 axes), BVP 64 Hz, EDA 4 Hz, TEMP 4 Hz.
+  Labels at 700 Hz: 1 baseline, 2 stress, 3 amusement, 4 meditation (others ignored).
+* State map: baseline, meditation -> 0 calm; amusement -> 1 engaged; stress -> 2 strained.
+* Windows: 60 s length, 15 s hop, inside contiguous label segments; a window is kept
+  only if >= 95 % of its 700 Hz labels equal one condition.
+* Features per window (16): EDA mean, std, slope, range, number of SCR peaks
+  (find_peaks on 1 Hz-lowpassed EDA, prominence 0.02); TEMP mean, std, slope;
+  HR mean, IBI SDNN, IBI RMSSD (BVP peaks, distance >= 0.33 s); ACC magnitude mean, std,
+  and per-axis means (x,y,z) ; ACC magnitude 95th percentile.
+  Per-subject z-scoring of every feature (unsupervised, uses only that subject's windows).
+* Day generator: T = 960 steps (8 h at 30 s). States follow a semi-Markov chain;
+  dwell in steps ~ Uniform{6..40}; transitions
+  P = [[0,0.5,0.5],[0.6,0,0.4],[0.7,0.3,0]].  Initial state 0.
+  For each episode of state s, the feature stream is a contiguous run of that subject's
+  windows of state s starting at a random offset, advancing 2 windows (30 s) per step,
+  wrapping around the pool (pool = windows of state s concatenated in time order).
+* Optional sensor drift (robustness experiment): on day k (0-based) of D days, features
+  get additive offset `k*delta` on EDA/TEMP features and Gaussian noise `sigma_k`.
+
+## 3. Assistance items
+
+Per step an item arrives with probability `lam = 0.05` (6 per hour). Class with
+probs (0.5, 0.35, 0.15): low (v=1, deadline 120 steps), medium (v=3, 40), high (v=8, 20).
+Value when delivered after age d: `v*exp(-d/deadline)`; item expires (lost) when
+`d > deadline`.
+
+## 4. Ground-truth user model (used only by the simulator for outcomes)
+
+* Nominal cost `c0(a,s)`: INT = [1.0, 2.0, 6.0], AMB = [0.1, 0.2, 0.5].
+* Nominal uptake `p0(a,s)`: INT = [0.95, 0.85, 0.55], AMB = [0.6, 0.35, 0.08].
+* Habituation load `F`: `F_{t+1} = exp(-1/40) F_t + 1[INT at t]`.
+* True per-user heterogeneity (drawn once per subject per seed): cost multiplier
+  `m_c ~ LogNormal(0, 0.25)`, uptake logit shift `z ~ Normal(0, 0.5)`.
+* True cost of action a at step t: `m_c*c0(a,s_t)*(1 + 0.1*F_t if a==INT else 1)`.
+* True uptake prob: `sigmoid(logit(p0(a,s_t)) + z) * (exp(-0.15*F_t) if a==INT else 1)`.
+* If uptake: item delivered, value realized, removed from queue. Otherwise it stays.
+* Self-report (EMA) for calibration: each step, with probability `r` (default 0.02) a
+  policy that *uses labels* asks the user for their state; costs `c_q = 0.3`
+  (charged to that policy's true cost), returns true `s_t`.
+
+## 5. CALM algorithm (proposed)
+
+State kept: calibration scores `S_cal`, ACI level `alpha_t`, ledgers `Q_t`, `H_t`,
+uptake Beta counts `(a_{a,s}, b_{a,s})`, habituation estimate `F_t` (the assistant knows
+its own interruption history).
+
+At each step t:
+
+1. `pi_t = f(x_t)`.  Conformal set (LAC score `1 - pi(s)`):
+   `q_t = Quantile_{ceil((n+1)(1-alpha_t))/n}(S_cal)` (if alpha_t <= 0 -> q=+inf, full set);
+   `Gamma_t = {s : 1 - pi_t(s) <= q_t}`, always add argmax.
+   `pt_t(s) = pi_t(s) / sum_{Gamma_t} pi_t` for s in Gamma_t, else 0.
+2. Robust (conformal) cost: `chat(a) = max_{s in Gamma_t} c0(a,s) * hab(a)`, with
+   `hab(INT) = 1 + 0.1 F_t`, `hab(AMB) = 1`.
+3. Expected uptake (learned): `phat(a,s) = a_{a,s}/(a_{a,s}+b_{a,s})`, times
+   `exp(-0.15 F_t)` for INT. Benefit `uhat_i(a) = v_i(d_i) * sum_s pt_t(s) phat(a,s)`.
+4. Score `J(i,a) = (V + H_t) * uhat_i(a) - Q_t * chat(a)`. Choose argmax over pending
+   items and a in {INT, AMB}; if max J <= 0 or no items: NONE.
+5. Observe uptake y (if acted). Update the Beta counts of the chosen action with soft
+   attribution and a ratio estimator that removes the known habituation factor
+   `h = exp(-0.15 F_t)` for INT (h = 1 for AMB): first discount
+   `a_{a,.} <- delta*a_{a,.}`, `b_{a,.} <- delta*b_{a,.}` (delta = 0.995), then for s in
+   Gamma_t: `a_{a,s} += pt(s)*y`, `b_{a,s} += pt(s)*max(h - y, 0)`.
+   Priors: `a = 5*p0`, `b = 5*(1-p0)`.
+6. Ledgers: `Q_{t+1} = max(Q_t + chat(a_t) + c_q*1[queried] - B, 0)`
+   (chat(NONE)=0); `H_{t+1} = min(max(H_t + rho*A_t - R_t, 0), H_max)`, where
+   `A_t` = sum of base values of items arriving at t, `R_t` = value delivered at t.
+7. If a self-report label arrived (prob r): `err = 1[s_t not in Gamma_t]`,
+   `alpha_{t+1} = alpha_t + gamma*(alpha - err)`.
+
+Defaults: `B = 0.06`, `rho = 0.5`, `V = 10`, `H_max = 50`, `alpha = 0.1`,
+`gamma = 0.05`, `r = 0.02`. ACI state, ledgers and Beta counts persist across the
+D days of the same simulated user (Q/H are reset to 0 at the start of each day? NO:
+they persist; F resets each day).
+
+## 6. Baselines and ablations
+
+* `Push`: INT the oldest pending item every step (immediate notification).
+* `Batch-K`: only at steps t % K == 0 (K = 60) start a digest: INT highest-value
+  pending items on consecutive steps until the queue is empty; otherwise NONE.
+* `Gate` (interruptibility classifier): argmax pi = calm and max pi >= 0.5 -> INT the
+  highest-value item; argmax = engaged -> AMB highest-value item; strained -> NONE.
+* `EU-lambda` (expected-utility, Horvitz-style): for each item/action,
+  `E_pi[p0(a,s)] v_i(d_i) - lambda * E_pi[c0(a,s)]*hab(a)`; act on max if > 0.
+  lambda tuned on 3 tuning subjects (not the test subject) to match budget B.
+* `DPP-plugin`: CALM with expected cost `E_pi[c0]*hab` instead of conformal max,
+  no help ledger (H = 0), nominal uptake p0 (no learning), no labels.
+* `CALM-static`: split conformal with fixed alpha (no ACI updates, no queries).
+* Ablations: `CALM-noH` (H = 0), `CALM-noAMB` (INT only), `CALM-nolearn` (phat = p0),
+  `CALM-oracle` (Gamma_t = {s_t}, pt = one-hot, no query cost) as an upper reference.
+
+## 7. Classifier
+
+Leave-one-subject-out. For test subject j: 3 other subjects (fixed rotation) form the
+calibration set, remaining 11 train a `HistGradientBoostingClassifier(max_iter=200,
+learning_rate=0.05, max_leaf_nodes=15, class_weight='balanced')`. Also report LOSO
+accuracy / macro-F1 / ECE of the classifier on the test subject's windows.
+
+## 8. Metrics (per simulated user-day)
+
+delivered value; true attention cost (incl. query cost); net utility = value - cost;
+interruptions during strained state; budget compliance (cost <= B*T);
+help ratio = delivered value / arrived base value; on-time delivery of high items;
+empirical coverage of Gamma (all steps); mean |Gamma|; mean delivery latency.

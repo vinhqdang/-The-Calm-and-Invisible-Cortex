@@ -1,0 +1,307 @@
+"""CALM and baselines/ablations (spec sections 5-6).
+
+Common interface::
+
+    policy.start_day()
+    action, item_id = policy.act(obs)     # action in {"NONE", "INT", "AMB"}
+    policy.update(feedback)
+
+``obs`` keys: ``t``, ``pi`` (3,), ``items`` (list of dicts with ``id``,
+``value`` (current value v*exp(-age/deadline)), ``age``, ``arr``), and
+``true_state`` only for the oracle policy.
+
+``feedback`` keys: ``t``, ``action``, ``item_id``, ``y`` (uptake bool),
+``delivered`` (realised value), ``arrived`` (base value arriving at t),
+``queried`` (bool), ``label`` (true state if queried else None).
+"""
+
+import math
+from dataclasses import dataclass
+
+import numpy as np
+
+from calm.conformal import ACI, conformal_quantile, conformal_set
+from calm.env import C0, C_QUERY, HAB_COST, HAB_DECAY, HAB_UPTAKE, P0, V_MAX
+
+C_MIN = 0.1                # minimum nominal cost (query gate)
+ACTIONS = ("INT", "AMB")
+COOLDOWN = 20              # steps before a heuristic re-offers the same item
+
+
+@dataclass
+class PolicyConfig:
+    B: float = 0.06
+    rho: float = 0.5
+    V: float = 10.0
+    Hmax: float = 50.0
+    alpha: float = 0.1
+    gamma: float = 0.05
+    delta: float = 0.998
+    lam: float = 1.0          # EU-lambda
+    K: int = 60               # Batch-K
+
+    @property
+    def query_gate(self):
+        """Self-reports are requested only while Q_t <= (V + H_max) * v_max / c_min."""
+        return (self.V + self.Hmax) * V_MAX / C_MIN
+
+
+def _best_item(items):
+    return max(items, key=lambda it: it["value"])
+
+
+class Policy:
+    name = "base"
+    uses_labels = False
+    needs_oracle = False
+    has_gamma = False
+
+    def __init__(self, cfg):
+        self.cfg = cfg
+        self.query_gate = cfg.query_gate
+        self.Q = 0.0
+        self.H = 0.0
+        self.F = 0.0
+        self.clipped_total = 0.0
+        self.last_gamma = None
+        self.last_offer = {}
+
+    def start_day(self):
+        self.F = 0.0
+        self.last_offer = {}
+
+    def _eligible(self, items, t):
+        """Items not offered within the last COOLDOWN steps (heuristics only)."""
+        return [it for it in items if t - self.last_offer.get(it["id"], -10**9) >= COOLDOWN]
+
+    def act(self, obs):
+        raise NotImplementedError
+
+    def update(self, fb):
+        self._on_feedback(fb)
+        if fb["action"] != "NONE":
+            self.last_offer[fb["item_id"]] = fb["t"]
+        self.F = HAB_DECAY * self.F + (1.0 if fb["action"] == "INT" else 0.0)
+
+    def _on_feedback(self, fb):
+        pass
+
+
+class PushPolicy(Policy):
+    name = "Push"
+
+    def act(self, obs):
+        elig = self._eligible(obs["items"], obs["t"])
+        if not elig:
+            return "NONE", None
+        oldest = min(elig, key=lambda it: it["arr"])
+        return "INT", oldest["id"]
+
+
+class BatchPolicy(Policy):
+    name = "Batch-60"
+
+    def __init__(self, cfg, K=None):
+        super().__init__(cfg)
+        self.K = int(K if K is not None else cfg.K)
+        self.name = f"Batch-{self.K}"
+        self.digest = False
+        self.digest_set = set()
+
+    def start_day(self):
+        super().start_day()
+        self.digest = False
+        self.digest_set = set()
+
+    def act(self, obs):
+        t, items = obs["t"], obs["items"]
+        if t % self.K == 0:
+            # Digest start: every eligible pending item is to be offered once.
+            self.digest = True
+            self.digest_set = {it["id"] for it in self._eligible(items, t)}
+        pending = {it["id"]: it for it in items}
+        self.digest_set &= set(pending)
+        if not self.digest_set:
+            self.digest = False
+            return "NONE", None
+        cands = [pending[i] for i in self.digest_set]
+        return "INT", max(cands, key=lambda it: it["value"])["id"]
+
+    def _on_feedback(self, fb):
+        if fb["action"] != "NONE":
+            self.digest_set.discard(fb["item_id"])
+
+
+class GatePolicy(Policy):
+    name = "Gate"
+
+    def act(self, obs):
+        pi = obs["pi"]
+        elig = self._eligible(obs["items"], obs["t"])
+        if not elig:
+            return "NONE", None
+        c = int(np.argmax(pi))
+        if c == 0 and pi[0] >= 0.5:
+            return "INT", _best_item(elig)["id"]
+        if c == 1:
+            return "AMB", _best_item(elig)["id"]
+        return "NONE", None
+
+
+class EUPolicy(Policy):
+    name = "EU-lambda"
+
+    def act(self, obs):
+        if not obs["items"]:
+            return "NONE", None
+        pi = obs["pi"]
+        Ep0 = P0 @ pi                      # (2,) E_pi[p0(a,s)]
+        Ec0 = C0 @ pi                      # (2,) E_pi[c0(a,s)]
+        hab = np.array([1.0 + HAB_COST * self.F, 1.0])
+        best, best_u, best_id = 0.0, 0.0, None
+        for it in obs["items"]:
+            for ai, a in enumerate(ACTIONS):
+                u = Ep0[ai] * it["value"] - self.cfg.lam * Ec0[ai] * hab[ai]
+                if u > best_u:
+                    best_u, best_id, best = u, it["id"], a
+        if best_id is None or best_u <= 0:
+            return "NONE", None
+        return best, best_id
+
+
+class CALMPolicy(Policy):
+    """CALM and its variants; flags select the ablation.
+
+    conformal : Gamma_t from split/ACI conformal sets (else pt = pi, DPP-style)
+    cost_mode : "max" (robust, max over Gamma) or "expected" (E_pi[c0])
+    oracle    : Gamma = {s_t}, one-hot pt, no query cost
+    """
+
+    def __init__(self, cfg, name, s_cal, *, conformal=True, cost_mode="max",
+                 use_H=True, use_amb=True, learn=True, aci_static=False,
+                 uses_labels=True, oracle=False):
+        super().__init__(cfg)
+        self.name = name
+        self.s_cal = np.sort(np.asarray(s_cal, dtype=float))
+        self.conformal = bool(conformal)
+        self.cost_mode = cost_mode
+        self.use_H = bool(use_H)
+        self.use_amb = bool(use_amb)
+        self.learn = bool(learn)
+        self.uses_labels = bool(uses_labels) and not oracle
+        self.needs_oracle = bool(oracle)
+        self.oracle = bool(oracle)
+        self.has_gamma = self.conformal
+        self.aci = ACI(cfg.alpha, cfg.gamma, static=aci_static)
+        # uptake Beta counts, prior a = 5 p0, b = 5 (1 - p0)
+        self.A = 5.0 * P0.copy()
+        self.Bc = 5.0 * (1.0 - P0)
+        self._chat_chosen = 0.0
+        self._pt = np.zeros(3)
+        self.last = {}
+
+    def act(self, obs):
+        pi = obs["pi"]
+        if self.oracle:
+            gamma = np.zeros(3, dtype=bool)
+            gamma[int(obs["true_state"])] = True
+            pt = gamma.astype(float)
+        elif self.conformal:
+            q = conformal_quantile(self.s_cal, self.aci.alpha)
+            gamma = conformal_set(pi, q)
+            pt = np.where(gamma, pi, 0.0)
+            pt = pt / pt.sum()
+        else:
+            gamma = np.ones(3, dtype=bool)
+            pt = pi / pi.sum()
+        self.last_gamma = gamma
+
+        hab = np.array([1.0 + HAB_COST * self.F, 1.0])
+        if self.cost_mode == "max":
+            chat = np.array([C0[ai][gamma].max() * hab[ai] for ai in range(2)])
+        else:
+            chat = np.array([(C0[ai] @ pi) * hab[ai] for ai in range(2)])
+
+        phat = self.A / (self.A + self.Bc)
+        h_int = math.exp(-HAB_UPTAKE * self.F)
+        uh = np.array([(pt * phat[0]).sum() * h_int, (pt * phat[1]).sum()])
+
+        H_eff = self.H if self.use_H else 0.0
+        n_act = 2 if self.use_amb else 1
+        self.last = {"gamma_size": int(gamma.sum()), "chat_int": chat[0],
+                     "chat_amb": chat[1], "Q": self.Q, "H": H_eff}
+        if not obs["items"]:
+            self._chat_chosen = 0.0
+            return "NONE", None
+
+        vals = np.array([it["value"] for it in obs["items"]])
+        J = (self.cfg.V + H_eff) * vals[:, None] * uh[None, :n_act] - self.Q * chat[None, :n_act]
+        flat = int(np.argmax(J))
+        i, ai = divmod(flat, n_act)
+        if J.flat[flat] <= 0:
+            self._chat_chosen = 0.0
+            return "NONE", None
+        action = ACTIONS[ai]
+        self._chat_chosen = float(chat[ai])
+        self._pt = pt
+        self.last["J"] = float(J.flat[flat])
+        return action, obs["items"][i]["id"]
+
+    def _on_feedback(self, fb):
+        cfg = self.cfg
+        a = fb["action"]
+        chat_a = self._chat_chosen if a != "NONE" else 0.0
+        # Ledger Q (cost-budget debt), charged with the self-report cost.
+        self.Q = max(self.Q + chat_a + C_QUERY * (1.0 if fb["queried"] else 0.0) - cfg.B, 0.0)
+        # Ledger H (help debt) with upper cap; track mass removed by the cap.
+        if self.use_H:
+            raw = self.H + cfg.rho * fb["arrived"] - fb["delivered"]
+            self.H = min(max(raw, 0.0), cfg.Hmax)
+            self.clipped_total += max(raw - cfg.Hmax, 0.0)
+        # Uptake learning with ratio estimator (spec step 5).
+        if self.learn and a != "NONE":
+            ai = 0 if a == "INT" else 1
+            h = math.exp(-HAB_UPTAKE * self.F) if a == "INT" else 1.0
+            y = 1.0 if fb["y"] else 0.0
+            self.A[ai] *= cfg.delta
+            self.Bc[ai] *= cfg.delta
+            w = self._pt
+            self.A[ai] += w * y
+            self.Bc[ai] += w * max(h - y, 0.0)
+        # ACI update on self-report labels (spec step 7).
+        if self.conformal and self.uses_labels and fb["label"] is not None:
+            err = 0 if self.last_gamma[int(fb["label"])] else 1
+            self.aci.update(err)
+
+def make_policy(name, cfg, s_cal, *, lam=None, K=None):
+    """Factory for every policy named in the spec (section 6)."""
+    if name == "Push":
+        return PushPolicy(cfg)
+    if name.startswith("Batch-"):
+        return BatchPolicy(cfg, K=int(name.split("-")[1]) if K is None else K)
+    if name == "Gate":
+        return GatePolicy(cfg)
+    if name == "EU-lambda":
+        p = EUPolicy(cfg)
+        p.cfg = PolicyConfig(**{**cfg.__dict__, "lam": lam if lam is not None else cfg.lam})
+        return p
+    if name == "DPP-plugin":
+        return CALMPolicy(cfg, name, s_cal, conformal=False, cost_mode="expected",
+                          use_H=False, learn=False, uses_labels=False)
+    if name == "CALM":
+        return CALMPolicy(cfg, name, s_cal)
+    if name == "CALM-static":
+        return CALMPolicy(cfg, name, s_cal, aci_static=True, uses_labels=False)
+    if name == "CALM-noH":
+        return CALMPolicy(cfg, name, s_cal, use_H=False)
+    if name == "CALM-noAMB":
+        return CALMPolicy(cfg, name, s_cal, use_amb=False)
+    if name == "CALM-nolearn":
+        return CALMPolicy(cfg, name, s_cal, learn=False)
+    if name == "CALM-oracle":
+        return CALMPolicy(cfg, name, s_cal, oracle=True)
+    raise ValueError(f"unknown policy {name}")
+
+
+MAIN_POLICIES = ["Push", "Batch-60", "Gate", "EU-lambda", "DPP-plugin", "CALM-static",
+                 "CALM", "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-oracle"]

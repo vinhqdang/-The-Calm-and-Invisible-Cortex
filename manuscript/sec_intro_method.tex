@@ -1,0 +1,151 @@
+\section{Introduction}\label{sec:intro}
+
+Weiser's picture of ubiquitous computing was of technology that ``weaves itself into the fabric of everyday life until it is indistinguishable from it''~\cite{weiser1991}, and calm technology asks that such technology move easily between the centre and the periphery of attention~\cite{weiser1997}. Twenty-five years later the actors are finally capable: wearable assistants with egocentric perception, LLM-based copilots and ambient agents can produce useful, unrequested help~\cite{lu2025proactive,pu2025,proagentbench2026}. The difficulty has moved from \emph{what} to say to \emph{when}, \emph{how loudly} and \emph{how often} to say it. Interrupting a person at the wrong moment slows the primary task, raises error rates and annoyance, and costs more when workload is high~\cite{adamczyk2004,iqbal2008,mark2008}. Repeated alerts lead to habituation and alert fatigue, so later warnings are dismissed whether they matter or not~\cite{ancker2017}. A recent survey of intervention timing for always-on assistants concludes that the classical interruptibility literature and the new proactive-agent literature ``do not cite each other''. In the survey's account, the cost of acting is only ``rediscovered in fragments'' that no single method unifies~\cite{an2026}.
+
+Three properties are needed for a cortex-like assistance layer to be \emph{calm}, and current methods provide at most one or two of them.
+\begin{enumerate}
+\item \textbf{Calm under uncertainty about the human.} Wearable estimates of workload or stress are noisy and transfer poorly across people~\cite{kosch2023,schmidt2018}. A policy that plugs a point estimate into an expected-utility rule~\cite{horvitz1999} will interrupt confidently when the estimate is wrong. What is needed is a \emph{calibrated} statement of what the person's state might be, and a decision rule that is cautious in proportion to that uncertainty.
+\item \textbf{Calm in the long run.} Calmness is a property of the whole day, not of a single decision: a user tolerates a bounded amount of foreground attention per hour. Per-step thresholds and fixed trade-off weights do not bound cumulative attention cost~\cite{zhang2026ask}, and a weight tuned on one person does not carry over to another.
+\item \textbf{Helpful and co-adaptive.} An assistant that never speaks is perfectly calm and useless. Calmness has to be balanced against a commitment to deliver a share of the value that arrives. That balance has to adapt as the user habituates or learns to ignore some channels: co-adaptation in both directions~\cite{nikolaidis2017,mladin2026}.
+\end{enumerate}
+
+This paper proposes \textbf{CALM}, Conformal Attention-Ledger Mediation, an online decision algorithm for proactive assistance that provides all three properties with explicit guarantees. CALM combines four mechanisms, none of which has previously been joined to the others in this setting:
+(i)~an \emph{online conformal} prediction set over the user's cognitive-affective state, built from any wearable classifier and kept calibrated by sparse self-reports under distribution shift~\cite{gibbs2021};
+(ii)~a \emph{conformal-robust attention charge}, the worst-case interruption cost over that set, which follows the max--min structure that is optimal for risk-averse decision makers using prediction sets~\cite{kiyani2025};
+(iii)~two Lyapunov virtual queues~\cite{neely2010}: an \emph{attention ledger} that enforces a long-run attention budget, and a \emph{help ledger} that tracks a delivered-value floor; and
+(iv)~\emph{graded actions} (foreground interruption, ambient cue, or silence) with online, habituation-aware learning of the user's uptake.
+
+The contributions are as follows.
+\begin{itemize}
+\item A formulation of calm proactive assistance as online constrained decision making under a \emph{set-valued} estimate of the human state, with separate attention and helpfulness constraints (Section~\ref{sec:problem}).
+\item The CALM algorithm, which runs in $O(|\mathcal{P}_t|\,|\mathcal{A}|\,|\mathcal{S}|)$ time per step and is therefore suitable for wearable edge devices (Section~\ref{sec:method}).
+\item Guarantees (Section~\ref{sec:theory}). On every sample path, the conformal-robust attention charge stays within the budget up to $O(1/T)$. With high probability, the \emph{true} attention cost exceeds the budget by at most a term proportional to the chosen miscoverage level~$\alpha$; we call this \emph{calibrated calmness}. Monotonicity results show that more uncertainty about the human makes CALM more reticent.
+\item An evaluation on a semi-synthetic replay of real wrist physiology from the WESAD study~\cite{schmidt2018}. It uses leave-one-subject-out state classifiers, a habituating user model, and common random numbers across policies. CALM is compared with immediate push, batching, interruptibility gating, a tuned expected-utility rule and a Lyapunov plug-in policy, together with ablations, Pareto sweeps, label-rate and miscoverage sweeps, and sensor-drift stress tests (Sections~\ref{sec:setup}--\ref{sec:results}).
+\end{itemize}
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Interruptibility and notification management.}
+Laboratory and field studies show that the cost of an interruption depends on the moment it arrives: interruptions at task boundaries and under low mental workload are cheaper~\cite{adamczyk2004,iqbal2008}, and interrupted work is done faster but with more stress~\cite{mark2008}. Horvitz and colleagues framed mixed-initiative interaction as acting when the expected utility of acting exceeds that of not acting~\cite{horvitz1999,horvitz2003}. Context-aware notification systems predict interruptibility or receptivity from phone use, activity, and biometric and interaction sensors~\cite{ho2005,okoshi2015,mehrotra2016,pielot2017,zuger2018}. Recent work replicates psycho-physiological interruptibility prediction for software developers~\cite{interrupt2026emse}, uses large language models to time notifications~\cite{lingler2026}, routes notifications across sensory channels of smart glasses~\cite{dissanayake2026}, and adapts notification design in mixed reality~\cite{mrnotif2026}. These systems learn \emph{whether now is a good moment}. None of them controls the \emph{cumulative} attention cost with a guarantee or accounts formally for the uncertainty of the state estimate.
+
+\paragraph{Proactive agents.}
+LLM-based proactive agents anticipate needs from activity streams~\cite{lu2025proactive,proagentbench2026}. ProMemAssist times assistance on smart glasses by modelling working memory and weighing the value of assistance against the cost of interruption~\cite{pu2025}. Other recent work trains a lightweight graph controller to decide when to trigger~\cite{liu2026tgl}, argues that assistants should wait for evidence rather than the clock~\cite{chen2026speak}, formalises proactivity in automotive voice assistants as a constrained utility policy~\cite{beyer2026}, and evaluates clarifying-question budgets for LLM agents~\cite{zhang2026ask}. Reviews of proactive voice assistants stress trust and well-timed initiative~\cite{proactiveva2024}. The 2026 survey of intervention timing~\cite{an2026} identifies the missing piece as a unified, explicit cost term. CALM provides such a term, together with a budget and calibrated uncertainty.
+
+\paragraph{Physiological computing and workload estimation.}
+Physiological and neuroadaptive computing adapt systems to implicitly sensed user states~\cite{schmidt2000,fairclough2009,zander2011}. Cognitive workload can be estimated from EDA, cardiac and other signals, but accuracy across people is limited and estimates drift~\cite{kosch2023,gjoreski2017}. Multiple-resource theory~\cite{wickens2008} motivates using several channels: a peripheral cue loads different resources than a foreground interruption. Levels-of-automation frameworks~\cite{parasuraman2000} and human--AI interaction guidelines~\cite{amershi2019} both recommend matching the timing and intrusiveness of machine initiative to context.
+
+\paragraph{Conformal prediction for decisions.}
+Conformal prediction gives distribution-free prediction sets~\cite{vovk2005,angelopoulos2023,sadinle2019}. Adaptive conformal inference keeps long-run coverage under arbitrary distribution shift~\cite{gibbs2021,zaffran2022}. A growing line of work turns prediction sets into decisions: conformal decision theory for robot safety~\cite{lekeufack2024}, max--min policies that are optimal for value-at-risk~\cite{kiyani2025}, minimax-optimal policies and risk-optimal sets~\cite{wang2026}, action-conditional guarantees~\cite{zhu2026}, and score-calibrated robust optimisation~\cite{zhao2026}. All of these study \emph{one-shot} decisions with a per-decision loss. None of them handles a long-run budget that couples decisions over time, or human-in-the-loop attention.
+
+\paragraph{Constrained online learning and budgeted interventions.}
+Lyapunov drift-plus-penalty methods~\cite{neely2010} and bandits with knapsacks~\cite{badanidiyuru2018} optimise rewards under long-term constraints. Recent variants handle bandit feedback~\cite{cayci2022} and bound both queues~\cite{wang2025dbq}. Just-in-time adaptive interventions in mobile health decide when to deliver support, often under a burden constraint~\cite{nahumshani2018,liao2020}. Experience-sampling research shows that self-reports themselves impose burden~\cite{vanberkel2017,eisele2020}, a cost that CALM charges to its own attention ledger. As far as we know, CALM is the first method that couples an online-calibrated, set-valued human-state estimate with Lyapunov attention and help ledgers. It is also the first to give a guarantee on true attention cost that degrades gracefully with the chosen miscoverage.
+
+\section{Problem formulation}\label{sec:problem}
+
+Time is slotted into decision steps $t=1,\dots,T$ (30\,s in our experiments). The user has a latent state $s_t\in\mathcal{S}=\{\textsf{calm},\textsf{engaged},\textsf{strained}\}$. A wearable produces features $x_t$ and a probabilistic classifier $f$ gives $\pi_t=f(x_t)\in\Delta(\mathcal{S})$. Assistance items arrive over time. Item $i$ has base value $v_i$, deadline $D_i$ and age $d_i$; its value decays as $v_i(d)=v_i e^{-d/D_i}$ and it expires when $d_i>D_i$. The pending set is $\mathcal{P}_t$. At each step the assistant chooses an action $a_t\in\{\textsf{none}\}\cup\{(\textsf{int},i),(\textsf{amb},i): i\in\mathcal{P}_t\}$. Here \textsf{int} is a foreground interruption (for example haptic plus audio) and \textsf{amb} is an ambient, glanceable cue~\cite{weiser1997,wickens2008}.
+
+A non-silent action $a$ costs the user $c(a,s_t)$ units of attention and is taken up with probability $p(a,s_t)$. Uptake delivers the item and realises value $v_i(d_i)$; otherwise the item stays pending. Both quantities depend on the user's \emph{habituation} $F_t$, a decaying count of recent interruptions: interruptions become more annoying and less effective as they pile up~\cite{ancker2017}. The designer knows a nominal cost model $c_0(a,s)\,h_c(a,F)$, where $h_c(\textsf{int},F)=1+\beta F$ and $h_c(\textsf{amb},F)=1$. The true cost may differ by an unknown user-specific factor $m$.
+
+The goal is to maximise delivered value
+\begin{equation}
+\max\; \frac{1}{T}\sum_{t} R_t \quad\text{s.t.}\quad \underbrace{\frac{1}{T}\sum_{t} C_t \le B}_{\text{calm}},\qquad \underbrace{\sum_t R_t \ge \rho\sum_t A_t}_{\text{helpful}},\label{eq:problem}
+\end{equation}
+where $R_t$ is value delivered at $t$, $C_t$ is attention cost (including any self-report requests), $A_t$ is the base value arriving at $t$, $B$ is the attention budget per step and $\rho\in[0,1]$ a help floor. The state $s_t$ is never observed directly, except that the assistant may occasionally ask for a self-report, which costs $c_q$ attention units~\cite{vanberkel2017}.
+
+\section{The CALM algorithm}\label{sec:method}
+
+\subsection{Online conformal state sets}
+Let $S_{\mathrm{cal}}=\{1-\pi^{(j)}(s^{(j)})\}_{j=1}^{n}$ be least-ambiguous-set-valued-classifier (LAC) scores~\cite{sadinle2019} on a calibration set of \emph{other} people. With an adaptive level $\alpha_t$, CALM forms
+\begin{equation}
+\Gamma_t=\{s: 1-\pi_t(s)\le \hat q_t\}\cup\{\arg\max_s\pi_t(s)\},\qquad \hat q_t=\mathrm{Quantile}_{\lceil (n+1)(1-\alpha_t)\rceil/n}(S_{\mathrm{cal}}),\label{eq:set}
+\end{equation}
+with $\Gamma_t=\mathcal{S}$ when $\alpha_t\le 0$. At each step, independently with probability $r$, the user is asked for a self-report $s_t$ (only while the attention ledger is below the gate level $Q^\star$ of Lemma~\ref{lem:Qbound}). After a report, CALM applies the adaptive conformal update~\cite{gibbs2021}
+\begin{equation}
+\alpha_{t+1}=\alpha_t+\gamma\,(\alpha-\mathrm{err}_t),\qquad \mathrm{err}_t=\mathbb{1}[s_t\notin\Gamma_t].\label{eq:aci}
+\end{equation}
+The restricted belief $\tilde\pi_t(s)=\pi_t(s)\mathbb{1}[s\in\Gamma_t]/\sum_{s'\in\Gamma_t}\pi_t(s')$ removes states that the calibrated set has ruled out.
+
+\subsection{Conformal-robust attention charge and learned benefit}
+For a non-silent action type $a$, the attention charge is the worst nominal cost over the set,
+\begin{equation}
+\hat c_t(a)=\max_{s\in\Gamma_t} c_0(a,s)\,h_c(a,F_t).\label{eq:robustcost}
+\end{equation}
+The max over the prediction set is the decision rule that is optimal for a risk-averse decision maker holding a prediction set~\cite{kiyani2025}. Here it is applied to the quantity a calm system must not underestimate: the user's attention. The expected benefit of offering item $i$ through action $a$ is
+\begin{equation}
+\hat u_{t}(i,a)=v_i(d_i)\sum_{s\in\Gamma_t}\tilde\pi_t(s)\,\hat p_t(a,s)\,h_p(a,F_t),\qquad h_p(\textsf{int},F)=e^{-\eta F},\;h_p(\textsf{amb},F)=1,\label{eq:benefit}
+\end{equation}
+where $\hat p_t(a,s)$ is a learned uptake rate. CALM keeps discounted Beta counts $(\mathfrak a_{a,s},\mathfrak b_{a,s})$ initialised from nominal uptake $p_0$, giving $\hat p_t(a,s)=\mathfrak a_{a,s}/(\mathfrak a_{a,s}+\mathfrak b_{a,s})$. After offering through $a$ and observing uptake $y_t\in\{0,1\}$, CALM discounts the counts of $a$ by $\delta$ and adds $\tilde\pi_t(s)\,y_t$ to $\mathfrak a_{a,s}$ and $\tilde\pi_t(s)\max(h_p(a,F_t)-y_t,0)$ to $\mathfrak b_{a,s}$. This ratio estimator removes the known habituation factor, so $\hat p$ tracks the user's \emph{base} receptivity. Discounting lets it follow slow drift~\cite{garivier2011}: this is the machine's half of co-adaptation, while habituation is the human's.
+
+\subsection{Attention and help ledgers}
+CALM keeps two virtual queues~\cite{neely2010}:
+\begin{align}
+Q_{t+1}&=\big[Q_t+\hat c_t(a_t)+c_q\,\mathbb{1}[\text{query}_t]-B\big]^+,\label{eq:Q}\\
+H_{t+1}&=\min\big\{\big[H_t+\rho A_t-R_t\big]^+,\;H_{\max}\big\}.\label{eq:H}
+\end{align}
+The \emph{attention ledger} $Q_t$ is a running debt of attention spent beyond the budget, charged at the conformal-robust rate. The \emph{help ledger} $H_t$ is a debt of help that is owed but not yet delivered. The action at each step maximises a drift-plus-penalty score
+\begin{equation}
+a_t\in\arg\max_{(i,a)}\; J_t(i,a)=(V+H_t)\,\hat u_t(i,a)-Q_t\,\hat c_t(a),\label{eq:score}
+\end{equation}
+and CALM stays silent if $\max J_t\le 0$ or nothing is pending. The parameter $V>0$ sets the base exchange rate between value and attention. The ledgers adjust this rate automatically: after a run of interruptions $Q_t$ grows and CALM falls back to ambient cues or silence; when help has been withheld for too long $H_t$ grows and CALM becomes willing to speak. Algorithm~\ref{alg:calm} summarises one step.
+
+\begin{algorithm}[t]
+\caption{CALM: one decision step}\label{alg:calm}
+\begin{algorithmic}[1]
+\Require classifier output $\pi_t$, pending items $\mathcal{P}_t$, state $(\alpha_t,Q_t,H_t,F_t,\mathfrak a,\mathfrak b)$
+\State Build $\Gamma_t$ by \eqref{eq:set} and the restricted belief $\tilde\pi_t$
+\For{each $i\in\mathcal{P}_t$ and $a\in\{\textsf{int},\textsf{amb}\}$}
+  \State $\hat c_t(a)\gets\max_{s\in\Gamma_t}c_0(a,s)h_c(a,F_t)$;\quad $\hat u_t(i,a)$ by \eqref{eq:benefit}
+  \State $J_t(i,a)\gets (V+H_t)\hat u_t(i,a)-Q_t\hat c_t(a)$
+\EndFor
+\If{$\mathcal{P}_t\neq\emptyset$ and $\max J_t>0$} offer $(i^\star,a^\star)=\arg\max J_t$ \Else\ stay silent \EndIf
+\State With probability $r$ (if $Q_t\le Q^\star$): request a self-report, update $\alpha_{t+1}$ by \eqref{eq:aci}
+\State Observe uptake $y_t$; update Beta counts of $a^\star$; update $F_{t+1}=e^{-1/\tau_F}F_t+\mathbb{1}[a^\star=\textsf{int}]$
+\State Update $Q_{t+1}$ by \eqref{eq:Q} and $H_{t+1}$ by \eqref{eq:H}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Guarantees}\label{sec:theory}
+Let $v_{\max}$ bound item values, $c_{\min}=\min_{a\neq\textsf{none},s}c_0(a,s)>0$, and let $\bar c$ bound $\hat c_t(a)$ (finite because $F_t\le(1-e^{-1/\tau_F})^{-1}$). Define $Q^\star=(V+H_{\max})v_{\max}/c_{\min}$.
+
+\begin{lemma}[Bounded attention ledger]\label{lem:Qbound}
+For every sample path, $Q_t\le Q_{\max}:=Q^\star+\bar c+c_q$ for all $t$.
+\end{lemma}
+\begin{proof}
+Since $\hat u_t(i,a)\le v_{\max}$ and $H_t\le H_{\max}$, any non-silent action has $J_t\le (V+H_{\max})v_{\max}-Q_t c_{\min}$, which is negative when $Q_t>Q^\star$. In that case CALM is silent and no self-report is requested, so $Q_{t+1}=[Q_t-B]^+\le Q_t$. If $Q_t\le Q^\star$, then $Q_{t+1}\le Q_t+\bar c+c_q$. The claim follows by induction from $Q_1=0$.
+\end{proof}
+
+\begin{theorem}[Sample-path attention budget]\label{thm:budget}
+For every sample path and every $T$,
+$\frac1T\sum_{t=1}^{T}\big(\hat c_t(a_t)+c_q\mathbb{1}[\mathrm{query}_t]\big)\le B+\frac{Q_{\max}}{T}.$
+\end{theorem}
+\begin{proof}
+From \eqref{eq:Q}, $Q_{t+1}\ge Q_t+\hat c_t(a_t)+c_q\mathbb{1}[\mathrm{query}_t]-B$. Summing over $t=1..T$ and telescoping gives $\sum_t(\hat c_t+c_q\mathbb{1}[\cdot])\le BT+Q_{T+1}-Q_1\le BT+Q_{\max}$, by Lemma~\ref{lem:Qbound}.
+\end{proof}
+
+\begin{theorem}[Calibrated calmness]\label{thm:true}
+Suppose the true cost satisfies $C_t\le m\,c_0(a_t,s_t)h_c(a_t,F_t)$ for some $m\ge1$ (multiplicative misspecification), and self-report requests are issued independently with probability $r$ (the gate $Q^\star$ is not active). Let $K=(\max\{\alpha_1,1-\alpha_1\}+\gamma)/\gamma$. Then, with probability at least $1-\delta$,
+\[
+\frac1T\sum_{t=1}^{T}C_t\;\le\; m\Big(B+\frac{Q_{\max}}{T}\Big)+m\,\bar c\,\Big(\alpha+\frac{K+\sqrt{2T\log(2/\delta)}}{rT}\Big).
+\]
+\end{theorem}
+\begin{proof}
+On steps where $s_t\in\Gamma_t$, \eqref{eq:robustcost} gives $C_t\le m\hat c_t(a_t)$. On the other steps $C_t\le m\bar c$. Hence $\sum_tC_t\le m\sum_t\hat c_t+m\bar c\sum_t\mathrm{err}_t$, and Theorem~\ref{thm:budget} bounds the first sum. For the second, let $\ell_t$ indicate a self-report. The ACI recursion \eqref{eq:aci} only moves on reported steps, so the deterministic argument of~\cite{gibbs2021} applied to the subsequence of reports gives $|\sum_t\ell_t(\mathrm{err}_t-\alpha)|\le K$. Because $\ell_t$ is drawn independently of $(\mathcal{F}_{t-1},x_t,s_t)$, $M_T=\sum_t(\ell_t-r)(\mathrm{err}_t-\alpha)$ is a martingale with increments in $[-1,1]$. By the Azuma--Hoeffding inequality, $|M_T|\le\sqrt{2T\log(2/\delta)}$ with probability at least $1-\delta$. Therefore $r|\sum_t(\mathrm{err}_t-\alpha)|\le K+\sqrt{2T\log(2/\delta)}$, which gives the bound.
+\end{proof}
+
+Theorem~\ref{thm:true} is the formal sense in which CALM is calm: the designer sets an attention budget and a miscoverage level, and the long-run overshoot of the \emph{true} attention cost is controlled by $\alpha$, uniformly over classifiers and over arbitrary (even adversarial) drift in the sensor stream. The only requirement is that the user occasionally answers a self-report. The guarantee does not hold for the expected-cost plug-in policy, because a confident but wrong classifier makes its estimated cost arbitrarily small relative to the true cost.
+
+\begin{proposition}[Uncertainty begets reticence]\label{prop:mono}
+Fix $\pi_t$, $Q_t>0$ and the learned uptakes. (a)~If $\Gamma\subseteq\Gamma'$ then $\hat c^{\Gamma}(a)\le\hat c^{\Gamma'}(a)$ for every $a$. (b)~If, in addition, uptake is non-increasing in strain ($\hat p(a,\cdot)$ is ordered so that the states added to $\Gamma'$ have no higher uptake than those in $\Gamma$), then $J^{\Gamma'}_t(i,a)\le J^{\Gamma}_t(i,a)$ for every $(i,a)$. A larger prediction set therefore never makes CALM more willing to act. (c)~With $\Gamma_t=\mathcal{S}$, CALM interrupts only if $(V+H_t)\hat u_t(i,\textsf{int})>Q_t\max_s c_0(\textsf{int},s)h_c$, the worst-case exchange rate.
+\end{proposition}
+\begin{proof}
+(a) is immediate from the max in \eqref{eq:robustcost}. (b) Adding states with lower uptake shifts $\tilde\pi$ mass toward them, which can only lower the $\tilde\pi$-weighted average uptake in \eqref{eq:benefit}, while (a) raises the cost term. (c) is (a) with $\Gamma=\mathcal{S}$.
+\end{proof}
+
+\begin{proposition}[Help ledger]\label{prop:help}
+Let $O_T$ be the total mass clipped by the cap in \eqref{eq:H}. Then $\sum_{t\le T}R_t\ge\rho\sum_{t\le T}A_t-H_{T+1}-O_T$. The help floor of \eqref{eq:problem} is therefore met up to the final ledger level and the clipped mass, both of which we report.
+\end{proposition}
+\begin{proof}
+Without clipping, $H_{t+1}\ge H_t+\rho A_t-R_t$; clipping removes exactly the excess counted in $O_T$. Telescoping gives the result.
+\end{proof}
+
+\paragraph{Complexity.} One step costs $O(|\mathcal{P}_t|\cdot 2\cdot|\mathcal{S}|)$ arithmetic operations plus one classifier evaluation and one quantile lookup (a sorted calibration array, so $O(\log n)$). CALM stores only $O(|\mathcal{S}|)$ numbers besides the calibration scores, so it runs easily on a wearable or phone, in line with the edge-first view of the ``invisible cortex''.
