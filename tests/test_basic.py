@@ -203,7 +203,7 @@ def test_posterior_attribution_separates_states():
     cfg = PolicyConfig(delta=1.0)
     s_cal = np.linspace(0.0, 1.0, 50)
     est = {}
-    for attrib, name in [("posterior", "CALM"), ("prior", "CALM-priorattr")]:
+    for attrib, name in [("posterior", "CALM-adapt"), ("prior", "CALM-adapt-prior")]:
         pol = make_policy(name, cfg, s_cal, s_cal_cls=[s_cal, s_cal, s_cal])
         pol._pt = np.array([0.5, 0.0, 0.5])
         for _ in range(2000):
@@ -216,3 +216,18 @@ def test_posterior_attribution_separates_states():
         est[attrib] = pol.A[1] / pol.N[1]
     gap = lambda e: e[0] - e[2]
     assert gap(est["posterior"]) > gap(est["prior"]) + 0.1
+
+
+def test_series_loader_refuses_foreign_globals(tmp_path):
+    import pickle
+    from calm.safe_pickle import load_series
+
+    class Evil:
+        def __reduce__(self):
+            import os
+            return (os.system, ("echo pwned",))
+
+    p = tmp_path / "evil.pickle"
+    p.write_bytes(pickle.dumps(Evil()))
+    with pytest.raises(pickle.UnpicklingError):
+        load_series(str(p))

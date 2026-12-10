@@ -75,13 +75,15 @@ At each step t:
    `q^s_t = Quantile_{ceil((n_s+1)(1-alpha^s_t))/n_s}(S_cal^s)` (+inf if alpha^s_t <= 0 or n_s = 0);
    `Gamma_t = {s : 1 - pi_t(s) <= q^s_t}`, always add argmax.
    `pt_t(s) = pi_t(s) / sum_{Gamma_t} pi_t` for s in Gamma_t, else 0.
-2. Robust (conformal) cost: `chat(a) = max_{s in Gamma_t} c0(a,s) * hab(a)`, with
+2. Robust-expected charge: `chat(a) = max(max_{s in Gamma_t} c0(a,s), E_{pi_t}[c0(a,.)]) * hab(a)`
+   (never below the robust charge, so every guarantee of the robust charge holds; the
+   expected term guards the steps on which the set misses the true state), with
    `hab(INT) = 1 + 0.1 F_t`, `hab(AMB) = 1`.
-3. Expected uptake (learned): `phat(a,s) = a_{a,s}/(a_{a,s}+b_{a,s})`, times
+3. Expected uptake (nominal `p0` by default; learned in the CALM-adapt variant): `phat(a,s) = a_{a,s}/(a_{a,s}+b_{a,s})`, times
    `exp(-0.15 F_t)` for INT. Benefit `uhat_i(a) = v_i(d_i) * sum_s pt_t(s) phat(a,s)`.
 4. Score `J(i,a) = (V + H_t) * uhat_i(a) - Q_t * chat(a)`. Choose argmax over pending
    items and a in {INT, AMB}; if max J <= 0 or no items: NONE.
-5. Observe uptake y (if acted). Update a discounted ratio estimator for the chosen
+5. (CALM-adapt only) Observe uptake y (if acted). Update a discounted ratio estimator for the chosen
    action with soft attribution, removing the known habituation factor
    `h = exp(-0.15 F_t)` for INT (h = 1 for AMB): discount `A_{a,.} <- delta*A_{a,.}`,
    `N_{a,.} <- delta*N_{a,.}` (delta = 0.998), then with posterior attribution (online EM)
@@ -101,7 +103,7 @@ At each step t:
    Personal recalibration: one IPW-weighted SGD step on the log-loss of the recalibrated
    `pi_t` at the label, `b <- b + eta_b*w*(e_s - pi_t)`, then centre b and clip to [-3, 3].
 
-Defaults: `B = 0.06`, `rho = 0.5`, `V = 50`, `Q_1 = V` (warm start at unit exchange rate),
+Defaults: `B = 0.06`, `rho = 0.5`, `V = 200`, `Q_1 = V` (warm start at unit exchange rate),
 `H_max = 50`, `alpha = 0.1`, `gamma = 0.05`, `r = 0.01`, `kappa = 0.5`, `delta = 0.998`, `eta_b = 0.2`. ACI state, ledgers and uptake counts persist across the
 D days of the same simulated user (Q/H are reset to 0 at the start of each day? NO:
 they persist; F resets each day).
@@ -121,19 +123,28 @@ they persist; F resets each day).
   no help ledger (H = 0), nominal uptake p0 (no learning), no labels.
 * `CALM-static`: split conformal with fixed alpha (no ACI updates, no queries).
 * Ablations: `CALM-expcost` (CALM with the expected nominal cost `E_pi[c0]*hab` as the
-  ledger charge; isolates the conformal charge), `CALM-noH` (H = 0), `CALM-noAMB` (INT only), `CALM-nolearn` (phat = p0),
+  ledger charge; isolates the conformal charge), `CALM-noH` (H = 0), `CALM-noAMB` (INT only),
   `CALM-oracle` (Gamma_t = {s_t}, pt = one-hot, no query cost) as an upper reference.
 * `CALM-marg`: marginal conformal sets with a single ACI level (shows why per-state coverage
   matters). `CALM-uniformSR`: self-reports at rate r on every step. `CALM-coldstart`: Q_1 = 0.
   `CALM-static` uses class-conditional split conformal sets without ACI updates or queries.
-  `CALM-norecal`: no personal recalibration (b = 0). `CALM-priorattr`: uptake attributed by
-  pt (the ratio estimator of the first version).
+  `CALM-maxcharge`: the pure robust charge. `CALM-adapt`: with online-EM uptake learning;
+  `CALM-adapt-prior`: with the ratio estimator (attribution by pt).
+  `CALM-norecal`: no personal recalibration (b = 0).
 
 Revision history. Version 1 (commit 8442b77) had neither personal recalibration nor
 posterior attribution. After its single run on the held-out Stress-Predict data, where
 it trailed the tuned EU-lambda, both components were developed on WESAD and dataset 2
 only, `eta_b` was chosen from {0.05, 0.2, 0.5} on those datasets, and the configuration
-was frozen and committed before Stress-Predict was run again.
+was frozen and committed before Stress-Predict was run again (version 2, commit 2211833).
+Version 2 beat the tuned EU-lambda on WESAD and dataset 2 but still trailed it on
+Stress-Predict (78.1 vs 82.2 net per day). Stress-Predict then became a third development
+dataset. Version 3 (this specification) was chosen on all three development datasets:
+the robust-expected charge, V = 200 (from {50, 100, 200, 400}) and nominal uptake by
+default, with uptake learning kept as the CALM-adapt variant, because learning lowered
+net utility in stationary conditions even with the true state known while raising it
+when receptivity drifts. UNIVERSE (dataset 4) was added as the new held-out dataset and
+run once with version 3 frozen.
   DPP-plugin uses the same V and warm start as CALM.
 
 ## 7. Classifier
@@ -153,4 +164,4 @@ empirical coverage of Gamma (all steps); mean |Gamma|; mean delivery latency.
 ## 9. Additional experiment
 
 E4 receptivity drift: D = 10 days; true AMB uptake logit decreases by 0.25 per day and
-INT uptake logit increases by 0.1 per day; policies CALM, CALM-nolearn, EU-lambda, DPP-plugin.
+INT uptake logit increases by 0.1 per day; policies CALM, CALM-adapt, CALM-adapt-prior, CALM-marg, EU-lambda, DPP-plugin.

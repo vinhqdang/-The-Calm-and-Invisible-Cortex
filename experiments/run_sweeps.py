@@ -18,14 +18,14 @@ from calm.runner import SWEEP_SEEDS, run_sweep_subject, sweep_subject_job
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
-CALM_V = [1, 2, 5, 10, 20, 50, 100]
+CALM_V = [1, 2, 5, 10, 20, 50, 100, 200, 400]
 EU_LAMBDA = [0.1, 0.2, 0.5, 1, 2, 5, 10]
 BATCH_K = [20, 40, 60, 120, 240]
 LABEL_RATES = [0.005, 0.01, 0.02, 0.05, 0.1]
 ALPHAS = [0.05, 0.1, 0.2, 0.3]
 DRIFT_DELTAS = [0.0, 0.25, 0.5]
 DRIFT_POLICIES = ["CALM", "CALM-marg", "CALM-static", "DPP-plugin", "EU-lambda", "Gate"]
-RECEPTIVITY_POLICIES = ["CALM", "CALM-marg", "CALM-nolearn", "CALM-norecal", "CALM-priorattr", "EU-lambda",
+RECEPTIVITY_POLICIES = ["CALM", "CALM-adapt", "CALM-adapt-prior", "CALM-marg", "EU-lambda",
                         "DPP-plugin"]
 RECEPTIVITY = (0.1, -0.25)   # INT logit +0.1/day, AMB logit -0.25/day
 RECEPTIVITY_DAYS = 10

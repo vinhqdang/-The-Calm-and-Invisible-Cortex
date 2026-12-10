@@ -154,7 +154,7 @@ def fig_drift(drift, name="drift_robustness.pdf"):
 
 def fig_receptivity(rec, name="receptivity_drift.pdf"):
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.7))
-    pols = ["CALM", "CALM-marg", "CALM-nolearn", "EU-lambda", "DPP-plugin"]
+    pols = ["CALM", "CALM-adapt", "CALM-marg", "EU-lambda", "DPP-plugin"]
     for i, p in enumerate(pols):
         d = rec[rec["policy"] == p]
         m, hw = mean_se(d, ["day"], "value")

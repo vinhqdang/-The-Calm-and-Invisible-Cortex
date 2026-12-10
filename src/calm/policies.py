@@ -32,7 +32,7 @@ COOLDOWN = 20              # steps before a heuristic re-offers the same item
 class PolicyConfig:
     B: float = 0.06
     rho: float = 0.5
-    V: float = 50.0
+    V: float = 200.0
     Hmax: float = 50.0
     alpha: float = 0.1
     gamma: float = 0.05
@@ -182,7 +182,8 @@ class CALMPolicy(Policy):
     """CALM and its variants; flags select the ablation.
 
     conformal : Gamma_t from split/ACI conformal sets (else pt = pi, DPP-style)
-    cost_mode : "max" (robust, max over Gamma) or "expected" (E_pi[c0])
+    cost_mode : "maxexp" (max of the robust charge and E_pi[c0]), "max" (robust,
+                max over Gamma) or "expected" (E_pi[c0])
     oracle    : Gamma = {s_t}, one-hot pt, no query cost
     s_cal_cls : per-state calibration scores; if given, sets are class-conditional
                 (Mondrian): state s enters Gamma when 1 - pi(s) <= q_s, with one
@@ -198,8 +199,8 @@ class CALMPolicy(Policy):
                 proportion to the state probabilities, "prior" (ratio estimator)
     """
 
-    def __init__(self, cfg, name, s_cal, *, conformal=True, cost_mode="max",
-                 use_H=True, use_amb=True, learn=True, aci_static=False,
+    def __init__(self, cfg, name, s_cal, *, conformal=True, cost_mode="maxexp",
+                 use_H=True, use_amb=True, learn=False, aci_static=False,
                  uses_labels=True, oracle=False, s_cal_cls=None, uniform_sr=False,
                  cold_start=False, recal=True, attrib="posterior"):
         super().__init__(cfg)
@@ -268,7 +269,12 @@ class CALMPolicy(Policy):
         self.last_gamma = gamma
 
         hab = np.array([1.0 + HAB_COST * self.F, 1.0])
-        if self.cost_mode == "max":
+        if self.cost_mode == "maxexp":
+            # Never below the robust charge (so the guarantees hold) and never below
+            # the expected cost under the full belief (guards against set misses).
+            belief = pt if self.oracle else pi
+            chat = np.array([max(C0[ai][gamma].max(), C0[ai] @ belief) * hab[ai] for ai in range(2)])
+        elif self.cost_mode == "max":
             chat = np.array([C0[ai][gamma].max() * hab[ai] for ai in range(2)])
         else:
             chat = np.array([(C0[ai] @ pi) * hab[ai] for ai in range(2)])
@@ -380,13 +386,16 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
         "CALM-static": dict(aci_static=True, uses_labels=False),
         "CALM-noH": dict(use_H=False),
         "CALM-noAMB": dict(use_amb=False),
-        "CALM-nolearn": dict(learn=False),
+        # Uptake learning (online EM) for users whose receptivity changes.
+        "CALM-adapt": dict(learn=True),
+        "CALM-adapt-prior": dict(learn=True, attrib="prior"),
+        # The pure robust charge of the first versions.
+        "CALM-maxcharge": dict(cost_mode="max"),
         # Isolates the conformal-robust charge: the ledger is charged E_pi[c0].
         "CALM-expcost": dict(cost_mode="expected"),
         "CALM-uniformSR": dict(uniform_sr=True),
         "CALM-coldstart": dict(cold_start=True),
         "CALM-norecal": dict(recal=False),
-        "CALM-priorattr": dict(attrib="prior"),
     }
     if name in variants:
         return CALMPolicy(cfg, name, s_cal, s_cal_cls=s_cal_cls, **variants[name])
@@ -395,5 +404,5 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
 
 MAIN_POLICIES = ["Push", "Batch-60", "Gate", "EU-lambda", "DPP-plugin", "CALM-static",
                  "CALM", "CALM-marg", "CALM-uniformSR", "CALM-coldstart", "CALM-noH",
-                 "CALM-noAMB", "CALM-nolearn", "CALM-expcost", "CALM-norecal",
-                 "CALM-priorattr", "CALM-oracle"]
+                 "CALM-noAMB", "CALM-adapt", "CALM-expcost", "CALM-maxcharge", "CALM-norecal",
+                 "CALM-oracle"]
