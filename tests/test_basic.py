@@ -159,3 +159,21 @@ def test_class_conditional_sets_cover_each_state():
         out[name] = [hit[y == k].mean() for k in range(3)]
     assert min(out["CALM"]) >= 1 - cfg.alpha - 0.03
     assert out["CALM-marg"][2] < out["CALM"][2]
+
+
+def test_spd_task_boundaries_from_labels():
+    import pandas as pd
+    from calm.features_spd import label_boundaries, session_segments, task_marks
+
+    t = np.arange(100.0, 3100.0)
+    lab = np.zeros_like(t, dtype=int)
+    for a, b in [(600, 900), (1300, 1600), (2000, 2300)]:
+        lab[(t - 100 >= a) & (t - 100 < b)] = 1
+    processed = pd.DataFrame({"Participant": 7, "Time(sec)": t, "Label": lab})
+    bounds = label_boundaries(processed, 7, t_start=100.0)
+    assert np.allclose(bounds, [600, 900, 1300, 1600, 2000, 2300])
+    # a corrupted tag file falls back to t6 + 300 s for the end of the last rest
+    assert task_marks(bounds, [-700.0, 650.0])[-1] == 2600.0
+    assert task_marks(bounds, [2500.0])[-1] == 2500.0
+    segs = session_segments("S07", task_marks(bounds, []))
+    assert [(s["state"], s["start_s"]) for s in segs[:2]] == [(0, 0.0), (1, 600.0)]

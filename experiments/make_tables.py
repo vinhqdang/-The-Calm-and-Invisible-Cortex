@@ -4,11 +4,13 @@ Usage::
 
     python experiments/make_tables.py                 # dataset 1 (WESAD), results/
     python experiments/make_tables.py --dataset wdd   # dataset 2 (WDD), results/wdd/
+    python experiments/make_tables.py --dataset spd   # dataset 3 (Stress-Predict), results/spd/
 
 The WDD run writes ``wdd_main_results.tex``, ``wdd_ablation.tex`` and
 ``wdd_classifier_loso.tex`` (labels tab:wdd_main, tab:wdd_ablation,
 tab:wdd_classifier), ``results/wdd/summary_main.csv``, ``results/wdd/stats_main.csv``,
 ``results/wdd/summary_budget_ratio.csv`` and ``results/wdd/summary_robustness.csv``.
+The spd run writes the same files with the prefix ``spd_`` and results/spd/.
 """
 
 import argparse
@@ -37,6 +39,10 @@ DATASETS = {
     "wdd": dict(res=os.path.join(RES, "wdd"), prefix="wdd_", head="Dataset 2 (WDD, {n} participants). ",
                 main_order=MAIN_ORDER_WDD, compact_classifier=True,
                 labels=dict(main="tab:wdd_main", ablation="tab:wdd_ablation", classifier="tab:wdd_classifier")),
+    "spd": dict(res=os.path.join(RES, "spd"), prefix="spd_",
+                head="Dataset 3 (Stress-Predict, held-out validation, {n} participants). ",
+                main_order=MAIN_ORDER, compact_classifier=True,
+                labels=dict(main="tab:spd_main", ablation="tab:spd_ablation", classifier="tab:spd_classifier")),
 }
 
 
@@ -323,7 +329,8 @@ STATE_COV_POLICIES = ["CALM-static", "CALM-marg", "CALM"]
 def coverage_by_state_table(out_dir):
     """Per-state coverage, spend and strained interruptions on both datasets."""
     blocks = []
-    for key, label in [("wesad", "WESAD"), ("wdd", "Dataset 2 (WDD)")]:
+    for key, label in [("wesad", "WESAD"), ("wdd", "Dataset 2 (WDD)"),
+                       ("spd", "Dataset 3 (S-P)")]:
         path = os.path.join(DATASETS[key]["res"], "main_daily.csv")
         if not os.path.isfile(path):
             continue
@@ -368,14 +375,14 @@ def main(argv=None):
     ds["res_tex"] = args.out
     os.makedirs(args.out, exist_ok=True)
     main_df = pd.read_csv(os.path.join(ds["res"], "main_daily.csv"), dtype={"subject": str}
-                          if args.dataset == "wdd" else None)
+                          if args.dataset in ("wdd", "spd") else None)
     summary = summary_main(main_df, ds)
     main_table(main_df, ds)
     classifier_table(ds)
     ablation_table(main_df, ds)
     print(summary.round(3).to_string())
     coverage_by_state_table(args.out)
-    if args.dataset == "wdd":
+    if args.dataset in ("wdd", "spd"):
         print("\nPer-subject sd of budget_ratio:")
         print(budget_ratio_sd(main_df, ds).round(3).to_string(index=False))
         print("\nRobustness summary (wrote summary_robustness.csv):")
