@@ -10,10 +10,10 @@ Three properties are needed for a cortex-like assistance layer to be \emph{calm}
 \end{enumerate}
 
 This paper proposes \textbf{CALM}, Conformal Attention-Ledger Mediation, an online decision algorithm for proactive assistance that targets all three properties. Its long-run calmness is backed by explicit guarantees. CALM combines four mechanisms that, to our knowledge, have not previously been combined for proactive assistance:
-(i)~a \emph{class-conditional online conformal} prediction set over the user's cognitive-affective state, built from any wearable classifier and kept calibrated, state by state, by sparse self-reports that are requested mainly when the classifier is unsure~\cite{gibbs2021,vovk2005};
+(i)~a \emph{class-conditional online conformal} prediction set over the user's cognitive-affective state, built from any wearable classifier and kept calibrated, state by state, by sparse self-reports that are requested mainly when the classifier is unsure~\cite{gibbs2021,vovk2005}; the same reports also \emph{personalise} the classifier through a per-user recalibration of its output;
 (ii)~a \emph{conformal-robust attention charge}, the worst-case interruption cost over that set, which mirrors the max--min policy shown to be optimal for one-shot, risk-averse decisions from prediction sets~\cite{kiyani2025};
 (iii)~two Lyapunov virtual queues~\cite{neely2010}: an \emph{attention ledger} that enforces a long-run attention budget, and a \emph{help ledger} that tracks a delivered-value floor; and
-(iv)~\emph{graded actions} (foreground interruption, ambient cue, or silence) with online, habituation-aware learning of the user's uptake.
+(iv)~\emph{graded actions} (foreground interruption, ambient cue, or silence) with online, habituation-aware learning of the user's uptake, in which each response is attributed to the states by its posterior probability.
 
 The contributions are as follows.
 \begin{itemize}
@@ -61,6 +61,8 @@ Let $S^{s}_{\mathrm{cal}}=\{1-\pi^{(j)}(s^{(j)}):s^{(j)}=s\}$, $|S^{s}_{\mathrm{
 \end{equation}
 with $\hat q^{\,s}_t=\infty$ when $\alpha^{s}_t\le0$ (or $n_s=0$). Coverage is targeted \emph{within} each state, not on average over states. This matters for a calm system. A marginal guarantee allows all misses to fall on one state, and when that state is the expensive one, the misses are exactly the moments at which the robust charge below underprices an interruption. Section~\ref{sec:ablation} shows this happening with marginal sets.
 
+\paragraph{Personal recalibration.} A classifier trained on other people is miscalibrated for a new user in a user-specific way. CALM therefore applies per-state logit offsets $b\in\mathbb R^{|\mathcal S|}$ to the classifier output, $\pi_t(s)\propto\pi^{\mathrm{raw}}_t(s)\,e^{b_s}$, and uses the recalibrated $\pi_t$ everywhere below. The offsets are fitted to the self-reports: a report $s_t$ takes one inverse-propensity weighted gradient step on the log-loss, $b\leftarrow b+\eta_b\,w_t\,(e_{s_t}-\pi_t)$, after which $b$ is centred and clipped to $[-3,3]$. Only $|\mathcal S|$ numbers are learned per user, so a few reports a day suffice, and the class-conditional levels below absorb any remaining mismatch between the recalibrated scores and the calibration scores of other people.
+
 \paragraph{Targeted self-reports.} The levels are recalibrated from occasional self-reports. At step $t$ the user is asked with probability $r_t$ (only while the attention ledger is below the gate level $Q^\star$ of Lemma~\ref{lem:Qbound}). Self-reports are most informative when the classifier is unsure, so CALM asks at rate $r_t=r$ when $|\Gamma_t|>1$ and at the lower rate $r_t=\kappa r$, $\kappa\in(0,1]$, when $\Gamma_t$ is a single state. A report $s_t=s$ updates only the level of that state, with an inverse-propensity weight $w_t=r/r_t\in[1,1/\kappa]$:
 \begin{equation}
 \alpha^{s}_{t+1}=\alpha^{s}_t+\gamma\,w_t\,(\alpha-\mathrm{err}_t),\qquad \mathrm{err}_t=\mathbb{1}[s_t\notin\Gamma_t].\label{eq:aci}
@@ -76,7 +78,11 @@ The max over the prediction set is the decision rule that is optimal for a risk-
 \begin{equation}
 \hat u_{t}(i,a)=v_i(d_i)\sum_{s\in\Gamma_t}\tilde\pi_t(s)\,\hat p_t(a,s)\,h_p(a,F_t),\qquad h_p(\textsf{int},F)=e^{-\eta F},\;h_p(\textsf{amb},F)=1,\label{eq:benefit}
 \end{equation}
-where $\hat p_t(a,s)$ is a learned uptake rate. CALM keeps discounted success counts $\mathfrak a_{a,s}$ and habituation-weighted exposure counts $\mathfrak n_{a,s}$, initialised to $5p_0(a,s)$ and $5$, and sets $\hat p_t(a,s)=\mathrm{clip}(\mathfrak a_{a,s}/\mathfrak n_{a,s},0.01,0.99)$. After offering through $a$ and observing uptake $y_t\in\{0,1\}$, CALM discounts the counts of $a$ by $\delta$, then adds $\tilde\pi_t(s)\,y_t$ to $\mathfrak a_{a,s}$ and $\tilde\pi_t(s)\,h_p(a,F_t)$ to $\mathfrak n_{a,s}$. Since $\mathbb E[y_t]=p\,h_p$, this ratio estimator removes the known habituation factor, so $\hat p$ tracks the user's \emph{base} receptivity. Discounting lets it follow slow drift~\cite{garivier2011}: this is the machine's half of co-adaptation, while habituation is the human's.
+where $\hat p_t(a,s)$ is a learned uptake rate. CALM keeps discounted success counts $\mathfrak a_{a,s}$ and habituation-weighted exposure counts $\mathfrak n_{a,s}$, initialised to $5p_0(a,s)$ and $5$, and sets $\hat p_t(a,s)=\mathrm{clip}(\mathfrak a_{a,s}/\mathfrak n_{a,s},0.01,0.99)$. After offering through $a$ and observing uptake $y_t\in\{0,1\}$, CALM discounts the counts of $a$ by $\delta$ and attributes the outcome to the states by their posterior given $y_t$, as in one step of online expectation--maximisation~\cite{cappe2009}:
+\begin{equation}
+\omega_t(s)\propto\tilde\pi_t(s)\,\big(y_t\,\hat p_t(a,s)h_p+(1-y_t)(1-\hat p_t(a,s)h_p)\big),\qquad \mathfrak a_{a,s}\mathrel{+}=\omega_t(s)\,y_t,\quad \mathfrak n_{a,s}\mathrel{+}=\omega_t(s)\,h_p(a,F_t).\label{eq:em}
+\end{equation}
+Since $\mathbb E[y_t\mid s]=p_s\,h_p$, the ratio $\mathfrak a/\mathfrak n$ removes the known habituation factor, so $\hat p$ tracks the user's \emph{base} receptivity. Attributing by $\tilde\pi_t$ alone ($\omega_t=\tilde\pi_t$) is simpler but smears the per-state estimates towards each other: an accepted interruption during an ambiguous calm step raises the estimated uptake under strain, and the policy then interrupts strained users more often. The posterior weights in~\eqref{eq:em} assign such an acceptance mostly to the state in which acceptance is likely. Discounting lets it follow slow drift~\cite{garivier2011}: this is the machine's half of co-adaptation, while habituation is the human's.
 
 \subsection{Attention and help ledgers}
 CALM keeps two virtual queues~\cite{neely2010}:
@@ -93,15 +99,15 @@ and CALM stays silent if $\max J_t\le 0$ or nothing is pending. The parameter $V
 \begin{algorithm}[t]
 \caption{CALM: one decision step}\label{alg:calm}
 \begin{algorithmic}[1]
-\Require classifier output $\pi_t$, pending items $\mathcal{P}_t$, state $(\alpha^{s}_t,Q_t,H_t,F_t,\mathfrak a,\mathfrak n)$
+\Require recalibrated classifier output $\pi_t$, pending items $\mathcal{P}_t$, state $(\alpha^{s}_t,Q_t,H_t,F_t,\mathfrak a,\mathfrak n)$
 \State Build $\Gamma_t$ by \eqref{eq:set} and the restricted belief $\tilde\pi_t$
 \For{each $i\in\mathcal{P}_t$ and $a\in\{\textsf{int},\textsf{amb}\}$}
   \State $\hat c_t(a)\gets\max_{s\in\Gamma_t}c_0(a,s)h_c(a,F_t)$;\quad $\hat u_t(i,a)$ by \eqref{eq:benefit}
   \State $J_t(i,a)\gets (V+H_t)\hat u_t(i,a)-Q_t\hat c_t(a)$
 \EndFor
 \If{$\mathcal{P}_t\neq\emptyset$ and $\max J_t>0$} offer $(i^\star,a^\star)=\arg\max J_t$ \Else\ stay silent \EndIf
-\State With probability $r_t$ ($r$ if $|\Gamma_t|>1$, else $\kappa r$; only if $Q_t\le Q^\star$): request a self-report $s_t$ and update $\alpha^{s_t}$ by \eqref{eq:aci}
-\State Observe uptake $y_t$; update uptake counts of $a^\star$; update $F_{t+1}=e^{-1/\tau_F}F_t+\mathbb{1}[a^\star=\textsf{int}]$
+\State With probability $r_t$ ($r$ if $|\Gamma_t|>1$, else $\kappa r$; only if $Q_t\le Q^\star$): request a self-report $s_t$, update $\alpha^{s_t}$ by \eqref{eq:aci} and the offsets $b$
+\State Observe uptake $y_t$; update uptake counts of $a^\star$ by \eqref{eq:em}; update $F_{t+1}=e^{-1/\tau_F}F_t+\mathbb{1}[a^\star=\textsf{int}]$
 \State Update $Q_{t+1}$ by \eqref{eq:Q} and $H_{t+1}$ by \eqref{eq:H}
 \end{algorithmic}
 \end{algorithm}
