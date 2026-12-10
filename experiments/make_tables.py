@@ -42,9 +42,14 @@ DATASETS = {
                 main_order=MAIN_ORDER_WDD, compact_classifier=True,
                 labels=dict(main="tab:wdd_main", ablation="tab:wdd_ablation", classifier="tab:wdd_classifier")),
     "spd": dict(res=os.path.join(RES, "spd"), prefix="spd_",
-                head="Dataset 3 (Stress-Predict, held-out validation, {n} participants). ",
+                head="Dataset 3 (Stress-Predict, {n} participants). ",
                 main_order=MAIN_ORDER, compact_classifier=True,
                 labels=dict(main="tab:spd_main", ablation="tab:spd_ablation", classifier="tab:spd_classifier")),
+    "universe": dict(res=os.path.join(RES, "universe"), prefix="universe_",
+                     head="Dataset 4 (UNIVERSE, held-out validation, {n} participants). ",
+                     main_order=MAIN_ORDER, compact_classifier=True,
+                     labels=dict(main="tab:uni_main", ablation="tab:uni_ablation",
+                                 classifier="tab:uni_classifier")),
 }
 
 
@@ -332,7 +337,7 @@ def coverage_by_state_table(out_dir):
     """Per-state coverage, spend and strained interruptions on both datasets."""
     blocks = []
     for key, label in [("wesad", "WESAD"), ("wdd", "Dataset 2 (WDD)"),
-                       ("spd", "Dataset 3 (S-P)")]:
+                       ("spd", "Dataset 3 (S-P)"), ("universe", "Dataset 4 (UNIVERSE)")]:
         path = os.path.join(DATASETS[key]["res"], "main_daily.csv")
         if not os.path.isfile(path):
             continue
@@ -377,14 +382,14 @@ def main(argv=None):
     ds["res_tex"] = args.out
     os.makedirs(args.out, exist_ok=True)
     main_df = pd.read_csv(os.path.join(ds["res"], "main_daily.csv"), dtype={"subject": str}
-                          if args.dataset in ("wdd", "spd") else None)
+                          if args.dataset != "wesad" else None)
     summary = summary_main(main_df, ds)
     main_table(main_df, ds)
     classifier_table(ds)
     ablation_table(main_df, ds)
     print(summary.round(3).to_string())
     coverage_by_state_table(args.out)
-    if args.dataset in ("wdd", "spd"):
+    if args.dataset != "wesad":
         print("\nPer-subject sd of budget_ratio:")
         print(budget_ratio_sd(main_df, ds).round(3).to_string(index=False))
         print("\nRobustness summary (wrote summary_robustness.csv):")

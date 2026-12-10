@@ -6,6 +6,7 @@ Usage::
     python experiments/make_figures.py --dataset wdd   # dataset 2: wdd_drift_robustness.pdf,
                                                        #            wdd_receptivity_drift.pdf
     python experiments/make_figures.py --dataset spd   # dataset 3: spd_drift_robustness.pdf,
+    python experiments/make_figures.py --dataset universe   # dataset 4: universe_*.pdf
                                                        #            spd_receptivity_drift.pdf
 """
 
@@ -74,11 +75,15 @@ def _pareto_panel(ax, pareto, main, title):
 
 
 def fig_pareto(panels):
-    fig, axes = plt.subplots(1, len(panels), figsize=(7.2, 3.0), sharey=True)
-    for ax, (pareto, main, title) in zip(np.atleast_1d(axes), panels):
+    ncol = 2 if len(panels) == 4 else len(panels)
+    nrow = int(np.ceil(len(panels) / ncol))
+    fig, axes = plt.subplots(nrow, ncol, figsize=(7.2, 3.0 * nrow), sharey=True)
+    flat = np.atleast_1d(axes).ravel()
+    for ax, (pareto, main, title) in zip(flat, panels):
         _pareto_panel(ax, pareto, main, title)
-    np.atleast_1d(axes)[0].set_ylabel("delivered value per hour")
-    np.atleast_1d(axes)[-1].legend(frameon=False, loc="lower right", fontsize=7)
+    for ax in np.atleast_2d(axes)[:, 0]:
+        ax.set_ylabel("delivered value per hour")
+    flat[-1].legend(frameon=False, loc="lower right", fontsize=7)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "pareto.pdf"))
     plt.close(fig)
@@ -220,10 +225,10 @@ def main_other(key, ymax):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--dataset", choices=["wesad", "wdd", "spd"], default="wesad")
+    ap.add_argument("--dataset", choices=["wesad", "wdd", "spd", "universe"], default="wesad")
     args = ap.parse_args(argv)
     os.makedirs(OUT, exist_ok=True)
-    if args.dataset in ("wdd", "spd"):
+    if args.dataset != "wesad":
         return main_other(args.dataset, 19)
     main_df = pd.read_csv(os.path.join(RES, "main_daily.csv"))
     w = os.path.join(RES, "wdd")
@@ -231,12 +236,17 @@ def main(argv=None):
     rd = lambda base, f: pd.read_csv(os.path.join(base, f))
     sp = os.path.join(RES, "spd")
     main_s = pd.read_csv(os.path.join(sp, "main_daily.csv"), dtype={"subject": str})
+    un = os.path.join(RES, "universe")
+    main_u = pd.read_csv(os.path.join(un, "main_daily.csv"), dtype={"subject": str})
     fig_pareto([(rd(RES, "pareto.csv"), main_df, "WESAD"), (rd(w, "pareto.csv"), main_w, "Dataset 2 (WDD)"),
-                (rd(sp, "pareto.csv"), main_s, "Dataset 3 (Stress-Predict)")])
+                (rd(sp, "pareto.csv"), main_s, "Dataset 3 (Stress-Predict)"),
+                (rd(un, "pareto.csv"), main_u, "Dataset 4 (UNIVERSE, held out)")])
     fig_rate([(rd(RES, "robustness_label_rate.csv"), rd(RES, "robustness_alpha.csv"), "WESAD"),
               (rd(w, "robustness_label_rate.csv"), rd(w, "robustness_alpha.csv"), "Dataset 2 (WDD)"),
               (rd(sp, "robustness_label_rate.csv"), rd(sp, "robustness_alpha.csv"),
-               "Dataset 3 (Stress-Predict)")])
+               "Dataset 3 (Stress-Predict)"),
+              (rd(un, "robustness_label_rate.csv"), rd(un, "robustness_alpha.csv"),
+               "Dataset 4 (UNIVERSE, held out)")])
     fig_drift(rd(RES, "robustness_drift.csv"))
     fig_receptivity(rd(RES, "robustness_receptivity.csv"))
     fig_timeline(rd(RES, "example_trace.csv"))
