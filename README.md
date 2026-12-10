@@ -7,11 +7,13 @@ foreground item (INT), or show an ambient cue (AMB). The user's latent state
 WESAD dataset) by a classifier whose outputs are turned into conformal sets. CALM
 keeps the long-run attention cost under a budget with a Lyapunov-style ledger,
 keeps delivered value near a target fraction of arriving value with a help ledger,
-adapts its conformal level online (ACI), and learns per-user uptake from observed
-responses.
+adapts its conformal levels online (class-conditional ACI), and recalibrates the
+classifier per user from the same sparse self-reports. Learning per-user uptake from
+observed responses is optional (`CALM-adapt`) and is meant for users whose receptivity
+changes over time.
 
 Everything is a semi-synthetic replay: the sensor windows and true states come from
-WESAD, while item arrivals, uptake, costs, and habituation come from the user model
+four public Empatica E4 datasets (WESAD, WDD, Stress-Predict and UNIVERSE), while item arrivals, uptake, costs, and habituation come from the user model
 in the specification (`docs/algorithm_spec.md`).
 
 ## Reproducing the results
@@ -87,12 +89,12 @@ python experiments/make_figures.py --dataset wdd    # manuscript/figures/wdd_*.p
 `make_tables.py` also writes `manuscript/tables/state_coverage.tex` (coverage by true
 state on all datasets). Every sweep family is run on every dataset.
 
-## Dataset 3: Stress-Predict (held-out validation)
+## Dataset 3: Stress-Predict (development)
 
 The third dataset is the *Stress-Predict Dataset* (Iqbal et al., Sensors 22:8135, 2022,
-doi:10.3390/s22218135; MIT licence). It was added only after the configuration of CALM
-had been fixed on WESAD and dataset 2, and it was run once with that configuration
-unchanged. Clone https://github.com/italha-d/Stress-Predict-Dataset to
+doi:10.3390/s22218135; MIT licence). It was first added as a held-out dataset for
+version 1 of CALM. Because its results prompted two revisions (see "Versions" below),
+it is now treated as a development dataset. Clone https://github.com/italha-d/Stress-Predict-Dataset to
 `data/raw/Stress-Predict-Dataset` (raw data is not part of this repository).
 
 - States: baseline and rests are `calm`, the Stroop test is `engaged`, the interview is
@@ -108,8 +110,49 @@ python experiments/run_main.py --features data/processed/spd_wrist_features.csv 
 python experiments/run_sweeps.py --features data/processed/spd_wrist_features.csv --results results/spd
 python experiments/make_tables.py --dataset spd     # manuscript/tables/spd_*.tex
 python experiments/make_figures.py --dataset spd    # manuscript/figures/spd_*.pdf
-python experiments/make_figures.py                  # Pareto and rate figures (all three datasets)
 ```
+
+## Dataset 4: UNIVERSE (held-out validation)
+
+The fourth dataset is *UNIVERSE* (Anders, Moontaha, Real and Arnrich, Scientific Data
+11:1000, 2024, doi:10.1038/s41597-024-03738-7; data on Zenodo,
+doi:10.5281/zenodo.10371068; CC BY 4.0). Only the controlled laboratory sessions are used:
+the relaxation video and the eyes-closed baseline are `calm`, the easy levels of mental
+arithmetic, Sudoku, N-back and Stroop are `engaged`, and their hard levels are `strained`.
+The mapping and the configuration of CALM (version 3, commit `dcd0f9f`) were committed
+before any feature was extracted from this dataset, and it was run once. No UNIVERSE
+result has been used to change CALM.
+
+Extract `UN_1xx/LabK/Labeled/<task>/e4_*.pickle` from the Zenodo archives into a
+directory of its own. The pickles are read with a restricted unpickler
+(`calm.safe_pickle.load_series`) that refuses every global outside a short allow-list.
+24 participants and 14,836 windows remain (one segment without a BVP file is skipped,
+and segments are split at gaps in the wireless stream).
+
+```
+python -m calm.features_universe --root DIR --out data/processed/universe_wrist_features.csv
+python experiments/run_main.py --features data/processed/universe_wrist_features.csv --results results/universe
+python experiments/run_sweeps.py --features data/processed/universe_wrist_features.csv --results results/universe
+python experiments/make_tables.py --dataset universe
+python experiments/make_figures.py --dataset universe
+python experiments/make_figures.py                  # Pareto and rate figures (all four datasets)
+```
+
+## Versions
+
+- Version 1 (commit `8442b77`): worst-case charge over the conformal set, ratio-estimator
+  uptake learning, V = 50. Fixed on WESAD and WDD; on Stress-Predict it kept the budget
+  but its net utility was 6% below the tuned EU-lambda baseline (Holm p = 0.048).
+  Results kept in `results/v1/spd`.
+- Version 2 (commit `2211833`): adds per-user recalibration of the classifier and
+  posterior (online EM) attribution of uptake; developed on WESAD and WDD. On
+  Stress-Predict its net utility was 5% below EU-lambda (Holm p = 0.089).
+- Version 3 (commit `dcd0f9f`, current): the charge is the larger of the worst case over
+  the set and the expected cost; uptake learning is off by default (`CALM-adapt` turns it
+  on); V = 200, chosen from {50, 100, 200, 400} on WESAD, WDD and Stress-Predict.
+  Held-out result on UNIVERSE: spend 0.99 of the budget, net utility 77.0 against 78.6
+  for EU-lambda (Holm p = 0.14), and coverage of the engaged and strained states below
+  the 0.9 target (0.87 and 0.84).
 
 `run_sweeps.py --families` selects the sweep families to run (default: all). 
 
@@ -117,10 +160,11 @@ python experiments/make_figures.py                  # Pareto and rate figures (a
 
 ```
 src/calm/
-  safe_pickle.py   restricted loader for WESAD pickles
+  safe_pickle.py   restricted loaders for WESAD and UNIVERSE pickles
   features.py      60 s / 15 s windows, 17 per-window features, per-subject z-scoring
   features_wdd.py  dataset 2 segments, windows and features (same feature code)
   features_spd.py  dataset 3 segments, windows and features (same feature code)
+  features_universe.py  dataset 4 segments, windows and features (same feature code)
   classifier.py    leave-one-subject-out HistGradientBoosting classifier, ECE, metrics
   conformal.py     split conformal sets (LAC score) and adaptive conformal inference
   env.py           day generator (semi-Markov replay), items, ground-truth user model
@@ -130,8 +174,8 @@ src/calm/
   runner.py        job builders and per-subject workers for the experiments
 experiments/       run_main.py, run_sweeps.py, make_figures.py, make_tables.py
 tests/test_basic.py, tests/test_features_wdd.py
-data/processed/    wesad_, wdd_ and spd_wrist_features.csv (committed)
-results/           CSV outputs of all experiments (committed); results/wdd/ and results/spd/ for datasets 2 and 3
+data/processed/    wesad_, wdd_, spd_ and universe_wrist_features.csv (committed)
+results/           CSV outputs of all experiments (committed); results/wdd/, results/spd/ and results/universe/ for datasets 2 to 4
 manuscript/        figures/ and tables/ generated from results/
 docs/algorithm_spec.md   the specification the code follows
 ```
