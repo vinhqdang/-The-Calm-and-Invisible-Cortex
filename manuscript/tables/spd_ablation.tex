@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\caption{Dataset 3 (Stress-Predict, held-out validation, 34 participants). Ablations of CALM and the DPP-plugin baseline (same simulations as Table~\ref{tab:spd_main}). $\Delta$Net is CALM minus the variant, mean $\pm$ sd across subjects; $p$ is the Holm-corrected Wilcoxon p-value over the 10 comparisons with CALM. Spend$/B$ is the 5-day attention spend relative to the budget, averaged within participant.}
+\label{tab:spd_ablation}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrrrrr}
+\toprule
+Variant & Value/day & Cost/h & Net/day & $\Delta$Net & $p$ & Strained INT/day & Spend$/B$ & Coverage \\
+\midrule
+CALM & 135.55 $\pm$ 11.64 & 7.27 $\pm$ 1.80 & 77.39 $\pm$ 16.71 & -- & -- & 1.42 $\pm$ 1.12 & 1.01 $\pm$ 0.25 & 0.921 $\pm$ 0.036 \\
+CALM-marg & 138.60 $\pm$ 12.56 & 8.80 $\pm$ 2.37 & 68.21 $\pm$ 19.32 & 9.18 $\pm$ 8.31 & $<$0.001 & 2.58 $\pm$ 1.51 & 1.22 $\pm$ 0.33 & 0.903 $\pm$ 0.030 \\
+CALM-uniformSR & 136.03 $\pm$ 11.79 & 7.37 $\pm$ 1.85 & 77.06 $\pm$ 16.47 & 0.33 $\pm$ 1.19 & 0.139 & 1.45 $\pm$ 1.17 & 1.02 $\pm$ 0.26 & 0.922 $\pm$ 0.036 \\
+CALM-coldstart & 137.14 $\pm$ 11.58 & 8.27 $\pm$ 2.05 & 70.98 $\pm$ 18.49 & 6.42 $\pm$ 2.74 & $<$0.001 & 2.02 $\pm$ 1.33 & 1.15 $\pm$ 0.28 & 0.921 $\pm$ 0.036 \\
+CALM-expcost & 146.21 $\pm$ 12.20 & 11.40 $\pm$ 2.84 & 55.04 $\pm$ 22.45 & 22.35 $\pm$ 10.65 & $<$0.001 & 3.84 $\pm$ 1.94 & 1.58 $\pm$ 0.39 & 0.921 $\pm$ 0.036 \\
+CALM-noH & 135.29 $\pm$ 11.68 & 7.20 $\pm$ 1.78 & 77.70 $\pm$ 16.52 & -0.31 $\pm$ 0.65 & 0.012 & 1.38 $\pm$ 1.10 & 1.00 $\pm$ 0.25 & 0.921 $\pm$ 0.036 \\
+CALM-noAMB & 80.23 $\pm$ 10.22 & 8.66 $\pm$ 2.84 & 10.96 $\pm$ 21.22 & 66.44 $\pm$ 11.09 & $<$0.001 & 4.35 $\pm$ 2.67 & 1.20 $\pm$ 0.39 & 0.921 $\pm$ 0.036 \\
+CALM-nolearn & 137.07 $\pm$ 11.28 & 6.96 $\pm$ 1.68 & 81.39 $\pm$ 15.40 & -4.00 $\pm$ 3.41 & $<$0.001 & 0.97 $\pm$ 0.64 & 0.97 $\pm$ 0.23 & 0.921 $\pm$ 0.036 \\
+CALM-static & 138.78 $\pm$ 13.16 & 7.93 $\pm$ 3.10 & 75.38 $\pm$ 22.12 & 2.01 $\pm$ 9.86 & 0.748 & 1.98 $\pm$ 2.27 & 1.10 $\pm$ 0.43 & 0.872 $\pm$ 0.098 \\
+CALM-oracle & 143.04 $\pm$ 11.96 & 6.95 $\pm$ 0.84 & 87.47 $\pm$ 13.58 & -10.07 $\pm$ 12.19 & $<$0.001 & 1.47 $\pm$ 0.44 & 0.96 $\pm$ 0.12 & 1.000 $\pm$ 0.000 \\
+DPP-plugin & 146.74 $\pm$ 12.26 & 10.56 $\pm$ 2.42 & 62.29 $\pm$ 19.34 & 15.10 $\pm$ 8.34 & $<$0.001 & 2.81 $\pm$ 1.09 & 1.47 $\pm$ 0.34 & -- \\
+\bottomrule
+\end{tabular}}
+\end{table*}
