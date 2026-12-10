@@ -21,6 +21,9 @@ before any experiment was run on this dataset):
 * strained = hard level of the same four tasks
 * questionnaires and the short N-back practice trials are not used.
 
+A segment is skipped when the archive lacks one of its six signal files (one segment,
+UN_124 Lab1 sudoku_easy, has no BVP).
+
 Windows are 60 s long with a 15 s hop and must lie completely inside one task segment.
 The 17 features are those of :mod:`calm.features`, z-scored per subject (both sessions
 together), with NaN values set to the subject median first.
@@ -49,26 +52,56 @@ SIGNALS = {"ACC_X": ACC_HZ, "ACC_Y": ACC_HZ, "ACC_Z": ACC_HZ, "BVP": BVP_HZ, "ED
            "TEMP": TEMP_HZ}
 
 
+def _runs(idx, step):
+    """[start, end) grid indices of the contiguous runs of a sample index."""
+    cut = np.flatnonzero(np.diff(idx) != step) + 1
+    return [(idx[a], idx[b - 1] + step) for a, b in zip(np.r_[0, cut], np.r_[cut, len(idx)])]
+
+
 def load_segment(folder):
-    """Signals of one task segment and its start time (s on the session grid)."""
-    out, starts = {}, []
+    """Contiguous pieces of one task segment: list of (start s on the session grid, signals).
+
+    Bluetooth drop-outs leave gaps in a few segments; a piece is a time interval in
+    which every signal is contiguous, so no window spans a gap.
+    """
+    raw, runs = {}, None
     for name, fs in SIGNALS.items():
         idx, val = load_series(os.path.join(folder, f"e4_{name}.pickle"))
-        step = GRID_HZ // fs
-        if len(idx) > 1 and not np.all(np.diff(idx) == step):
-            raise ValueError(f"{folder}: {name} is not a contiguous {fs} Hz series")
         if np.isnan(val).any():
             raise ValueError(f"{folder}: {name} contains NaN")
-        out[name] = val
-        starts.append(idx[0] / GRID_HZ)
-    if max(starts) - min(starts) > 1.0:
-        raise ValueError(f"{folder}: signal starts differ: {starts}")
-    return min(starts), out
+        step = GRID_HZ // fs
+        raw[name] = (idx, val, step)
+        r = _runs(idx, step)
+        if runs is None:
+            runs = r
+        else:  # intersect the interval lists
+            runs = [(max(a0, b0), min(a1, b1)) for a0, a1 in runs for b0, b1 in r
+                    if min(a1, b1) > max(a0, b0)]
+    pieces = []
+    for g0, g1 in runs:
+        sig = {}
+        for name, (idx, val, step) in raw.items():
+            # first sample at or after g0 on this signal's own phase of the grid
+            m = (idx >= g0) & (idx < g1)
+            sig[name] = val[m]
+        t0 = max(raw[name][0][(raw[name][0] >= g0)][0] for name in raw) / GRID_HZ
+        pieces.append((t0, sig))
+    return pieces
 
 
 def segment_rows(sid, session, task, folder):
     """Raw feature rows of one task segment."""
-    t_seg, s = load_segment(folder)
+    rows = []
+    missing = [n for n in SIGNALS if not os.path.isfile(os.path.join(folder, f"e4_{n}.pickle"))]
+    if missing:
+        print(f"skipped {folder}: no {', '.join(missing)} in the archive", flush=True)
+        return rows
+    for t_seg, s in load_segment(folder):
+        rows.extend(_piece_rows(sid, session, task, t_seg, s))
+    return rows
+
+
+def _piece_rows(sid, session, task, t_seg, s):
     acc = np.column_stack([s["ACC_X"], s["ACC_Y"], s["ACC_Z"]])
     bvp, eda, temp = s["BVP"], s["EDA"], s["TEMP"]
     duration = min(len(acc) / ACC_HZ, len(bvp) / BVP_HZ, len(eda) / EDA_HZ, len(temp) / TEMP_HZ)
