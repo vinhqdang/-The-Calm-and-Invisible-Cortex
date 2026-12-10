@@ -70,7 +70,8 @@ its own interruption history).
 
 At each step t:
 
-1. `pi_t = f(x_t)`.  Class-conditional (Mondrian) conformal set (LAC score `1 - pi(s)`):
+1. `pi_t = f(x_t)`, personally recalibrated: `pi_t(s) <- pi_t(s) exp(b_s) / sum_k pi_t(k) exp(b_k)`
+   (step 7 fits the offsets b). Class-conditional (Mondrian) conformal set (LAC score `1 - pi(s)`):
    `q^s_t = Quantile_{ceil((n_s+1)(1-alpha^s_t))/n_s}(S_cal^s)` (+inf if alpha^s_t <= 0 or n_s = 0);
    `Gamma_t = {s : 1 - pi_t(s) <= q^s_t}`, always add argmax.
    `pt_t(s) = pi_t(s) / sum_{Gamma_t} pi_t` for s in Gamma_t, else 0.
@@ -83,9 +84,13 @@ At each step t:
 5. Observe uptake y (if acted). Update a discounted ratio estimator for the chosen
    action with soft attribution, removing the known habituation factor
    `h = exp(-0.15 F_t)` for INT (h = 1 for AMB): discount `A_{a,.} <- delta*A_{a,.}`,
-   `N_{a,.} <- delta*N_{a,.}` (delta = 0.998), then for s in Gamma_t:
-   `A_{a,s} += pt(s)*y`, `N_{a,s} += pt(s)*h`; `phat = clip(A/N, 0.01, 0.99)`.
-   Since E[y] = p*h, A/N is a consistent estimate of the base uptake p.
+   `N_{a,.} <- delta*N_{a,.}` (delta = 0.998), then with posterior attribution (online EM)
+   `w(s) ∝ pt(s) * (phat(a,s)*h if y else 1 - phat(a,s)*h)`, normalised over s:
+   `A_{a,s} += w(s)*y`, `N_{a,s} += w(s)*h`; `phat = clip(A/N, 0.01, 0.99)`.
+   Since E[y | s] = p_s*h, A/N estimates the base uptake p_s. Attributing by pt alone
+   (`w = pt`, the ratio estimator of the first version) smears the per-state estimates
+   towards each other: uptake in calm is underestimated and INT uptake in strained
+   overestimated, which raises strained interruptions.
    Priors: `A = 5*p0`, `N = 5`.
 6. Ledgers: `Q_{t+1} = max(Q_t + chat(a_t) + c_q*1[queried] - B, 0)`
    (chat(NONE)=0); `H_{t+1} = min(max(H_t + rho*A_t - R_t, 0), H_max)`, where
@@ -93,9 +98,11 @@ At each step t:
 7. Self-report requested with prob `r_t = r` if `|Gamma_t| > 1`, else `kappa*r` (targeted).
    If a label s arrived: `err = 1[s not in Gamma_t]`, weight `w = r / r_t`,
    `alpha^s <- alpha^s + gamma*w*(alpha - err)` (only the reported state's level moves).
+   Personal recalibration: one IPW-weighted SGD step on the log-loss of the recalibrated
+   `pi_t` at the label, `b <- b + eta_b*w*(e_s - pi_t)`, then centre b and clip to [-3, 3].
 
 Defaults: `B = 0.06`, `rho = 0.5`, `V = 50`, `Q_1 = V` (warm start at unit exchange rate),
-`H_max = 50`, `alpha = 0.1`, `gamma = 0.05`, `r = 0.01`, `kappa = 0.5`, `delta = 0.998`. ACI state, ledgers and uptake counts persist across the
+`H_max = 50`, `alpha = 0.1`, `gamma = 0.05`, `r = 0.01`, `kappa = 0.5`, `delta = 0.998`, `eta_b = 0.2`. ACI state, ledgers and uptake counts persist across the
 D days of the same simulated user (Q/H are reset to 0 at the start of each day? NO:
 they persist; F resets each day).
 
@@ -119,6 +126,14 @@ they persist; F resets each day).
 * `CALM-marg`: marginal conformal sets with a single ACI level (shows why per-state coverage
   matters). `CALM-uniformSR`: self-reports at rate r on every step. `CALM-coldstart`: Q_1 = 0.
   `CALM-static` uses class-conditional split conformal sets without ACI updates or queries.
+  `CALM-norecal`: no personal recalibration (b = 0). `CALM-priorattr`: uptake attributed by
+  pt (the ratio estimator of the first version).
+
+Revision history. Version 1 (commit 8442b77) had neither personal recalibration nor
+posterior attribution. After its single run on the held-out Stress-Predict data, where
+it trailed the tuned EU-lambda, both components were developed on WESAD and dataset 2
+only, `eta_b` was chosen from {0.05, 0.2, 0.5} on those datasets, and the configuration
+was frozen and committed before Stress-Predict was run again.
   DPP-plugin uses the same V and warm start as CALM.
 
 ## 7. Classifier

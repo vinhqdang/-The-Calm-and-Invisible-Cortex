@@ -28,9 +28,11 @@ OUT = os.path.join(ROOT, "manuscript", "tables")
 MAIN_ORDER = ["Push", "Batch-60", "Gate", "EU-lambda", "DPP-plugin", "CALM-static", "CALM-marg",
               "CALM", "CALM-oracle"]
 CALM_FAMILY = {"CALM", "CALM-static", "CALM-marg", "CALM-uniformSR", "CALM-coldstart", "CALM-noH",
-               "CALM-noAMB", "CALM-nolearn", "CALM-expcost", "CALM-oracle"}
-ABLATION = ["CALM", "CALM-marg", "CALM-uniformSR", "CALM-coldstart", "CALM-expcost", "CALM-noH",
-            "CALM-noAMB", "CALM-nolearn", "CALM-static", "CALM-oracle", "DPP-plugin"]
+               "CALM-noAMB", "CALM-nolearn", "CALM-expcost", "CALM-norecal", "CALM-priorattr",
+               "CALM-oracle"}
+ABLATION = ["CALM", "CALM-norecal", "CALM-priorattr", "CALM-marg", "CALM-uniformSR", "CALM-coldstart",
+            "CALM-expcost", "CALM-noH", "CALM-noAMB", "CALM-nolearn", "CALM-static", "CALM-oracle",
+            "DPP-plugin"]
 MAIN_ORDER_WDD = MAIN_ORDER
 
 DATASETS = {

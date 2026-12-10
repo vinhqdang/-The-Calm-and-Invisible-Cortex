@@ -40,6 +40,7 @@ class PolicyConfig:
     q0: float = 1.0           # initial attention ledger Q_1 = q0 * V (unit exchange rate)
     q_lo: float = 0.5         # self-report rate multiplier when Gamma_t is a singleton
     q_hi: float = 1.0         # self-report rate multiplier when |Gamma_t| > 1
+    eta_b: float = 0.2        # step size of the personal recalibration offsets b
     lam: float = 1.0          # EU-lambda
     K: int = 60               # Batch-K
 
@@ -190,12 +191,17 @@ class CALMPolicy(Policy):
     uniform_sr: self-reports at the base rate r on every step (else targeted:
                 r * cfg.q_hi when |Gamma_t| > 1 and r * cfg.q_lo otherwise)
     cold_start: start with an empty attention ledger (else Q_1 = cfg.q0 * V)
+    recal     : personal recalibration, pi'(s) ~ pi(s) exp(b_s), with per-state
+                logit offsets b fitted to the self-report labels (else pi' = pi)
+    attrib    : uptake learning attributes each outcome to the states by their
+                posterior given the outcome, "posterior" (online EM), or in
+                proportion to the state probabilities, "prior" (ratio estimator)
     """
 
     def __init__(self, cfg, name, s_cal, *, conformal=True, cost_mode="max",
                  use_H=True, use_amb=True, learn=True, aci_static=False,
                  uses_labels=True, oracle=False, s_cal_cls=None, uniform_sr=False,
-                 cold_start=False):
+                 cold_start=False, recal=True, attrib="posterior"):
         super().__init__(cfg)
         self.name = name
         self.s_cal = np.sort(np.asarray(s_cal, dtype=float))
@@ -223,13 +229,23 @@ class CALMPolicy(Policy):
         self.q_lo, self.q_hi = (1.0, 1.0) if uniform_sr else (float(cfg.q_lo), float(cfg.q_hi))
         # Warm start: initial ledger at the unit exchange rate (Q/V = 1).
         self.Q = 0.0 if cold_start else float(cfg.q0) * cfg.V
+        self.recal = bool(recal) and self.uses_labels and self.conformal
+        self.b = np.zeros(3)
+        if attrib not in ("posterior", "prior"):
+            raise ValueError(f"unknown attribution {attrib}")
+        self.attrib = attrib
+        self._pi_used = None
         self._qrate = None
         self._chat_chosen = 0.0
         self._pt = np.zeros(3)
         self.last = {}
 
     def act(self, obs):
-        pi = obs["pi"]
+        pi = np.asarray(obs["pi"], dtype=float)
+        if self.recal:
+            pi = pi * np.exp(self.b)
+            pi = pi / pi.sum()
+        self._pi_used = pi
         if self.oracle:
             gamma = np.zeros(3, dtype=bool)
             gamma[int(obs["true_state"])] = True
@@ -310,7 +326,15 @@ class CALMPolicy(Policy):
             self.A[ai] *= cfg.delta
             self.N[ai] *= cfg.delta
             w = self._pt
-            # E[y] = p * h, so sum(w*y) / sum(w*h) is a consistent ratio estimate of p.
+            if self.attrib == "posterior":
+                # Online EM: weight each state by its posterior given the outcome y,
+                # P(s | y) ~ pt(s) * (p_s h if y else 1 - p_s h), with p_s the current
+                # estimate (before discounting, the ratio below is unchanged).
+                ps = np.clip(self.A[ai] / self.N[ai], 0.01, 0.99)
+                post = w * (ps * h if y else 1.0 - ps * h)
+                if post.sum() > 0:
+                    w = post / post.sum()
+            # E[y | s] = p_s h, so sum(w*y) / sum(w*h) estimates p_s.
             self.A[ai] += w * y
             self.N[ai] += w * h
         # ACI update on self-report labels (spec step 7).
@@ -320,6 +344,10 @@ class CALMPolicy(Policy):
             w = 1.0
             if self._qrate and (self.q_lo != 1.0 or self.q_hi != 1.0):
                 w = self._r_base / self._qrate
+            if self.recal:
+                # One IPW-weighted SGD step on the log-loss of pi' at the label.
+                self.b += cfg.eta_b * w * (np.eye(3)[lab] - self._pi_used)
+                self.b = np.clip(self.b - self.b.mean(), -3.0, 3.0)
             if self.mondrian:
                 self.aci_cls[lab].update(err, weight=w)
             else:
@@ -357,6 +385,8 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
         "CALM-expcost": dict(cost_mode="expected"),
         "CALM-uniformSR": dict(uniform_sr=True),
         "CALM-coldstart": dict(cold_start=True),
+        "CALM-norecal": dict(recal=False),
+        "CALM-priorattr": dict(attrib="prior"),
     }
     if name in variants:
         return CALMPolicy(cfg, name, s_cal, s_cal_cls=s_cal_cls, **variants[name])
@@ -365,4 +395,5 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
 
 MAIN_POLICIES = ["Push", "Batch-60", "Gate", "EU-lambda", "DPP-plugin", "CALM-static",
                  "CALM", "CALM-marg", "CALM-uniformSR", "CALM-coldstart", "CALM-noH",
-                 "CALM-noAMB", "CALM-nolearn", "CALM-expcost", "CALM-oracle"]
+                 "CALM-noAMB", "CALM-nolearn", "CALM-expcost", "CALM-norecal",
+                 "CALM-priorattr", "CALM-oracle"]

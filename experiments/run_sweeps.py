@@ -25,7 +25,8 @@ LABEL_RATES = [0.005, 0.01, 0.02, 0.05, 0.1]
 ALPHAS = [0.05, 0.1, 0.2, 0.3]
 DRIFT_DELTAS = [0.0, 0.25, 0.5]
 DRIFT_POLICIES = ["CALM", "CALM-marg", "CALM-static", "DPP-plugin", "EU-lambda", "Gate"]
-RECEPTIVITY_POLICIES = ["CALM", "CALM-marg", "CALM-nolearn", "EU-lambda", "DPP-plugin"]
+RECEPTIVITY_POLICIES = ["CALM", "CALM-marg", "CALM-nolearn", "CALM-norecal", "CALM-priorattr", "EU-lambda",
+                        "DPP-plugin"]
 RECEPTIVITY = (0.1, -0.25)   # INT logit +0.1/day, AMB logit -0.25/day
 RECEPTIVITY_DAYS = 10
 FAMILIES = ("pareto", "label", "alpha", "drift", "receptivity")

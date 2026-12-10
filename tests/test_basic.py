@@ -177,3 +177,42 @@ def test_spd_task_boundaries_from_labels():
     assert task_marks(bounds, [2500.0])[-1] == 2500.0
     segs = session_segments("S07", task_marks(bounds, []))
     assert [(s["state"], s["start_s"]) for s in segs[:2]] == [(0, 0.0), (1, 600.0)]
+
+
+def test_personal_recalibration_moves_towards_labels():
+    cfg = PolicyConfig()
+    s_cal = np.linspace(0.0, 1.0, 50)
+    pol = make_policy("CALM", cfg, s_cal, s_cal_cls=[s_cal, s_cal, s_cal])
+    pi = np.array([0.6, 0.3, 0.1])
+    for _ in range(30):
+        pol.act({"t": 0, "pi": pi, "items": []})
+        pol.query_rate(0.01)
+        pol._on_feedback({"action": "NONE", "y": False, "queried": True, "arrived": 0,
+                          "delivered": 0, "label": 2})
+    assert pol.b[2] > 0 and abs(pol.b.sum()) < 1e-9
+    assert pol._pi_used[2] > 0.1
+    off = make_policy("CALM-norecal", cfg, s_cal, s_cal_cls=[s_cal, s_cal, s_cal])
+    off.act({"t": 0, "pi": pi, "items": []})
+    assert np.allclose(off._pi_used, pi) and np.all(off.b == 0)
+
+
+def test_posterior_attribution_separates_states():
+    """With pt = (0.5, 0, 0.5) and outcomes from states with uptake 0.9 and 0.1,
+    posterior attribution recovers a larger contrast than prior attribution."""
+    rng = np.random.default_rng(0)
+    cfg = PolicyConfig(delta=1.0)
+    s_cal = np.linspace(0.0, 1.0, 50)
+    est = {}
+    for attrib, name in [("posterior", "CALM"), ("prior", "CALM-priorattr")]:
+        pol = make_policy(name, cfg, s_cal, s_cal_cls=[s_cal, s_cal, s_cal])
+        pol._pt = np.array([0.5, 0.0, 0.5])
+        for _ in range(2000):
+            s = rng.integers(0, 2) * 2
+            y = rng.random() < (0.9 if s == 0 else 0.1)
+            pol.F = 0.0
+            pol._chat_chosen = 0.0
+            pol._on_feedback({"action": "AMB", "y": y, "queried": False, "arrived": 0,
+                              "delivered": 0, "label": None})
+        est[attrib] = pol.A[1] / pol.N[1]
+    gap = lambda e: e[0] - e[2]
+    assert gap(est["posterior"]) > gap(est["prior"]) + 0.1
