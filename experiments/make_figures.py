@@ -70,7 +70,7 @@ def _pareto_panel(ax, pareto, main, title):
     ax.set_xlim(0, 22)
     ax.set_ylim(10, 19.5)
     ax.set_title(title)
-    ax.set_xlabel("true attention cost per hour (budget 7.2/h)")
+    ax.set_xlabel("attention cost per hour (budget 7.2)")
 
 
 def fig_pareto(panels):
@@ -112,7 +112,7 @@ def fig_rate(panels):
             ax2.errorbar(mb.index, mb.values, yerr=hb.values, marker="s", color=OI["red"], capsize=2,
                          ls=":", label="cost / budget")
             ax2.axhline(1.0, color=OI["red"], lw=0.6, alpha=0.5)
-            ax2.set_ylim(0.6, 1.6)
+            ax2.set_ylim(0.6, 1.9)
             ax2.set_ylabel("cost / budget ($B T$)")
             ax2.spines["top"].set_visible(False)
             h1, l1 = ax.get_legend_handles_labels()

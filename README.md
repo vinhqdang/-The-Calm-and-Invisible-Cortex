@@ -85,7 +85,31 @@ python experiments/make_figures.py --dataset wdd    # manuscript/figures/wdd_*.p
 ```
 
 `make_tables.py` also writes `manuscript/tables/state_coverage.tex` (coverage by true
-state on both datasets). Every sweep family is run on both datasets.
+state on all datasets). Every sweep family is run on every dataset.
+
+## Dataset 3: Stress-Predict (held-out validation)
+
+The third dataset is the *Stress-Predict Dataset* (Iqbal et al., Sensors 22:8135, 2022,
+doi:10.3390/s22218135; MIT licence). It was added only after the configuration of CALM
+had been fixed on WESAD and dataset 2, and it was run once with that configuration
+unchanged. Clone https://github.com/italha-d/Stress-Predict-Dataset to
+`data/raw/Stress-Predict-Dataset` (raw data is not part of this repository).
+
+- States: baseline and rests are `calm`, the Stroop test is `engaged`, the interview is
+  `strained`; hyperventilation is not used. The mapping was fixed before any run.
+- Task boundaries come from the authors' per-second labels
+  (`Processed_data/Improved_All_Combined_hr_rsp_binary.csv`), because the tag files of
+  S06, S17, S18 and S30 are corrupted or offset. S01 is excluded (different file layout,
+  absent from the labels), which leaves 34 participants and 5,055 windows.
+
+```
+python -m calm.features_spd --root data/raw/Stress-Predict-Dataset --out data/processed/spd_wrist_features.csv
+python experiments/run_main.py --features data/processed/spd_wrist_features.csv --results results/spd
+python experiments/run_sweeps.py --features data/processed/spd_wrist_features.csv --results results/spd
+python experiments/make_tables.py --dataset spd     # manuscript/tables/spd_*.tex
+python experiments/make_figures.py --dataset spd    # manuscript/figures/spd_*.pdf
+python experiments/make_figures.py                  # Pareto and rate figures (all three datasets)
+```
 
 `run_sweeps.py --families` selects the sweep families to run (default: all). 
 
@@ -96,6 +120,7 @@ src/calm/
   safe_pickle.py   restricted loader for WESAD pickles
   features.py      60 s / 15 s windows, 17 per-window features, per-subject z-scoring
   features_wdd.py  dataset 2 segments, windows and features (same feature code)
+  features_spd.py  dataset 3 segments, windows and features (same feature code)
   classifier.py    leave-one-subject-out HistGradientBoosting classifier, ECE, metrics
   conformal.py     split conformal sets (LAC score) and adaptive conformal inference
   env.py           day generator (semi-Markov replay), items, ground-truth user model
@@ -105,8 +130,8 @@ src/calm/
   runner.py        job builders and per-subject workers for the experiments
 experiments/       run_main.py, run_sweeps.py, make_figures.py, make_tables.py
 tests/test_basic.py, tests/test_features_wdd.py
-data/processed/    wesad_wrist_features.csv, wdd_wrist_features.csv (committed)
-results/           CSV outputs of all experiments (committed); results/wdd/ for dataset 2
+data/processed/    wesad_, wdd_ and spd_wrist_features.csv (committed)
+results/           CSV outputs of all experiments (committed); results/wdd/ and results/spd/ for datasets 2 and 3
 manuscript/        figures/ and tables/ generated from results/
 docs/algorithm_spec.md   the specification the code follows
 ```
