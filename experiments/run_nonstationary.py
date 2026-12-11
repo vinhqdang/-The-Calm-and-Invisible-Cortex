@@ -5,7 +5,7 @@ Writes DIR/nonstationary.csv (one row per policy, scenario, participant, seed an
 day) and DIR/nonstationary_summary.csv (means over participants per scenario and
 policy). EU-lambda (and EU-adapt, as its warm start) is tuned for the budget and EU-net
 for net utility on each participant's calibration subjects, once per participant.
-WD-minimax is tuned for the budget (its lambda is written to "lambda_wd") and Quota
+WD-minimax is tuned for the budget (its lambda is printed as "lambda_wd") and Quota
 uses the net-tuned lambda of EU-net.
 
 Scenarios S0-S4 change the user (receptivity and strain propensity). S5 is sensor drift:
@@ -124,8 +124,9 @@ def main(argv=None):
     ap.add_argument("--policies", nargs="+", default=POLICIES, choices=POLICIES)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--merge", action="store_true",
-                    help="merge into the existing nonstationary.csv: rows of the policies "
-                         "run here are replaced, all other rows are kept as they are")
+                    help="merge into the existing nonstationary.csv: rows of the (policy, "
+                         "scenario, seed) combinations run here are replaced, all other "
+                         "rows are kept as they are")
     args = ap.parse_args(argv)
     t0 = time.time()
     os.makedirs(args.results, exist_ok=True)
@@ -154,8 +155,13 @@ def main(argv=None):
     if args.merge:
         daily["subject"] = daily["subject"].astype(str)
         # round_trip parsing keeps every existing float bit-exact on rewrite.
+        if not os.path.isfile(path):
+            raise SystemExit(f"--merge: {path} does not exist; run without --merge first")
         old = pd.read_csv(path, dtype={"subject": str}, float_precision="round_trip")
-        old = old[~old["policy"].isin(args.policies)]
+        # Replace only the (policy, scenario, seed) combinations that were just run.
+        rerun = (old["policy"].isin(args.policies) & old["scen"].isin(args.scenarios)
+                 & old["seed"].isin(args.seeds))
+        old = old[~rerun]
         daily = pd.concat([old, daily], ignore_index=True)
         # Same order as a fresh run: numeric subject ids sort as numbers (2 < 10).
         subj = pd.to_numeric(daily["subject"], errors="coerce")
