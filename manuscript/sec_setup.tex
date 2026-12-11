@@ -29,8 +29,8 @@ The main evaluation runs each user for 20 consecutive days under six scenarios. 
 \begin{itemize}
 \item \textbf{S0, stationary}: no change.
 \item \textbf{S1, gradual drift}: users learn to ignore the periphery and to accept interruptions. $\Delta_{\textsf{amb}}$ falls linearly from 0 to $-2.5$ and $\Delta_{\textsf{int}}$ rises linearly from 0 to $+1.0$ by day 19. At the end, an ambient cue to a calm user is taken up with probability about 0.11 instead of 0.6.
-\item \textbf{S2, abrupt change}: $\Delta_{\textsf{amb}}=-2.0$ and $\Delta_{\textsf{int}}=+1.0$ from day 10 on, for example after the user changes how notifications are shown on the device.
-\item \textbf{S3, workload shift}: from day 10 the strain propensity is multiplied by 2.5, as in a deadline period; receptivity is unchanged.
+\item \textbf{S2, abrupt change}: $\Delta_{\textsf{amb}}=-2.0$ and $\Delta_{\textsf{int}}=+1.0$ from $d=10$ (the eleventh day) on, for example after the user changes how notifications are shown on the device.
+\item \textbf{S3, workload shift}: from $d=10$ the strain propensity is multiplied by 2.5, as in a deadline period; receptivity is unchanged.
 \item \textbf{S4, reverse drift}: $\Delta_{\textsf{amb}}$ rises to $+1.5$ and $\Delta_{\textsf{int}}$ falls to $-1.0$ by day 19, as for a user who comes to prefer the periphery.
 \item \textbf{S5, sensor drift}: the user does not change, but the sensor does. On day $d$ the EDA and temperature features are shifted by $0.5\,d$ standard deviations and all features receive Gaussian noise of standard deviation 0.5, emulating electrode drift and loosening; the classifier is not retrained.
 \end{itemize}
