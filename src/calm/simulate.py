@@ -54,7 +54,7 @@ def build_inputs(df, fold, subject, n_days=5, delta=0.0, drift_seed=0,
 
 
 def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=False,
-                heterogeneity=True, receptivity=(0.0, 0.0)):
+                heterogeneity=True, receptivity=(0.0, 0.0), scen=None):
     """Simulate ``n_days`` days; returns (rows, trace_records).
 
     rows: one dict of metrics per day. The same policy object persists across
@@ -62,6 +62,12 @@ def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=Fa
 
     ``receptivity = (d_int, d_amb)`` (default off) shifts the true uptake logit
     by ``d_int * day`` for INT and ``d_amb * day`` for AMB (co-adaptation, E4).
+
+    ``scen`` (default None) is a dict of callables ``int(day)``, ``amb(day)`` and
+    ``kappa(day)``: they give the uptake logit shifts for INT and AMB and the
+    strain-propensity multiplier of each day. When given, it replaces
+    ``receptivity``. ``pi_by_day`` is indexed modulo its length, so runs may be
+    longer than the stored days.
     """
     key = int(inputs.subject) if inputs.seed_id is None else int(inputs.seed_id)
     user = draw_user(seed, key)
@@ -69,10 +75,16 @@ def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=Fa
     rows, trace_rec = [], []
     prev_clip = policy.clipped_total
     for day in range(n_days):
-        ds = make_day_stream(seed, key, day, pools, T, heterogeneity=heterogeneity)
-        shift_int = receptivity[0] * day
-        shift_amb = receptivity[1] * day
-        pi_day = inputs.pi_by_day[day]
+        if scen is None:
+            ds = make_day_stream(seed, key, day, pools, T, heterogeneity=heterogeneity)
+            shift_int = receptivity[0] * day
+            shift_amb = receptivity[1] * day
+        else:
+            ds = make_day_stream(seed, key, day, pools, T, heterogeneity=heterogeneity,
+                                 kappa_mult=scen["kappa"](day))
+            shift_int = scen["int"](day)
+            shift_amb = scen["amb"](day)
+        pi_day = inputs.pi_by_day[day % len(inputs.pi_by_day)]
         policy.start_day()
         F = 0.0
         queue = []

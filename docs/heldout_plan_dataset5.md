@@ -57,7 +57,7 @@ UNIVERSE.
 ## Result of the single run (added after the run)
 
 Raw per-day output: `results/office/scenarios_20day.csv`. Code used:
-`experiments/nonstationary/` (run3.py, sim2.py). CALM-adapt is `CALM+learn=1`.
+`experiments/run_nonstationary.py` (prototype code, since ported and verified identical). CALM-adapt is `CALM+learn=1`.
 
 | Test | CALM-adapt | Baseline | raw p | Holm p | participants favouring CALM-adapt |
 |---|---|---|---|---|---|

@@ -35,3 +35,23 @@ def tune_eu_lambda(calib_inputs, cfg=None, budget=0.06, n_days=5, seeds=TUNE_SEE
     idx = int(ok[0]) if len(ok) else len(grid) - 1
     table = [{"lambda": float(l), "mean_cost_per_step": m} for l, m in zip(grid, means)]
     return float(grid[idx]), table
+
+
+def tune_eu_lambda_net(calib_inputs, cfg=None, n_days=5, seeds=TUNE_SEEDS, grid=LAM_GRID):
+    """Pick the lambda that maximises the mean net utility (value - cost) on the
+    calibration subjects, over the same grid and seeds as ``tune_eu_lambda``.
+
+    Ties go to the first (smallest) grid point. Returns the chosen lambda.
+    """
+    cfg = cfg or PolicyConfig()
+    best, best_lam = -1e9, None
+    for lam in grid:
+        nets = []
+        for inp in calib_inputs:
+            for seed in seeds:
+                pol = make_policy("EU-lambda", cfg, inp.s_cal, lam=float(lam))
+                rows, _ = run_subject(pol, inp, seed, n_days=n_days)
+                nets.extend(r["net"] for r in rows)
+        if np.mean(nets) > best:
+            best, best_lam = np.mean(nets), float(lam)
+    return best_lam

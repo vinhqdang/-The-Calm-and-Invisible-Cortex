@@ -3,6 +3,7 @@
 import math
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from calm.conformal import ACI, conformal_quantile, conformal_set
@@ -231,3 +232,17 @@ def test_series_loader_refuses_foreign_globals(tmp_path):
     p.write_bytes(pickle.dumps(Evil()))
     with pytest.raises(pickle.UnpicklingError):
         load_series(str(p))
+
+
+def test_scen_with_zero_shifts_and_unit_kappa_equals_no_scen():
+    """A scenario of zero shifts and kappa 1 reproduces the default run exactly."""
+    inp = synthetic_subject(seed=3, n=300, n_days=2)
+    zero = lambda d: 0.0
+    one = lambda d: 1.0
+    cfg = PolicyConfig()
+    runs = []
+    for scen in (None, dict(int=zero, amb=zero, kappa=one)):
+        pol = make_policy("CALM", cfg, inp.s_cal, s_cal_cls=inp.s_cal_cls)
+        rows, _ = run_subject(pol, inp, 1, n_days=2, scen=scen)
+        runs.append(pd.DataFrame(rows))
+    assert runs[0].equals(runs[1])

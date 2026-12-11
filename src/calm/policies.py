@@ -367,10 +367,20 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
         return BatchPolicy(cfg, K=int(name.split("-")[1]) if K is None else K)
     if name == "Gate":
         return GatePolicy(cfg)
-    if name == "EU-lambda":
+    if name in ("EU-lambda", "EU-net"):
+        # EU-net is the same rule with a lambda tuned for net utility (the caller passes it).
         p = EUPolicy(cfg)
+        p.name = name
         p.cfg = PolicyConfig(**{**cfg.__dict__, "lam": lam if lam is not None else cfg.lam})
         return p
+    if name == "EU-adapt":
+        # EU with an online dual price (ledger on its expected cost, warm-started at the
+        # budget-tuned lambda) and the online-EM uptake learner of CALM-adapt.
+        if lam is None:
+            raise ValueError("EU-adapt needs the budget-tuned lambda (lam)")
+        c2 = PolicyConfig(**{**cfg.__dict__, "q0": float(lam)})
+        return CALMPolicy(c2, name, s_cal, conformal=False, cost_mode="expected",
+                          use_H=False, learn=True, uses_labels=False)
     if name == "DPP-plugin":
         return CALMPolicy(cfg, name, s_cal, conformal=False, cost_mode="expected",
                           use_H=False, learn=False, uses_labels=False)

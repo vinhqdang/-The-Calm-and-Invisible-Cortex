@@ -91,19 +91,21 @@ def day_transition_matrix(kappa):
     return P / P.sum(axis=1, keepdims=True)
 
 
-def make_day_stream(seed, subject, day, pools, T=T_STEPS, heterogeneity=True):
+def make_day_stream(seed, subject, day, pools, T=T_STEPS, heterogeneity=True, kappa_mult=1.0):
     """Semi-Markov replay of the subject's windows for one simulated day.
 
     With ``heterogeneity`` (default) each day draws an arrival rate
     ``lam_day ~ U(0.02, 0.10)`` and a strain propensity ``kappa_day ~ U(0.5, 1.5)``
     from their own stream; both depend only on (seed, subject, day), so they are
-    identical across policies. Otherwise lam = 0.05 and kappa = 1.
+    identical across policies. ``kappa_mult`` scales the drawn propensity (used by
+    the non-stationary scenarios; default 1 leaves it unchanged). Otherwise
+    lam = 0.05 and kappa = 1.
     """
     ss = np.random.SeedSequence([int(seed), int(subject), int(day), 1])
     c_chain, c_arr, c_up, c_q, c_hyp = (np.random.default_rng(c) for c in ss.spawn(5))
     if heterogeneity:
         lam_day = float(c_hyp.uniform(*LAM_RANGE))
-        kappa_day = float(c_hyp.uniform(*KAPPA_RANGE))
+        kappa_day = float(c_hyp.uniform(*KAPPA_RANGE)) * kappa_mult
     else:
         lam_day, kappa_day = LAM_ARRIVAL, 1.0
     P = day_transition_matrix(kappa_day)
