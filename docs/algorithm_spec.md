@@ -79,11 +79,11 @@ At each step t:
    (never below the robust charge, so every guarantee of the robust charge holds; the
    expected term guards the steps on which the set misses the true state), with
    `hab(INT) = 1 + 0.1 F_t`, `hab(AMB) = 1`.
-3. Expected uptake (nominal `p0` by default; learned in the CALM-adapt variant): `phat(a,s) = a_{a,s}/(a_{a,s}+b_{a,s})`, times
+3. Expected uptake (learned online by default; nominal `p0` in the CALM-nolearn variant): `phat(a,s) = a_{a,s}/(a_{a,s}+b_{a,s})`, times
    `exp(-0.15 F_t)` for INT. Benefit `uhat_i(a) = v_i(d_i) * sum_s pt_t(s) phat(a,s)`.
 4. Score `J(i,a) = (V + H_t) * uhat_i(a) - Q_t * chat(a)`. Choose argmax over pending
    items and a in {INT, AMB}; if max J <= 0 or no items: NONE.
-5. (CALM-adapt only) Observe uptake y (if acted). Update a discounted ratio estimator for the chosen
+5. (All CALM variants except CALM-nolearn) Observe uptake y (if acted). Update a discounted ratio estimator for the chosen
    action with soft attribution, removing the known habituation factor
    `h = exp(-0.15 F_t)` for INT (h = 1 for AMB): discount `A_{a,.} <- delta*A_{a,.}`,
    `N_{a,.} <- delta*N_{a,.}` (delta = 0.998), then with posterior attribution (online EM)
@@ -119,6 +119,10 @@ they persist; F resets each day).
 * `EU-lambda` (expected-utility, Horvitz-style): for each item/action,
   `E_pi[p0(a,s)] v_i(d_i) - lambda * E_pi[c0(a,s)]*hab(a)`; act on max if > 0.
   lambda tuned on 3 tuning subjects (not the test subject) to match budget B.
+* `EU-net`: the same rule with lambda tuned on the same subjects to maximise net utility.
+* `EU-adapt`: the EU rule with an online price (ledger on its expected cost, Q_1 = lambda*V
+  with the budget-tuned lambda) and the online-EM uptake learner of CALM; no conformal sets,
+  no help ledger, no labels.
 * `DPP-plugin`: CALM with expected cost `E_pi[c0]*hab` instead of conformal max,
   no help ledger (H = 0), nominal uptake p0 (no learning), no labels.
 * `CALM-static`: split conformal with fixed alpha (no ACI updates, no queries).
@@ -128,8 +132,9 @@ they persist; F resets each day).
 * `CALM-marg`: marginal conformal sets with a single ACI level (shows why per-state coverage
   matters). `CALM-uniformSR`: self-reports at rate r on every step. `CALM-coldstart`: Q_1 = 0.
   `CALM-static` uses class-conditional split conformal sets without ACI updates or queries.
-  `CALM-maxcharge`: the pure robust charge. `CALM-adapt`: with online-EM uptake learning;
-  `CALM-adapt-prior`: with the ratio estimator (attribution by pt).
+  `CALM-maxcharge`: the pure robust charge. `CALM-nolearn`: nominal uptake p0, no learning;
+  `CALM-priorattr`: learning with attribution by pt instead of the posterior.
+  Every ablation keeps uptake learning on.
   `CALM-norecal`: no personal recalibration (b = 0).
 
 Revision history. Version 1 (commit 8442b77) had neither personal recalibration nor
@@ -139,12 +144,16 @@ only, `eta_b` was chosen from {0.05, 0.2, 0.5} on those datasets, and the config
 was frozen and committed before Stress-Predict was run again (version 2, commit 2211833).
 Version 2 beat the tuned EU-lambda on WESAD and dataset 2 but still trailed it on
 Stress-Predict (78.1 vs 82.2 net per day). Stress-Predict then became a third development
-dataset. Version 3 (this specification) was chosen on all three development datasets:
+dataset. Version 3 was chosen on all three development datasets:
 the robust-expected charge, V = 200 (from {50, 100, 200, 400}) and nominal uptake by
 default, with uptake learning kept as the CALM-adapt variant, because learning lowered
 net utility in stationary conditions even with the true state known while raising it
 when receptivity drifts. UNIVERSE (dataset 4) was added as the new held-out dataset and
 run once with version 3 frozen.
+Version 4 (this specification) makes uptake learning (formerly CALM-adapt) the default
+and evaluates CALM on users who change: 20-day scenarios S0-S5 (experiments/run_nonstationary.py)
+with EU-net and EU-adapt as additional baselines. UNIVERSE is now a development dataset; the
+office-workload dataset (dataset 5) is held out under the plan in docs/heldout_plan_dataset5.md.
   DPP-plugin uses the same V and warm start as CALM.
 
 ## 7. Classifier
@@ -164,4 +173,10 @@ empirical coverage of Gamma (all steps); mean |Gamma|; mean delivery latency.
 ## 9. Additional experiment
 
 E4 receptivity drift: D = 10 days; true AMB uptake logit decreases by 0.25 per day and
-INT uptake logit increases by 0.1 per day; policies CALM, CALM-adapt, CALM-adapt-prior, CALM-marg, EU-lambda, DPP-plugin.
+INT uptake logit increases by 0.1 per day; policies CALM, CALM-nolearn, CALM-priorattr, CALM-marg, EU-lambda, EU-net, EU-adapt, DPP-plugin.
+
+E5 non-stationary users (main evaluation): 20 days, seeds 1-3, scenarios S0 stationary,
+S1 gradual receptivity drift (AMB logit -> -2.5, INT logit -> +1.0 by day 20), S2 abrupt change
+at day index 10 (AMB -2.0, INT +1.0), S3 strain propensity x2.5 from day index 10, S4 reverse
+drift (AMB +1.5, INT -1.0), S5 sensor drift (build_inputs with delta = 0.5 over 20 days);
+policies EU-lambda, EU-net, EU-adapt, CALM-nolearn, CALM.

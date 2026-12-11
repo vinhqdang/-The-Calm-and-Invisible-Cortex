@@ -14,6 +14,7 @@
 \usepackage{algorithmicx}
 \usepackage{algpseudocode}
 \usepackage{url}
+\usepackage{placeins}
 
 \theoremstyle{thmstyleone}
 \newtheorem{theorem}{Theorem}
@@ -29,7 +30,7 @@
 
 \begin{document}
 
-\title[Calm by construction]{Calm by Construction: Conformal Attention-Ledger Mediation for Budgeted, Uncertainty-Aware Proactive Assistance from Wearable Physiological Sensing}
+\title[Calm under change]{Calm Under Change: Conformal Attention-Ledger Mediation Keeps Proactive Assistance Within an Attention Budget as Users and Sensors Drift}
 
 \author*[1]{\fnm{Quang-Vinh} \sur{Dang}}\email{vinh.dq4@buv.edu.vn}
 
@@ -37,7 +38,7 @@
 
 \abstract{\input{abstract.tex}}
 
-\keywords{calm technology, proactive assistance, interruption management, conformal prediction, Lyapunov optimisation, wearable physiological sensing, human--AI co-adaptation}
+\keywords{calm technology, proactive assistance, interruption management, conformal prediction, Lyapunov optimisation, wearable physiological sensing, human--AI co-adaptation, non-stationarity}
 
 \maketitle
 
@@ -46,20 +47,23 @@
 
 \backmatter
 
+\FloatBarrier
 \bmhead{Acknowledgements}
-The author thanks the creators of the WESAD dataset for making their data publicly available.
+The author thanks the creators of the WESAD, WDD, Stress-Predict, UNIVERSE and office-workload datasets for making their data publicly available.
 
 \section*{Declarations}
 
 \begin{itemize}
 \item \textbf{Funding:} No funding was received for this work.
 \item \textbf{Conflict of interest:} The author declares no competing interests.
-\item \textbf{Ethics approval and consent to participate:} Not applicable. This study uses only a publicly available, de-identified dataset collected by its original investigators with participant consent~\cite{schmidt2018}; no new data were collected from human participants.
+\item \textbf{Ethics approval and consent to participate:} Not applicable. This study uses only publicly available, de-identified datasets collected by their original investigators with participant consent~\cite{schmidt2018,hongn2025,iqbal2022,anders2024,anders2025office}; no new data were collected from human participants.
 \item \textbf{Consent for publication:} Not applicable.
-\item \textbf{Data availability:} The WESAD dataset is publicly available from its original authors~\cite{schmidt2018}. The derived wrist-feature table and all simulation outputs are included in the code repository.
+\item \textbf{Data availability:} All five datasets are publicly available from their original authors: WESAD~\cite{schmidt2018}, WDD on PhysioNet~\cite{hongn2025data}, Stress-Predict~\cite{iqbal2022}, UNIVERSE on Zenodo~\cite{anders2023data} and the office-workload dataset on Zenodo~\cite{anders2025office}. The derived wrist-feature tables, the held-out evaluation plan and all simulation outputs are included in the code repository.
 \item \textbf{Code availability:} The complete implementation of CALM, the baselines, the simulator and the scripts that regenerate every table and figure are available in the accompanying repository.
 \item \textbf{Author contribution:} Q.-V.D. conceived the study, designed the algorithm, carried out the analysis and experiments, and wrote the manuscript.
 \end{itemize}
+
+\input{sec_appendix.tex}
 
 \bibliography{references}
 

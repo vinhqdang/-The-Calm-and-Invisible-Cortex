@@ -1,6 +1,6 @@
 %% BioMed_Central_Bib_Style_v1.01
 
-\begin{thebibliography}{75}
+\begin{thebibliography}{76}
 % BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
 \ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
 \ifx \binits  \undefined \def \binits#1{#1}\fi
@@ -461,6 +461,20 @@ Scientific Data
 \endbibitem
 
 %%% 26
+\bibitem[\protect\citeauthoryear{Anders et~al.}{2025}]{anders2025office}
+\begin{botherref}
+\oauthor{\bsnm{Anders}, \binits{C.}},
+\oauthor{\bsnm{Bhaduri}, \binits{I.}},
+\oauthor{\bsnm{Arnrich}, \binits{B.}}:
+Measuring and Quantifying Mental Workload and Stress in Everyday Situations,
+  focusing on typical office activities.
+Zenodo
+(2025).
+\doiurl{10.5281/zenodo.15681263}
+\end{botherref}
+\endbibitem
+
+%%% 27
 \bibitem[\protect\citeauthoryear{Horvitz et~al.}{2003}]{horvitz2003}
 \begin{barticle}
 \bauthor{\bsnm{Horvitz}, \binits{E.}},
@@ -476,7 +490,7 @@ Scientific Data
 \end{barticle}
 \endbibitem
 
-%%% 27
+%%% 28
 \bibitem[\protect\citeauthoryear{Ho and Intille}{2005}]{ho2005}
 \begin{bchapter}
 \bauthor{\bsnm{Ho}, \binits{J.}},
@@ -491,7 +505,7 @@ pp. \bfpage{909}--\blpage{918}
 \end{bchapter}
 \endbibitem
 
-%%% 28
+%%% 29
 \bibitem[\protect\citeauthoryear{Okoshi et~al.}{2015}]{okoshi2015}
 \begin{bchapter}
 \bauthor{\bsnm{Okoshi}, \binits{T.}},
@@ -510,7 +524,7 @@ pp. \bfpage{96}--\blpage{104}
 \end{bchapter}
 \endbibitem
 
-%%% 29
+%%% 30
 \bibitem[\protect\citeauthoryear{Mehrotra et~al.}{2016}]{mehrotra2016}
 \begin{bchapter}
 \bauthor{\bsnm{Mehrotra}, \binits{A.}},
@@ -527,7 +541,7 @@ pp. \bfpage{1021}--\blpage{1032}
 \end{bchapter}
 \endbibitem
 
-%%% 30
+%%% 31
 \bibitem[\protect\citeauthoryear{Pielot et~al.}{2017}]{pielot2017}
 \begin{barticle}
 \bauthor{\bsnm{Pielot}, \binits{M.}},
@@ -546,7 +560,7 @@ pp. \bfpage{1021}--\blpage{1032}
 \end{barticle}
 \endbibitem
 
-%%% 31
+%%% 32
 \bibitem[\protect\citeauthoryear{Z{\"{u}}ger et~al.}{2018}]{zuger2018}
 \begin{bchapter}
 \bauthor{\bsnm{Z{\"{u}}ger}, \binits{M.}},
@@ -562,7 +576,7 @@ pp. \bfpage{1}--\blpage{14}
 \end{bchapter}
 \endbibitem
 
-%%% 32
+%%% 33
 \bibitem[\protect\citeauthoryear{Poreba and Sobernig}{2026}]{interrupt2026emse}
 \begin{botherref}
 \oauthor{\bsnm{Poreba}, \binits{F.}},
@@ -576,7 +590,7 @@ Empirical Software Engineering
 \end{botherref}
 \endbibitem
 
-%%% 33
+%%% 34
 \bibitem[\protect\citeauthoryear{Lingler et~al.}{2026}]{lingler2026}
 \begin{bchapter}
 \bauthor{\bsnm{Lingler}, \binits{A.}},
@@ -594,7 +608,7 @@ pp. \bfpage{406}--\blpage{419}
 \end{bchapter}
 \endbibitem
 
-%%% 34
+%%% 35
 \bibitem[\protect\citeauthoryear{Dissanayake et~al.}{2026}]{dissanayake2026}
 \begin{bchapter}
 \bauthor{\bsnm{Dissanayake}, \binits{D.}},
@@ -610,7 +624,7 @@ pp. \bfpage{1}--\blpage{9}
 \end{bchapter}
 \endbibitem
 
-%%% 35
+%%% 36
 \bibitem[\protect\citeauthoryear{Zheng et~al.}{2026}]{mrnotif2026}
 \begin{barticle}
 \bauthor{\bsnm{Zheng}, \binits{J.}},
@@ -627,7 +641,7 @@ pp. \bfpage{1}--\blpage{9}
 \end{barticle}
 \endbibitem
 
-%%% 36
+%%% 37
 \bibitem[\protect\citeauthoryear{Liu et~al.}{2026}]{liu2026tgl}
 \begin{botherref}
 \oauthor{\bsnm{Liu}, \binits{X.}},
@@ -645,7 +659,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 37
+%%% 38
 \bibitem[\protect\citeauthoryear{Chen}{2026}]{chen2026speak}
 \begin{botherref}
 \oauthor{\bsnm{Chen}, \binits{B.}}:
@@ -657,7 +671,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 38
+%%% 39
 \bibitem[\protect\citeauthoryear{Beyer et~al.}{2026}]{beyer2026}
 \begin{barticle}
 \bauthor{\bsnm{Beyer}, \binits{M.}},
@@ -674,7 +688,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 39
+%%% 40
 \bibitem[\protect\citeauthoryear{B{\'{e}}rub{\'{e}}
   et~al.}{2024}]{proactiveva2024}
 \begin{barticle}
@@ -705,7 +719,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 40
+%%% 41
 \bibitem[\protect\citeauthoryear{Schmidt}{2000}]{schmidt2000}
 \begin{barticle}
 \bauthor{\bsnm{Schmidt}, \binits{A.}}:
@@ -718,7 +732,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 41
+%%% 42
 \bibitem[\protect\citeauthoryear{Fairclough}{2009}]{fairclough2009}
 \begin{barticle}
 \bauthor{\bsnm{Fairclough}, \binits{S.H.}}:
@@ -731,7 +745,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 42
+%%% 43
 \bibitem[\protect\citeauthoryear{Zander and Kothe}{2011}]{zander2011}
 \begin{barticle}
 \bauthor{\bsnm{Zander}, \binits{T.O.}},
@@ -746,7 +760,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 43
+%%% 44
 \bibitem[\protect\citeauthoryear{Gjoreski et~al.}{2017}]{gjoreski2017}
 \begin{barticle}
 \bauthor{\bsnm{Gjoreski}, \binits{M.}},
@@ -762,7 +776,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 44
+%%% 45
 \bibitem[\protect\citeauthoryear{Wickens}{2008}]{wickens2008}
 \begin{barticle}
 \bauthor{\bsnm{Wickens}, \binits{C.D.}}:
@@ -776,7 +790,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 45
+%%% 46
 \bibitem[\protect\citeauthoryear{Parasuraman et~al.}{2000}]{parasuraman2000}
 \begin{barticle}
 \bauthor{\bsnm{Parasuraman}, \binits{R.}},
@@ -792,7 +806,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 46
+%%% 47
 \bibitem[\protect\citeauthoryear{Amershi et~al.}{2019}]{amershi2019}
 \begin{bchapter}
 \bauthor{\bsnm{Amershi}, \binits{S.}},
@@ -817,7 +831,7 @@ pp. \bfpage{1}--\blpage{13}
 \end{bchapter}
 \endbibitem
 
-%%% 47
+%%% 48
 \bibitem[\protect\citeauthoryear{Angelopoulos and
   Bates}{2023}]{angelopoulos2023}
 \begin{barticle}
@@ -832,7 +846,7 @@ pp. \bfpage{1}--\blpage{13}
 \end{barticle}
 \endbibitem
 
-%%% 48
+%%% 49
 \bibitem[\protect\citeauthoryear{Sadinle et~al.}{2018}]{sadinle2019}
 \begin{barticle}
 \bauthor{\bsnm{Sadinle}, \binits{M.}},
@@ -847,7 +861,7 @@ pp. \bfpage{1}--\blpage{13}
 \end{barticle}
 \endbibitem
 
-%%% 49
+%%% 50
 \bibitem[\protect\citeauthoryear{Romano et~al.}{2020}]{romano2020}
 \begin{botherref}
 \oauthor{\bsnm{Romano}, \binits{Y.}},
@@ -860,7 +874,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 50
+%%% 51
 \bibitem[\protect\citeauthoryear{Zaffran et~al.}{2022}]{zaffran2022}
 \begin{botherref}
 \oauthor{\bsnm{Zaffran}, \binits{M.}},
@@ -875,7 +889,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 51
+%%% 52
 \bibitem[\protect\citeauthoryear{Lekeufack et~al.}{2024}]{lekeufack2024}
 \begin{bchapter}
 \bauthor{\bsnm{Lekeufack}, \binits{J.}},
@@ -893,7 +907,7 @@ pp. \bfpage{11668}--\blpage{11675}
 \end{bchapter}
 \endbibitem
 
-%%% 52
+%%% 53
 \bibitem[\protect\citeauthoryear{Wang and Dobriban}{2026}]{wang2026}
 \begin{botherref}
 \oauthor{\bsnm{Wang}, \binits{T.}},
@@ -905,7 +919,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 53
+%%% 54
 \bibitem[\protect\citeauthoryear{Zhu et~al.}{2026}]{zhu2026}
 \begin{botherref}
 \oauthor{\bsnm{Zhu}, \binits{Z.}},
@@ -919,7 +933,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 54
+%%% 55
 \bibitem[\protect\citeauthoryear{Zhao et~al.}{2026}]{zhao2026}
 \begin{botherref}
 \oauthor{\bsnm{Zhao}, \binits{L.}},
@@ -932,7 +946,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 55
+%%% 56
 \bibitem[\protect\citeauthoryear{Badanidiyuru et~al.}{2018}]{badanidiyuru2018}
 \begin{barticle}
 \bauthor{\bsnm{Badanidiyuru}, \binits{A.}},
@@ -947,7 +961,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 56
+%%% 57
 \bibitem[\protect\citeauthoryear{Cayci et~al.}{2022}]{cayci2022}
 \begin{barticle}
 \bauthor{\bsnm{Cayci}, \binits{S.}},
@@ -963,7 +977,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 57
+%%% 58
 \bibitem[\protect\citeauthoryear{Wang et~al.}{2025}]{wang2025dbq}
 \begin{barticle}
 \bauthor{\bsnm{Wang}, \binits{J.}},
@@ -979,7 +993,21 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 58
+%%% 59
+\bibitem[\protect\citeauthoryear{Garivier and Moulines}{2011}]{garivier2011}
+\begin{bchapter}
+\bauthor{\bsnm{Garivier}, \binits{A.}},
+\bauthor{\bsnm{Moulines}, \binits{E.}}:
+\bctitle{On upper-confidence bound policies for switching bandit problems}.
+In: \bbtitle{Algorithmic Learning Theory, Lecture Notes in Computer Science},
+pp. \bfpage{174}--\blpage{188}.
+\bpublisher{Springer}, \blocation{???}
+(\byear{2011}).
+\doiurl{10.1007/978-3-642-24412-4_16}
+\end{bchapter}
+\endbibitem
+
+%%% 60
 \bibitem[\protect\citeauthoryear{Nahum-Shani et~al.}{2017}]{nahumshani2018}
 \begin{barticle}
 \bauthor{\bsnm{Nahum-Shani}, \binits{I.}},
@@ -999,7 +1027,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 59
+%%% 61
 \bibitem[\protect\citeauthoryear{Liao et~al.}{2020}]{liao2020}
 \begin{barticle}
 \bauthor{\bsnm{Liao}, \binits{P.}},
@@ -1016,7 +1044,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 60
+%%% 62
 \bibitem[\protect\citeauthoryear{van Berkel et~al.}{2017}]{vanberkel2017}
 \begin{barticle}
 \bauthor{\bsnm{Berkel}, \binits{N.}},
@@ -1031,7 +1059,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 61
+%%% 63
 \bibitem[\protect\citeauthoryear{Eisele et~al.}{2020}]{eisele2020}
 \begin{barticle}
 \bauthor{\bsnm{Eisele}, \binits{G.}},
@@ -1052,7 +1080,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 62
+%%% 64
 \bibitem[\protect\citeauthoryear{Capp{\'e} and Moulines}{2009}]{cappe2009}
 \begin{barticle}
 \bauthor{\bsnm{Capp{\'e}}, \binits{O.}},
@@ -1067,21 +1095,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 63
-\bibitem[\protect\citeauthoryear{Garivier and Moulines}{2011}]{garivier2011}
-\begin{bchapter}
-\bauthor{\bsnm{Garivier}, \binits{A.}},
-\bauthor{\bsnm{Moulines}, \binits{E.}}:
-\bctitle{On upper-confidence bound policies for switching bandit problems}.
-In: \bbtitle{Algorithmic Learning Theory, Lecture Notes in Computer Science},
-pp. \bfpage{174}--\blpage{188}.
-\bpublisher{Springer}, \blocation{???}
-(\byear{2011}).
-\doiurl{10.1007/978-3-642-24412-4_16}
-\end{bchapter}
-\endbibitem
-
-%%% 64
+%%% 65
 \bibitem[\protect\citeauthoryear{Boucsein}{2012}]{boucsein2012}
 \begin{bbook}
 \bauthor{\bsnm{Boucsein}, \binits{W.}}:
@@ -1092,7 +1106,7 @@ pp. \bfpage{174}--\blpage{188}.
 \end{bbook}
 \endbibitem
 
-%%% 65
+%%% 66
 \bibitem[\protect\citeauthoryear{{Task Force of the European Society of
   Cardiology and the North American Society of Pacing and
   Electrophysiology}}{1996}]{taskforce1996}
@@ -1105,19 +1119,6 @@ pp. \bfpage{174}--\blpage{188}.
 \bfpage{1043}--\blpage{1065}
 (\byear{1996})
 \doiurl{10.1161/01.CIR.93.5.1043}
-\end{barticle}
-\endbibitem
-
-%%% 66
-\bibitem[\protect\citeauthoryear{Friedman}{2001}]{friedman2001}
-\begin{barticle}
-\bauthor{\bsnm{Friedman}, \binits{J.H.}}:
-\batitle{Greedy function approximation: A gradient boosting machine.}
-\bjtitle{The Annals of Statistics}
-\bvolume{29}(\bissue{5}),
-\bfpage{1189}--\blpage{1232}
-(\byear{2001})
-\doiurl{10.1214/aos/1013203451}
 \end{barticle}
 \endbibitem
 
@@ -1173,6 +1174,19 @@ Zenodo
 \endbibitem
 
 %%% 70
+\bibitem[\protect\citeauthoryear{Friedman}{2001}]{friedman2001}
+\begin{barticle}
+\bauthor{\bsnm{Friedman}, \binits{J.H.}}:
+\batitle{Greedy function approximation: A gradient boosting machine.}
+\bjtitle{The Annals of Statistics}
+\bvolume{29}(\bissue{5}),
+\bfpage{1189}--\blpage{1232}
+(\byear{2001})
+\doiurl{10.1214/aos/1013203451}
+\end{barticle}
+\endbibitem
+
+%%% 71
 \bibitem[\protect\citeauthoryear{Hirsch et~al.}{2025}]{hirsch2024}
 \begin{botherref}
 \oauthor{\bsnm{Hirsch}, \binits{P.}},
@@ -1189,7 +1203,7 @@ Frontiers in Psychology
 \end{botherref}
 \endbibitem
 
-%%% 71
+%%% 72
 \bibitem[\protect\citeauthoryear{Wilcoxon}{1945}]{wilcoxon1945}
 \begin{barticle}
 \bauthor{\bsnm{Wilcoxon}, \binits{F.}}:
@@ -1202,7 +1216,7 @@ Frontiers in Psychology
 \end{barticle}
 \endbibitem
 
-%%% 72
+%%% 73
 \bibitem[\protect\citeauthoryear{Aickin and Gensler}{1996}]{aickin1996}
 \begin{barticle}
 \bauthor{\bsnm{Aickin}, \binits{M.}},
@@ -1217,7 +1231,7 @@ Frontiers in Psychology
 \end{barticle}
 \endbibitem
 
-%%% 73
+%%% 74
 \bibitem[\protect\citeauthoryear{Harris et~al.}{2020}]{harris2020}
 \begin{barticle}
 \bauthor{\bsnm{Harris}, \binits{C.R.}},
@@ -1255,7 +1269,7 @@ Frontiers in Psychology
 \end{barticle}
 \endbibitem
 
-%%% 74
+%%% 75
 \bibitem[\protect\citeauthoryear{Virtanen et~al.}{2020}]{virtanen2020}
 \begin{barticle}
 \bauthor{\bsnm{Virtanen}, \binits{P.}},
@@ -1378,7 +1392,7 @@ Frontiers in Psychology
 \end{barticle}
 \endbibitem
 
-%%% 75
+%%% 76
 \bibitem[\protect\citeauthoryear{Guo et~al.}{2017}]{guo2017}
 \begin{botherref}
 \oauthor{\bsnm{Guo}, \binits{C.}},
