@@ -53,3 +53,25 @@ Development results that motivated this plan (WESAD, WDD, Stress-Predict, UNIVER
 held on all four; H2 held on WESAD, WDD and Stress-Predict against both baselines and on
 UNIVERSE against both baselines, while EU-adapt had higher net utility than CALM-adapt on
 UNIVERSE.
+
+## Result of the single run (added after the run)
+
+Raw per-day output: `results/office/scenarios_20day.csv`. Code used:
+`experiments/nonstationary/` (run3.py, sim2.py). CALM-adapt is `CALM+learn=1`.
+
+| Test | CALM-adapt | Baseline | raw p | Holm p | participants favouring CALM-adapt |
+|---|---|---|---|---|---|
+| H1 S1 last-5-day spend vs EU-lambda | 0.90 B | 1.78 B | 0.004 | 0.031 | 9/9 |
+| H1 S1 vs EU-net | 0.90 B | 1.13 B | 0.027 | 0.082 | 7/9 |
+| H1 S2 vs EU-lambda | 0.85 B | 1.68 B | 0.004 | 0.031 | 9/9 |
+| H1 S2 vs EU-net | 0.85 B | 1.07 B | 0.008 | 0.047 | 8/9 |
+| H2 S1 net vs EU-lambda | 49.8 | 33.5 | 0.012 | 0.059 | 8/9 |
+| H2 S1 net vs EU-net | 49.8 | 42.4 | 0.027 | 0.082 | 8/9 |
+| H2 S2 net vs EU-lambda | 55.7 | 40.6 | 0.012 | 0.059 | 8/9 |
+| H2 S2 net vs EU-net | 55.7 | 49.5 | 0.039 | 0.082 | 8/9 |
+
+H3: in S0, CALM-adapt's net utility is 6.5 per day higher than EU-lambda's (95% interval
+-3.3 to 16.2), so the 5% non-inferiority margin is met. All eight tests point in the
+hypothesised direction; with nine participants, three are significant after Holm
+correction. Against EU-adapt, CALM-adapt has higher net utility in every scenario
+(S0, S3, S4: p = 0.008; S1, S2: p = 0.16).
