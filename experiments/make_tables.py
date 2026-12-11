@@ -40,7 +40,7 @@ CALM_FAMILY = {"CALM", "CALM-nolearn", "CALM-priorattr", "CALM-static", "CALM-ma
 ABLATION = ["CALM", "CALM-nolearn", "CALM-priorattr", "CALM-maxcharge", "CALM-expcost", "CALM-norecal",
             "CALM-marg", "CALM-uniformSR", "CALM-coldstart", "CALM-noH", "CALM-noAMB", "CALM-static",
             "CALM-oracle", "DPP-plugin"]
-NS_POLICIES = ["EU-lambda", "EU-net", "EU-adapt", "CALM-nolearn", "CALM"]
+NS_POLICIES = ["EU-lambda", "EU-net", "EU-adapt", "WD-minimax", "Quota", "CALM-nolearn", "CALM"]
 NS_SCENARIOS = ["S0", "S1", "S2", "S3", "S4", "S5"]
 NS_SHARE_BUDGET = 1.05   # late-spend limit for the bold rule of the non-stationary table
 MAIN_ORDER_WDD = MAIN_ORDER
@@ -427,13 +427,13 @@ def nonstationary_table(out_dir):
     body = "\n".join(rows)
     tex = f"""\\begin{{table*}}[t]
 \\centering
-\\caption{{Non-stationary scenarios (20 days, mean over participants and seeds). Each cell is net utility per day / spend in the last 5 days relative to the budget ($B$). S0 is stationary; S1 gradual receptivity drift; S2 abrupt receptivity change at day 11; S3 workload shift (strain propensity $\\times 2.5$) at day 11; S4 reverse receptivity drift; S5 sensor drift (the classifier inputs drift each day, the user is unchanged). Bold marks the highest net utility among the policies whose last-5-day spend is at most {NS_SHARE_BUDGET:g}$B$; no cell is bold when no policy meets this limit.}}
+\\caption{{Non-stationary scenarios (20 days, mean over participants and seeds). Each cell is net utility per day / spend in the last 5 days relative to the budget ($B$). S0 is stationary; S1 gradual receptivity drift; S2 abrupt receptivity change at day 11; S3 workload shift (strain propensity $\\times 2.5$) at day 11; S4 reverse receptivity drift; S5 sensor drift (the classifier inputs drift each day, the user is unchanged). WD-minimax is the prediction-set minimax rule of \\cite{{wang2026}} and Quota the hard-budget rule of \\cite{{zhang2026ask}}, both adapted to this task. Bold marks the highest net utility among the policies whose last-5-day spend is at most {NS_SHARE_BUDGET:g}$B$; no cell is bold when no policy meets this limit.}}
 \\label{{tab:nonstationary}}
 \\small
 \\resizebox{{\\textwidth}}{{!}}{{%
-\\begin{{tabular}}{{llrrrrr}}
+\\begin{{tabular}}{{llrrrrrrr}}
 \\toprule
-Data & Scenario & EU-lambda & EU-net & EU-adapt & CALM-nolearn & CALM \\\\
+Data & Scenario & EU-lambda & EU-net & EU-adapt & WD-minimax & Quota & CALM-nolearn & CALM \\\\
 \\midrule
 {body}
 \\bottomrule

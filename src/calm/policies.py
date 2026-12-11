@@ -21,7 +21,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from calm.conformal import ACI, conformal_quantile, conformal_set
-from calm.env import C0, C_QUERY, HAB_COST, HAB_DECAY, HAB_UPTAKE, P0, V_MAX
+from calm.env import C0, C_QUERY, HAB_COST, HAB_DECAY, HAB_UPTAKE, P0, T_STEPS, V_MAX
 
 C_MIN = 0.1                # minimum nominal cost (query gate)
 ACTIONS = ("INT", "AMB")
@@ -362,6 +362,97 @@ class CALMPolicy(Policy):
             else:
                 self.aci.update(err, weight=w)
 
+
+class WDPolicy(Policy):
+    """Prediction-set minimax rule, adapted from Wang and Dobriban (2026).
+
+    Given the static split-conformal set C at miscoverage alpha, the action minimises
+    L_C(a) = l_in(a) + alpha * max(l_out(a) - l_in(a), 0), with l_in the worst loss over
+    C and l_out the worst loss over the states outside C (l_in when C is every state).
+    Silence has loss 0. The loss of (item, action) is lam * c0 * habituation cost minus
+    value * p0 * uptake factor, per state, as in EUPolicy.
+    """
+    name = "WD-minimax"
+    has_gamma = True
+
+    def __init__(self, cfg, s_cal):
+        super().__init__(cfg)
+        self.name = "WD-minimax"
+        self.s_cal = np.sort(np.asarray(s_cal, dtype=float))
+
+    def act(self, obs):
+        pi = np.asarray(obs["pi"], dtype=float)
+        q = conformal_quantile(self.s_cal, self.cfg.alpha)
+        C = conformal_set(pi, q)
+        self.last_gamma = C
+        if not obs["items"]:
+            return "NONE", None
+        hab = [1.0 + HAB_COST * self.F, 1.0]
+        h = [math.exp(-HAB_UPTAKE * self.F), 1.0]
+        best_L, best_a, best_id = np.inf, None, None
+        for it in obs["items"]:
+            v = it["value"]
+            for ai, a in enumerate(ACTIONS):
+                loss = self.cfg.lam * C0[ai] * hab[ai] - v * P0[ai] * h[ai]
+                l_in = loss[C].max()
+                out = loss[~C]
+                l_out = out.max() if out.size else l_in
+                L = l_in + self.cfg.alpha * max(l_out - l_in, 0.0)
+                if L < best_L:
+                    best_L, best_a, best_id = L, a, it["id"]
+        if best_id is None or best_L >= 0:
+            return "NONE", None
+        return best_a, best_id
+
+
+class QuotaPolicy(Policy):
+    """Hard attention quota, adapted from Zhang et al. (2026).
+
+    The expected-utility rule of EUPolicy (with cfg.lam), restricted to requests whose
+    expected attention cost still fits in today's quota B * T_STEPS. Once the day's
+    spend reaches the quota, further requests are refused until start_day().
+    """
+    name = "Quota"
+
+    def __init__(self, cfg):
+        super().__init__(cfg)
+        self.name = "Quota"
+        self.spent = 0.0
+        self._pending_cost = 0.0
+
+    def start_day(self):
+        super().start_day()
+        self.spent = 0.0
+        self._pending_cost = 0.0
+
+    def act(self, obs):
+        self._pending_cost = 0.0
+        if not obs["items"]:
+            return "NONE", None
+        pi = obs["pi"]
+        Ep0 = P0 @ pi
+        Ec0 = C0 @ pi
+        hab = np.array([1.0 + HAB_COST * self.F, 1.0])
+        quota = self.cfg.B * T_STEPS
+        best_u, best_id, best_a, best_cost = -np.inf, None, None, 0.0
+        for it in obs["items"]:
+            for ai, a in enumerate(ACTIONS):
+                cost = Ec0[ai] * hab[ai]
+                if self.spent + cost > quota:
+                    continue
+                u = Ep0[ai] * it["value"] - self.cfg.lam * cost
+                if u > best_u:
+                    best_u, best_id, best_a, best_cost = u, it["id"], a, cost
+        if best_id is None or best_u <= 0:
+            return "NONE", None
+        self._pending_cost = float(best_cost)
+        return best_a, best_id
+
+    def _on_feedback(self, fb):
+        if fb["action"] != "NONE":
+            self.spent += self._pending_cost
+
+
 def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
     """Factory for every policy named in the spec (section 6).
 
@@ -371,6 +462,9 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
     without uptake learning (the version used before uptake learning was added).
     ``lam`` is the EU lambda for "EU-lambda", "EU-net" (the net-tuned lambda) and
     "EU-adapt" (the budget-tuned lambda, used as the warm start of the online price).
+    "WD-minimax" (prediction-set minimax rule, Wang and Dobriban 2026) takes the
+    budget-tuned lambda; "Quota" (hard attention quota, Zhang et al. 2026) takes the
+    net-tuned lambda. Both are baselines outside MAIN_POLICIES.
     """
     if name == "Push":
         return PushPolicy(cfg)
@@ -384,6 +478,16 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
         p.name = name
         p.cfg = PolicyConfig(**{**cfg.__dict__, "lam": lam if lam is not None else cfg.lam})
         return p
+    if name == "WD-minimax":
+        if lam is None:
+            raise ValueError("WD-minimax needs the budget-tuned lambda (lam)")
+        c2 = PolicyConfig(**{**cfg.__dict__, "lam": float(lam)})
+        return WDPolicy(c2, s_cal)
+    if name == "Quota":
+        if lam is None:
+            raise ValueError("Quota needs the net-tuned lambda (lam)")
+        c2 = PolicyConfig(**{**cfg.__dict__, "lam": float(lam)})
+        return QuotaPolicy(c2)
     if name == "EU-adapt":
         # EU with an online dual price (ledger on its expected cost, warm-started at the
         # budget-tuned lambda) and the online-EM uptake learner of CALM.

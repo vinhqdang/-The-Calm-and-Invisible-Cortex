@@ -10,12 +10,13 @@ TUNE_SEEDS = (1000, 1001)
 
 
 def tune_eu_lambda(calib_inputs, cfg=None, budget=0.06, n_days=5, seeds=TUNE_SEEDS,
-                   grid=LAM_GRID):
+                   grid=LAM_GRID, policy="EU-lambda"):
     """Pick the smallest lambda whose mean true cost per step is <= budget.
 
     ``calib_inputs`` are the SubjectInputs of the three calibration subjects
     of the test subject (their probabilities come from the test subject's
     fold model, so the tuning set never overlaps the model's training data).
+    ``policy`` names the lambda-indexed rule to tune (default "EU-lambda").
     If no grid point meets the budget the largest lambda is returned.
     Returns (lambda, table) where table lists mean cost per step per lambda.
     """
@@ -26,7 +27,7 @@ def tune_eu_lambda(calib_inputs, cfg=None, budget=0.06, n_days=5, seeds=TUNE_SEE
         costs = []
         for inp in calib_inputs:
             for seed in seeds:
-                pol = make_policy("EU-lambda", cfg, inp.s_cal, lam=float(lam))
+                pol = make_policy(policy, cfg, inp.s_cal, lam=float(lam))
                 rows, _ = run_subject(pol, inp, seed, n_days=n_days)
                 costs.extend(r["cost"] / T for r in rows)
         means.append(float(np.mean(costs)))
@@ -37,7 +38,8 @@ def tune_eu_lambda(calib_inputs, cfg=None, budget=0.06, n_days=5, seeds=TUNE_SEE
     return float(grid[idx]), table
 
 
-def tune_eu_lambda_net(calib_inputs, cfg=None, n_days=5, seeds=TUNE_SEEDS, grid=LAM_GRID):
+def tune_eu_lambda_net(calib_inputs, cfg=None, n_days=5, seeds=TUNE_SEEDS, grid=LAM_GRID,
+                       policy="EU-lambda"):
     """Pick the lambda that maximises the mean net utility (value - cost) on the
     calibration subjects, over the same grid and seeds as ``tune_eu_lambda``.
 
@@ -49,7 +51,7 @@ def tune_eu_lambda_net(calib_inputs, cfg=None, n_days=5, seeds=TUNE_SEEDS, grid=
         nets = []
         for inp in calib_inputs:
             for seed in seeds:
-                pol = make_policy("EU-lambda", cfg, inp.s_cal, lam=float(lam))
+                pol = make_policy(policy, cfg, inp.s_cal, lam=float(lam))
                 rows, _ = run_subject(pol, inp, seed, n_days=n_days)
                 nets.extend(r["net"] for r in rows)
         if np.mean(nets) > best:

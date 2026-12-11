@@ -5,6 +5,8 @@ Writes DIR/nonstationary.csv (one row per policy, scenario, participant, seed an
 day) and DIR/nonstationary_summary.csv (means over participants per scenario and
 policy). EU-lambda (and EU-adapt, as its warm start) is tuned for the budget and EU-net
 for net utility on each participant's calibration subjects, once per participant.
+WD-minimax is tuned for the budget (its lambda is written to "lambda_wd") and Quota
+uses the net-tuned lambda of EU-net.
 
 Scenarios S0-S4 change the user (receptivity and strain propensity). S5 is sensor drift:
 the classifier's inputs are shifted day by day (build_inputs with delta=DRIFT_DELTA over
@@ -28,7 +30,7 @@ from calm.tune import tune_eu_lambda, tune_eu_lambda_net
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SCENARIOS = ["S0", "S1", "S2", "S3", "S4", "S5"]
-POLICIES = ["EU-lambda", "EU-net", "EU-adapt", "CALM-nolearn", "CALM"]
+POLICIES = ["EU-lambda", "EU-net", "EU-adapt", "CALM-nolearn", "CALM", "WD-minimax", "Quota"]
 DRIFT_DELTA = 0.5      # S5: per-day sensor shift (see build_inputs)
 SEEDS = (1, 2, 3)
 STEP_DAY = 10          # day index at which the step scenarios switch on
@@ -57,12 +59,14 @@ def build_scenarios(nd):
     }
 
 
-def _policy(name, cfg, job, lam_eu, lam_net):
-    """Fresh policy object for one run (EU-net uses the net-tuned lambda)."""
-    if name == "EU-net":
+def _policy(name, cfg, job, lam_eu, lam_net, lam_wd):
+    """Fresh policy object for one run (EU-net and Quota use the net-tuned lambda)."""
+    if name in ("EU-net", "Quota"):
         return make_policy(name, cfg, job["s_cal"], lam=lam_net)
     if name in ("EU-lambda", "EU-adapt"):
         return make_policy(name, cfg, job["s_cal"], lam=lam_eu)
+    if name == "WD-minimax":
+        return make_policy(name, cfg, job["s_cal"], lam=lam_wd)
     return make_policy(name, cfg, job["s_cal"], s_cal_cls=job["s_cal_cls"])
 
 
@@ -70,10 +74,13 @@ def run_participant(args):
     """Tune on the calibration subjects, then run every (policy, scenario, seed)."""
     job, policies, scenarios, seeds, nd = args
     cfg = PolicyConfig()
-    lam_eu = lam_net = None
+    lam_eu = lam_net = lam_wd = None
     if any(p in ("EU-lambda", "EU-adapt") for p in policies):
         lam_eu = tune_eu_lambda(job["calib_inputs"], cfg=cfg, budget=cfg.B)[0]
-    if "EU-net" in policies:
+    if "WD-minimax" in policies:
+        lam_wd = tune_eu_lambda(job["calib_inputs"], cfg=cfg, budget=cfg.B,
+                                policy="WD-minimax")[0]
+    if "EU-net" in policies or "Quota" in policies:
         lam_net = tune_eu_lambda_net(job["calib_inputs"], cfg=cfg)
     scen_defs = build_scenarios(nd)
     rows = []
@@ -81,11 +88,12 @@ def run_participant(args):
         for sc in scenarios:
             inputs = job["drift_inputs"] if sc == "S5" else job["test_inputs"]
             for sd in seeds:
-                policy = _policy(pol, cfg, job, lam_eu, lam_net)
+                policy = _policy(pol, cfg, job, lam_eu, lam_net, lam_wd)
                 out, _ = run_subject(policy, inputs, sd, n_days=nd, scen=scen_defs[sc])
                 rows += [{"policy": pol, "scen": sc, "subject": job["subject"],
                           "seed": sd, **r} for r in out]
-    return rows, {"subject": job["subject"], "lambda_eu": lam_eu, "lambda_net": lam_net}
+    return rows, {"subject": job["subject"], "lambda_eu": lam_eu, "lambda_net": lam_net,
+                  "lambda_wd": lam_wd}
 
 
 def summarize(df, nd):
@@ -115,6 +123,9 @@ def main(argv=None):
     ap.add_argument("--scenarios", nargs="+", default=SCENARIOS, choices=SCENARIOS)
     ap.add_argument("--policies", nargs="+", default=POLICIES, choices=POLICIES)
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--merge", action="store_true",
+                    help="merge into the existing nonstationary.csv: rows of the policies "
+                         "run here are replaced, all other rows are kept as they are")
     args = ap.parse_args(argv)
     t0 = time.time()
     os.makedirs(args.results, exist_ok=True)
@@ -135,10 +146,27 @@ def main(argv=None):
             rows.extend(r)
             lams.append(lam)
             print(f"  subject {lam['subject']} done (lambda_eu={lam['lambda_eu']}, "
-                  f"lambda_net={lam['lambda_net']})", flush=True)
+                  f"lambda_net={lam['lambda_net']}, lambda_wd={lam['lambda_wd']})", flush=True)
 
-    daily = pd.DataFrame(rows).sort_values(["policy", "scen", "subject", "seed", "day"])
-    daily.to_csv(os.path.join(args.results, "nonstationary.csv"), index=False)
+    keys = ["policy", "scen", "subject", "seed", "day"]
+    daily = pd.DataFrame(rows)
+    path = os.path.join(args.results, "nonstationary.csv")
+    if args.merge:
+        daily["subject"] = daily["subject"].astype(str)
+        # round_trip parsing keeps every existing float bit-exact on rewrite.
+        old = pd.read_csv(path, dtype={"subject": str}, float_precision="round_trip")
+        old = old[~old["policy"].isin(args.policies)]
+        daily = pd.concat([old, daily], ignore_index=True)
+        # Same order as a fresh run: numeric subject ids sort as numbers (2 < 10).
+        subj = pd.to_numeric(daily["subject"], errors="coerce")
+        if subj.notna().all():
+            daily = daily.assign(_subj=subj)
+        else:
+            daily = daily.assign(_subj=daily["subject"])
+        daily = daily.sort_values(["policy", "scen", "_subj", "seed", "day"]).drop(columns="_subj")
+    else:
+        daily = daily.sort_values(keys)
+    daily.to_csv(path, index=False)
     summary = summarize(daily, args.days)
     summary.to_csv(os.path.join(args.results, "nonstationary_summary.csv"), index=False)
     print(f"wrote nonstationary.csv ({len(daily)} rows) and nonstationary_summary.csv "
