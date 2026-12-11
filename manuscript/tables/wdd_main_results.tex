@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Dataset 2 (WDD, 28 participants). Main results: 28 subjects $\times$ 5 seeds $\times$ 5 days. Entries are mean $\pm$ sd across subjects of per-subject means. Value and net are per 8-hour day; cost per hour is the true attention cost (incl.\ self-report cost). Days in budget = share of days with cost $\le B T$; Spend$/B$ = attention spend relative to the budget, averaged within participant. Coverage is the empirical rate of $s_t\in\Gamma_t$ (conformal policies only). $p$: two-sided Wilcoxon signed-rank test of CALM against each policy over the 28 subjects, Holm-corrected over the 8 comparisons.}
+\caption{Dataset 2 (WDD, 28 participants). Main results: 28 subjects $\times$ 5 seeds $\times$ 5 days. Entries are mean $\pm$ sd across subjects of per-subject means. Value and net are per 8-hour day; cost per hour is the true attention cost (incl.\ self-report cost). Days in budget = share of days with cost $\le B T$; Spend$/B$ = attention spend relative to the budget, averaged within participant. Coverage is the empirical rate of $s_t\in\Gamma_t$ (conformal policies only). $p$: two-sided Wilcoxon signed-rank test of CALM against each policy over the 28 subjects, Holm-corrected over the 11 comparisons.}
 \label{tab:wdd_main}
 \small
 \resizebox{\textwidth}{!}{\begin{tabular}{lrrrrrrrrr}
@@ -10,12 +10,15 @@ Policy & Value/day & Cost/h & Net/day & Strained INT/day & Days in budget (\%) &
 Push & 74.19 $\pm$ 4.55 & 108.17 $\pm$ 26.89 & -791.17 $\pm$ 215.48 & 44.50 $\pm$ 6.86 & 2 $\pm$ 3 & 15.02 $\pm$ 3.73 & -- & $<$0.001 & $<$0.001 \\
 Batch-60 & 37.08 $\pm$ 2.56 & 27.34 $\pm$ 5.89 & -181.63 $\pm$ 46.88 & 17.04 $\pm$ 2.93 & 8 $\pm$ 8 & 3.80 $\pm$ 0.82 & -- & $<$0.001 & $<$0.001 \\
 Gate & 91.34 $\pm$ 9.05 & 41.13 $\pm$ 20.14 & -237.70 $\pm$ 161.79 & 25.20 $\pm$ 14.44 & 11 $\pm$ 16 & 5.71 $\pm$ 2.80 & -- & $<$0.001 & $<$0.001 \\
-EU-lambda & 132.44 $\pm$ 15.99 & 6.63 $\pm$ 2.88 & 79.42 $\pm$ 14.73 & 0.37 $\pm$ 0.99 & 65 $\pm$ 25 & 0.92 $\pm$ 0.40 & -- & 0.255 & 0.902 \\
+EU-lambda & 132.44 $\pm$ 15.99 & 6.63 $\pm$ 2.88 & 79.42 $\pm$ 14.73 & 0.37 $\pm$ 0.99 & 65 $\pm$ 25 & 0.92 $\pm$ 0.40 & -- & 0.713 & 0.328 \\
+EU-net & 131.10 $\pm$ 14.14 & 5.88 $\pm$ 2.29 & 84.06 $\pm$ 14.45 & 0.00 $\pm$ 0.00 & 70 $\pm$ 21 & 0.82 $\pm$ 0.32 & -- & 0.853 & 1.000 \\
+EU-adapt & 120.93 $\pm$ 16.99 & 5.68 $\pm$ 2.60 & 75.49 $\pm$ 15.48 & 1.51 $\pm$ 1.29 & 72 $\pm$ 23 & 0.79 $\pm$ 0.36 & -- & 0.041 & 1.000 \\
 DPP-plugin & 148.45 $\pm$ 13.59 & 12.37 $\pm$ 2.80 & 49.46 $\pm$ 17.91 & 3.89 $\pm$ 1.53 & 23 $\pm$ 18 & 1.72 $\pm$ 0.39 & -- & $<$0.001 & $<$0.001 \\
-CALM-static & 138.45 $\pm$ 13.99 & 7.41 $\pm$ 2.11 & 79.21 $\pm$ 14.01 & 0.80 $\pm$ 1.41 & 56 $\pm$ 22 & 1.03 $\pm$ 0.29 & 0.915 $\pm$ 0.085 & 0.180 & $<$0.001 \\
-CALM-marg & 141.72 $\pm$ 12.25 & 8.85 $\pm$ 1.71 & 70.89 $\pm$ 13.66 & 1.66 $\pm$ 0.74 & 43 $\pm$ 17 & 1.23 $\pm$ 0.24 & 0.900 $\pm$ 0.039 & $<$0.001 & $<$0.001 \\
-CALM & 133.79 $\pm$ 11.86 & 6.47 $\pm$ 1.22 & 82.02 $\pm$ 11.36 & 0.26 $\pm$ 0.48 & 66 $\pm$ 15 & 0.90 $\pm$ 0.17 & 0.940 $\pm$ 0.041 & -- & -- \\
-CALM-oracle & 142.41 $\pm$ 12.40 & 5.69 $\pm$ 0.89 & 96.86 $\pm$ 12.48 & 0.22 $\pm$ 0.13 & 75 $\pm$ 12 & 0.79 $\pm$ 0.12 & 1.000 $\pm$ 0.000 & $<$0.001 & 0.004 \\
+CALM-static & 133.68 $\pm$ 15.19 & 7.07 $\pm$ 2.80 & 77.16 $\pm$ 20.11 & 1.64 $\pm$ 2.79 & 61 $\pm$ 26 & 0.98 $\pm$ 0.39 & 0.915 $\pm$ 0.085 & 0.853 & 0.002 \\
+CALM-marg & 138.12 $\pm$ 12.53 & 9.01 $\pm$ 2.08 & 66.04 $\pm$ 17.35 & 2.99 $\pm$ 1.46 & 46 $\pm$ 17 & 1.25 $\pm$ 0.29 & 0.900 $\pm$ 0.039 & $<$0.001 & $<$0.001 \\
+CALM-nolearn & 133.79 $\pm$ 11.86 & 6.47 $\pm$ 1.22 & 82.02 $\pm$ 11.36 & 0.26 $\pm$ 0.48 & 66 $\pm$ 15 & 0.90 $\pm$ 0.17 & 0.940 $\pm$ 0.041 & 0.853 & $<$0.001 \\
+CALM & 128.09 $\pm$ 12.97 & 5.74 $\pm$ 1.18 & 82.18 $\pm$ 13.14 & 0.54 $\pm$ 0.98 & 74 $\pm$ 14 & 0.80 $\pm$ 0.16 & 0.940 $\pm$ 0.041 & -- & -- \\
+CALM-oracle & 140.09 $\pm$ 12.44 & 5.32 $\pm$ 0.80 & 97.52 $\pm$ 12.74 & 0.47 $\pm$ 0.25 & 80 $\pm$ 11 & 0.74 $\pm$ 0.11 & 1.000 $\pm$ 0.000 & $<$0.001 & 0.294 \\
 \bottomrule
 \end{tabular}}
 \end{table*}
