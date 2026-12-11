@@ -7,13 +7,14 @@ foreground item (INT), or show an ambient cue (AMB). The user's latent state
 WESAD dataset) by a classifier whose outputs are turned into conformal sets. CALM
 keeps the long-run attention cost under a budget with a Lyapunov-style ledger,
 keeps delivered value near a target fraction of arriving value with a help ledger,
-adapts its conformal levels online (class-conditional ACI), and recalibrates the
-classifier per user from the same sparse self-reports. Learning per-user uptake from
-observed responses is optional (`CALM-adapt`) and is meant for users whose receptivity
-changes over time.
+adapts its conformal levels online (class-conditional ACI), recalibrates the
+classifier per user from the same sparse self-reports, and learns each user's uptake
+online from observed responses (online EM). The learning is aimed at users whose
+receptivity changes over time; `CALM-nolearn` is CALM without it.
 
 Everything is a semi-synthetic replay: the sensor windows and true states come from
-four public Empatica E4 datasets (WESAD, WDD, Stress-Predict and UNIVERSE), while item arrivals, uptake, costs, and habituation come from the user model
+five public Empatica E4 datasets (WESAD, WDD, Stress-Predict, UNIVERSE and the office
+workload dataset), while item arrivals, uptake, costs, and habituation come from the user model
 in the specification (`docs/algorithm_spec.md`).
 
 ## Reproducing the results
@@ -47,6 +48,55 @@ in the specification (`docs/algorithm_spec.md`).
    python experiments/make_figures.py  # manuscript/figures/*.pdf
    python experiments/make_tables.py   # manuscript/tables/*.tex
    ```
+
+   `run_main.py` tunes two EU lambdas per participant on its three calibration
+   participants: the budget-tuned lambda (EU-lambda, and the warm start of EU-adapt) and
+   the net-tuned lambda (EU-net). Both are written to `results/eu_lambda.csv`
+   (columns `lambda`, `lambda_net`), which `run_sweeps.py` reads. `run_sweeps.py
+   --families` selects the sweep families to run (default: all).
+
+## Policies
+
+- `CALM`: the method. Class-conditional conformal sets, the attention and help ledgers,
+  personal recalibration and online uptake learning (posterior attribution).
+- `CALM-nolearn`: CALM without uptake learning (the version before learning was added).
+- Ablations, all with uptake learning, so each differs from `CALM` in one component:
+  `CALM-priorattr` (prior instead of posterior attribution), `CALM-static`, `CALM-marg`,
+  `CALM-noH`, `CALM-noAMB`, `CALM-maxcharge`, `CALM-expcost`, `CALM-uniformSR`,
+  `CALM-coldstart`, `CALM-norecal`, `CALM-oracle` (true state, no query cost).
+- Baselines: `Push`, `Batch-K`, `Gate`, `EU-lambda` (budget-tuned lambda), `EU-net`
+  (net-tuned lambda), `EU-adapt` (online price and the same uptake learner as CALM),
+  `DPP-plugin` (no conformal sets, no learning).
+
+`make_policy` in `src/calm/policies.py` defines the names; `MAIN_POLICIES` lists the main
+comparison.
+
+## Non-stationary suite
+
+`experiments/run_nonstationary.py` runs every participant for 20 days (seeds 1-3, common
+random numbers) under six scenarios, for EU-lambda, EU-net, EU-adapt, CALM-nolearn and CALM
+(the default `--policies`):
+
+- S0: stationary user.
+- S1: gradual receptivity drift (ambient-cue uptake logit to -2.5, interruption logit to
+  +1.0 by day 20).
+- S2: abrupt receptivity change at day 11 (ambient -2.0, interruption +1.0).
+- S3: workload shift at day 11 (strain propensity multiplied by 2.5).
+- S4: reverse drift (ambient +1.5, interruption -1.0 by day 20).
+- S5: sensor drift. The classifier inputs of the EDA and TEMP features are shifted by 0.5
+  per day, with noise, over the full 20 days; the user is unchanged.
+
+`experiments/stats_nonstationary.py --results DIR` then compares CALM with each baseline
+(EU-lambda, EU-net, EU-adapt, CALM-nolearn) per scenario: paired two-sided Wilcoxon tests on
+the net utility per day and on the last-5-day spend (in units of B), Holm-corrected over
+all tests in the file, with the number of participants favouring CALM.
+
+```bash
+python experiments/run_nonstationary.py --results results/office      # nonstationary.csv, _summary.csv
+python experiments/stats_nonstationary.py --results results/office    # nonstationary_stats.csv
+python experiments/make_tables.py --nonstationary                     # manuscript/tables/nonstationary.tex
+python experiments/make_figures.py                                    # nonstationary_spend/value.pdf (S1)
+```
 
 5. Run the tests:
 
@@ -92,9 +142,8 @@ state on all datasets). Every sweep family is run on every dataset.
 ## Dataset 3: Stress-Predict (development)
 
 The third dataset is the *Stress-Predict Dataset* (Iqbal et al., Sensors 22:8135, 2022,
-doi:10.3390/s22218135; MIT licence). It was first added as a held-out dataset for
-version 1 of CALM. Because its results prompted two revisions (see "Versions" below),
-it is now treated as a development dataset. Clone https://github.com/italha-d/Stress-Predict-Dataset to
+doi:10.3390/s22218135; MIT licence). It is a development dataset: its results were used
+when CALM was revised. Clone https://github.com/italha-d/Stress-Predict-Dataset to
 `data/raw/Stress-Predict-Dataset` (raw data is not part of this repository).
 
 - States: baseline and rests are `calm`, the Stroop test is `engaged`, the interview is
@@ -112,16 +161,16 @@ python experiments/make_tables.py --dataset spd     # manuscript/tables/spd_*.te
 python experiments/make_figures.py --dataset spd    # manuscript/figures/spd_*.pdf
 ```
 
-## Dataset 4: UNIVERSE (held-out validation)
+## Dataset 4: UNIVERSE
 
 The fourth dataset is *UNIVERSE* (Anders, Moontaha, Real and Arnrich, Scientific Data
 11:1000, 2024, doi:10.1038/s41597-024-03738-7; data on Zenodo,
 doi:10.5281/zenodo.10371068; CC BY 4.0). Only the controlled laboratory sessions are used:
 the relaxation video and the eyes-closed baseline are `calm`, the easy levels of mental
 arithmetic, Sudoku, N-back and Stroop are `engaged`, and their hard levels are `strained`.
-The mapping and the configuration of CALM (version 3, commit `dcd0f9f`) were committed
-before any feature was extracted from this dataset, and it was run once. No UNIVERSE
-result has been used to change CALM.
+The mapping and the configuration of CALM at commit `dcd0f9f` were committed before any
+feature was extracted from this dataset, and it was run once. No UNIVERSE result has
+been used to change CALM.
 
 Extract `UN_1xx/LabK/Labeled/<task>/e4_*.pickle` from the Zenodo archives into a
 directory of its own. The pickles are read with a restricted unpickler
@@ -135,26 +184,37 @@ python experiments/run_main.py --features data/processed/universe_wrist_features
 python experiments/run_sweeps.py --features data/processed/universe_wrist_features.csv --results results/universe
 python experiments/make_tables.py --dataset universe
 python experiments/make_figures.py --dataset universe
-python experiments/make_figures.py                  # Pareto and rate figures (all four datasets)
+python experiments/make_figures.py                  # Pareto and rate figures (all datasets with results)
 ```
 
-## Versions
+## Dataset 5: office workload (held-out)
 
-- Version 1 (commit `8442b77`): worst-case charge over the conformal set, ratio-estimator
-  uptake learning, V = 50. Fixed on WESAD and WDD; on Stress-Predict it kept the budget
-  but its net utility was 6% below the tuned EU-lambda baseline (Holm p = 0.048).
-  Results kept in `results/v1/spd`.
-- Version 2 (commit `2211833`): adds per-user recalibration of the classifier and
-  posterior (online EM) attribution of uptake; developed on WESAD and WDD. On
-  Stress-Predict its net utility was 5% below EU-lambda (Holm p = 0.089).
-- Version 3 (commit `dcd0f9f`, current): the charge is the larger of the worst case over
-  the set and the expected cost; uptake learning is off by default (`CALM-adapt` turns it
-  on); V = 200, chosen from {50, 100, 200, 400} on WESAD, WDD and Stress-Predict.
-  Held-out result on UNIVERSE: spend 0.99 of the budget, net utility 77.0 against 78.6
-  for EU-lambda (Holm p = 0.14), and coverage of the engaged and strained states below
-  the 0.9 target (0.87 and 0.84).
+The fifth dataset is the office-workload dataset of Anders, Bhaduri and Arnrich (Zenodo,
+doi:10.5281/zenodo.15681263; CC BY 4.0): Empatica E4 wrist recordings of everyday office
+activities with PsychoPy task logs. Download it and extract the `Participant NN/Lab K/`
+folders to a directory of your choice. Only the laboratory sessions are used, and 9
+participants remain. Participant 05 is excluded because its E4 and PsychoPy files are
+byte-identical to those of participant 01, and participant 04 Lab 1 has no E4 files.
 
-`run_sweeps.py --families` selects the sweep families to run (default: all). 
+* calm = the relaxation video and the eyes-closed routine; engaged = the reading and
+  summary tasks (story and paper); strained = the N-back task and the hard Stroop level.
+  The practice Stroop level is not used.
+* Windows and the 17 features are computed by the same code as the other datasets
+  (`src/calm/features_office.py`).
+
+The evaluation is held out: the policy configuration, the baselines and the hypotheses were
+fixed in `docs/heldout_plan_dataset5.md` before the single run on this dataset, and no
+result on it was used to change CALM. The plan was written when the learning variant was
+called `CALM-adapt`; that variant is `CALM` in the current code, and the plan's default CALM
+is `CALM-nolearn`. The raw output of the run is `results/office/scenarios_20day.csv`.
+
+```bash
+python -m calm.features_office --root DIR --out data/processed/office_wrist_features.csv
+python experiments/run_main.py --features data/processed/office_wrist_features.csv --results results/office
+python experiments/run_sweeps.py --features data/processed/office_wrist_features.csv --results results/office
+python experiments/make_tables.py --dataset office      # manuscript/tables/office_*.tex
+python experiments/make_figures.py --dataset office     # manuscript/figures/office_*.pdf
+```
 
 ## Layout
 
@@ -165,17 +225,19 @@ src/calm/
   features_wdd.py  dataset 2 segments, windows and features (same feature code)
   features_spd.py  dataset 3 segments, windows and features (same feature code)
   features_universe.py  dataset 4 segments, windows and features (same feature code)
+  features_office.py  dataset 5 segments, windows and features (same feature code)
   classifier.py    leave-one-subject-out HistGradientBoosting classifier, ECE, metrics
   conformal.py     split conformal sets (LAC score) and adaptive conformal inference
   env.py           day generator (semi-Markov replay), items, ground-truth user model
   policies.py      CALM, its ablations, and the baselines (common act/update interface)
   simulate.py      runs a policy on a subject for D days and returns per-day metrics
-  tune.py          EU-lambda tuning on calibration subjects
+  tune.py          EU-lambda (budget) and EU-net (net utility) tuning on calibration subjects
   runner.py        job builders and per-subject workers for the experiments
-experiments/       run_main.py, run_sweeps.py, make_figures.py, make_tables.py
-tests/test_basic.py, tests/test_features_wdd.py
-data/processed/    wesad_, wdd_, spd_ and universe_wrist_features.csv (committed)
-results/           CSV outputs of all experiments (committed); results/wdd/, results/spd/ and results/universe/ for datasets 2 to 4
+experiments/       run_main.py, run_sweeps.py, run_nonstationary.py, stats_nonstationary.py,
+                   make_figures.py, make_tables.py
+tests/test_basic.py, tests/test_features_wdd.py, tests/test_features_office.py
+data/processed/    wesad_, wdd_, spd_, universe_ and office_wrist_features.csv (committed)
+results/           CSV outputs of all experiments (committed); results/wdd/, results/spd/, results/universe/ and results/office/ for datasets 2 to 5
 manuscript/        figures/ and tables/ generated from results/
 docs/algorithm_spec.md   the specification the code follows
 ```

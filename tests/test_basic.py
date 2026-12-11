@@ -8,7 +8,7 @@ import pytest
 
 from calm.conformal import ACI, conformal_quantile, conformal_set
 from calm.env import ITEM_DEADLINE, make_day_stream, make_pools
-from calm.policies import COOLDOWN, PolicyConfig, make_policy
+from calm.policies import COOLDOWN, MAIN_POLICIES, PolicyConfig, make_policy
 from calm.simulate import SubjectInputs, run_subject
 
 
@@ -204,7 +204,7 @@ def test_posterior_attribution_separates_states():
     cfg = PolicyConfig(delta=1.0)
     s_cal = np.linspace(0.0, 1.0, 50)
     est = {}
-    for attrib, name in [("posterior", "CALM-adapt"), ("prior", "CALM-adapt-prior")]:
+    for attrib, name in [("posterior", "CALM"), ("prior", "CALM-priorattr")]:
         pol = make_policy(name, cfg, s_cal, s_cal_cls=[s_cal, s_cal, s_cal])
         pol._pt = np.array([0.5, 0.0, 0.5])
         for _ in range(2000):
@@ -217,6 +217,27 @@ def test_posterior_attribution_separates_states():
         est[attrib] = pol.A[1] / pol.N[1]
     gap = lambda e: e[0] - e[2]
     assert gap(est["posterior"]) > gap(est["prior"]) + 0.1
+
+
+def test_calm_learns_and_only_nolearn_does_not():
+    """CALM uptake-learns; CALM-nolearn is the only CALM variant without learning, so each
+    ablation differs from CALM in exactly one component."""
+    cfg = PolicyConfig()
+    s_cal = np.linspace(0.0, 1.0, 50)
+    s_cls = [s_cal, s_cal, s_cal]
+    assert make_policy("CALM", cfg, s_cal, s_cal_cls=s_cls).learn is True
+    assert make_policy("CALM", cfg, s_cal, s_cal_cls=s_cls).attrib == "posterior"
+    assert make_policy("CALM-nolearn", cfg, s_cal, s_cal_cls=s_cls).learn is False
+    assert make_policy("CALM-priorattr", cfg, s_cal, s_cal_cls=s_cls).attrib == "prior"
+    assert make_policy("DPP-plugin", cfg, s_cal).learn is False
+    calm_variants = [n for n in MAIN_POLICIES if n.startswith("CALM") and n != "CALM-nolearn"]
+    assert "CALM" in calm_variants and len(calm_variants) >= 10
+    for name in calm_variants:
+        pol = make_policy(name, cfg, s_cal, lam=1.0, s_cal_cls=s_cls)
+        assert pol.learn is True, name
+    for old in ("CALM-adapt", "CALM-adapt-prior"):
+        with pytest.raises(ValueError):
+            make_policy(old, cfg, s_cal, s_cal_cls=s_cls)
 
 
 def test_series_loader_refuses_foreign_globals(tmp_path):

@@ -1,8 +1,9 @@
 """Experiment E1: all 15 subjects x 5 seeds x 5 days, all policies.
 
 Writes results/main_daily.csv, results/classifier_loso.csv,
-results/eu_lambda_tuning.csv, results/eu_lambda.csv (tuned lambda per subject)
-and results/example_trace.csv.
+results/eu_lambda_tuning.csv, results/eu_lambda.csv (per subject: the budget-tuned
+lambda used by EU-lambda and EU-adapt, and the net-tuned lambda used by EU-net) and
+results/example_trace.csv.
 """
 
 import argparse
@@ -43,12 +44,14 @@ def main(argv=None):
             trace.extend(tr)
             tune.extend(tu)
             lams.append(lam)
-            print(f"  subject {lam['subject']} done (lambda={lam['lambda']:.3f})", flush=True)
+            print(f"  subject {lam['subject']} done (lambda={lam['lambda']:.3f}, "
+                  f"lambda_net={lam['lambda_net']:.3f})", flush=True)
 
     pd.DataFrame(daily).sort_values(["policy", "subject", "seed", "day"]).to_csv(
         os.path.join(args.results, "main_daily.csv"), index=False, float_format="%.6g")
     pd.DataFrame(tune).to_csv(os.path.join(args.results, "eu_lambda_tuning.csv"), index=False)
-    pd.DataFrame([{"subject": l["subject"], "lambda": l["lambda"]} for l in sorted(lams, key=lambda x: x["subject"])]).to_csv(
+    pd.DataFrame([{"subject": l["subject"], "lambda": l["lambda"], "lambda_net": l["lambda_net"]}
+                  for l in sorted(lams, key=lambda x: x["subject"])]).to_csv(
         os.path.join(args.results, "eu_lambda.csv"), index=False, float_format="%.6g")
     pd.DataFrame(trace).to_csv(os.path.join(args.results, "example_trace.csv"), index=False,
                                float_format="%.6g")

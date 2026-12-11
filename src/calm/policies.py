@@ -194,9 +194,12 @@ class CALMPolicy(Policy):
     cold_start: start with an empty attention ledger (else Q_1 = cfg.q0 * V)
     recal     : personal recalibration, pi'(s) ~ pi(s) exp(b_s), with per-state
                 logit offsets b fitted to the self-report labels (else pi' = pi)
+    learn     : online uptake learning (ratio estimator of the INT and AMB uptake
+                probabilities); CALM and its ablations learn, CALM-nolearn does not
     attrib    : uptake learning attributes each outcome to the states by their
-                posterior given the outcome, "posterior" (online EM), or in
-                proportion to the state probabilities, "prior" (ratio estimator)
+                posterior given the outcome, "posterior" (online EM, used by CALM), or in
+                proportion to the state probabilities, "prior" (ratio estimator,
+                CALM-priorattr)
     """
 
     def __init__(self, cfg, name, s_cal, *, conformal=True, cost_mode="maxexp",
@@ -324,7 +327,7 @@ class CALMPolicy(Policy):
             raw = self.H + cfg.rho * fb["arrived"] - fb["delivered"]
             self.H = min(max(raw, 0.0), cfg.Hmax)
             self.clipped_total += max(raw - cfg.Hmax, 0.0)
-        # Uptake learning with ratio estimator (spec step 5).
+        # Uptake learning with ratio estimator (spec step 5); on for CALM.
         if self.learn and a != "NONE":
             ai = 0 if a == "INT" else 1
             h = math.exp(-HAB_UPTAKE * self.F) if a == "INT" else 1.0
@@ -360,7 +363,15 @@ class CALMPolicy(Policy):
                 self.aci.update(err, weight=w)
 
 def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
-    """Factory for every policy named in the spec (section 6)."""
+    """Factory for every policy named in the spec (section 6).
+
+    "CALM" is the main method: the conformal/ledger rule with online uptake learning
+    (posterior attribution). Every CALM ablation also learns (learn=True), so that each
+    one differs from CALM in exactly one component, except "CALM-nolearn", which is CALM
+    without uptake learning (the version used before uptake learning was added).
+    ``lam`` is the EU lambda for "EU-lambda", "EU-net" (the net-tuned lambda) and
+    "EU-adapt" (the budget-tuned lambda, used as the warm start of the online price).
+    """
     if name == "Push":
         return PushPolicy(cfg)
     if name.startswith("Batch-"):
@@ -375,7 +386,7 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
         return p
     if name == "EU-adapt":
         # EU with an online dual price (ledger on its expected cost, warm-started at the
-        # budget-tuned lambda) and the online-EM uptake learner of CALM-adapt.
+        # budget-tuned lambda) and the online-EM uptake learner of CALM.
         if lam is None:
             raise ValueError("EU-adapt needs the budget-tuned lambda (lam)")
         c2 = PolicyConfig(**{**cfg.__dict__, "q0": float(lam)})
@@ -385,34 +396,35 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
         return CALMPolicy(cfg, name, s_cal, conformal=False, cost_mode="expected",
                           use_H=False, learn=False, uses_labels=False)
     if name == "CALM-oracle":
-        return CALMPolicy(cfg, name, s_cal, oracle=True)
+        return CALMPolicy(cfg, name, s_cal, oracle=True, learn=True)
     if name == "CALM-marg":
         # Marginal conformal sets with a single ACI level (no per-state coverage).
-        return CALMPolicy(cfg, name, s_cal)
+        return CALMPolicy(cfg, name, s_cal, learn=True)
     if s_cal_cls is None:
         raise ValueError(f"{name} needs per-state calibration scores")
     variants = {
-        "CALM": {},
-        "CALM-static": dict(aci_static=True, uses_labels=False),
-        "CALM-noH": dict(use_H=False),
-        "CALM-noAMB": dict(use_amb=False),
-        # Uptake learning (online EM) for users whose receptivity changes.
-        "CALM-adapt": dict(learn=True),
-        "CALM-adapt-prior": dict(learn=True, attrib="prior"),
+        "CALM": dict(learn=True),
+        # CALM without uptake learning (the previous default).
+        "CALM-nolearn": dict(learn=False),
+        # Uptake learning with the ratio (prior-weighted) attribution instead of posterior.
+        "CALM-priorattr": dict(learn=True, attrib="prior"),
+        "CALM-static": dict(aci_static=True, uses_labels=False, learn=True),
+        "CALM-noH": dict(use_H=False, learn=True),
+        "CALM-noAMB": dict(use_amb=False, learn=True),
         # The pure robust charge of the first versions.
-        "CALM-maxcharge": dict(cost_mode="max"),
+        "CALM-maxcharge": dict(cost_mode="max", learn=True),
         # Isolates the conformal-robust charge: the ledger is charged E_pi[c0].
-        "CALM-expcost": dict(cost_mode="expected"),
-        "CALM-uniformSR": dict(uniform_sr=True),
-        "CALM-coldstart": dict(cold_start=True),
-        "CALM-norecal": dict(recal=False),
+        "CALM-expcost": dict(cost_mode="expected", learn=True),
+        "CALM-uniformSR": dict(uniform_sr=True, learn=True),
+        "CALM-coldstart": dict(cold_start=True, learn=True),
+        "CALM-norecal": dict(recal=False, learn=True),
     }
     if name in variants:
         return CALMPolicy(cfg, name, s_cal, s_cal_cls=s_cal_cls, **variants[name])
     raise ValueError(f"unknown policy {name}")
 
 
-MAIN_POLICIES = ["Push", "Batch-60", "Gate", "EU-lambda", "DPP-plugin", "CALM-static",
-                 "CALM", "CALM-marg", "CALM-uniformSR", "CALM-coldstart", "CALM-noH",
-                 "CALM-noAMB", "CALM-adapt", "CALM-expcost", "CALM-maxcharge", "CALM-norecal",
-                 "CALM-oracle"]
+MAIN_POLICIES = ["Push", "Batch-60", "Gate", "EU-lambda", "EU-net", "EU-adapt", "DPP-plugin",
+                 "CALM-static", "CALM", "CALM-nolearn", "CALM-priorattr", "CALM-marg",
+                 "CALM-uniformSR", "CALM-coldstart", "CALM-noH", "CALM-noAMB", "CALM-expcost",
+                 "CALM-maxcharge", "CALM-norecal", "CALM-oracle"]

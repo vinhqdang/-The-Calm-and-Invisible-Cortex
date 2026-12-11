@@ -3,8 +3,13 @@
 
 Writes DIR/nonstationary.csv (one row per policy, scenario, participant, seed and
 day) and DIR/nonstationary_summary.csv (means over participants per scenario and
-policy). EU-lambda is tuned for the budget and EU-net for net utility on each
-participant's calibration subjects, once per participant.
+policy). EU-lambda (and EU-adapt, as its warm start) is tuned for the budget and EU-net
+for net utility on each participant's calibration subjects, once per participant.
+
+Scenarios S0-S4 change the user (receptivity and strain propensity). S5 is sensor drift:
+the classifier's inputs are shifted day by day (build_inputs with delta=DRIFT_DELTA over
+the full run), while the user is stationary. Its probabilities are built for every day
+of the run, so the drift keeps growing for the whole run.
 """
 
 import argparse
@@ -17,13 +22,14 @@ import pandas as pd
 
 from calm.classifier import fit_loso
 from calm.policies import PolicyConfig, make_policy
-from calm.runner import main_job
-from calm.simulate import run_subject
+from calm.runner import main_job, subject_seed_keys
+from calm.simulate import build_inputs, run_subject
 from calm.tune import tune_eu_lambda, tune_eu_lambda_net
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-SCENARIOS = ["S0", "S1", "S2", "S3", "S4"]
-POLICIES = ["EU-lambda", "EU-net", "EU-adapt", "CALM", "CALM-adapt"]
+SCENARIOS = ["S0", "S1", "S2", "S3", "S4", "S5"]
+POLICIES = ["EU-lambda", "EU-net", "EU-adapt", "CALM-nolearn", "CALM"]
+DRIFT_DELTA = 0.5      # S5: per-day sensor shift (see build_inputs)
 SEEDS = (1, 2, 3)
 STEP_DAY = 10          # day index at which the step scenarios switch on
 LATE_DAYS = 5          # the last LATE_DAYS days form the late window
@@ -46,6 +52,8 @@ def build_scenarios(nd):
         "S2": dict(int=step(1.0), amb=step(-2.0), kappa=one),
         "S3": dict(int=zero, amb=zero, kappa=lambda d: 2.5 if d >= STEP_DAY else 1.0),
         "S4": dict(int=lin(-1.0), amb=lin(1.5), kappa=one),
+        # S5 is sensor drift: the user is unchanged, only the classifier inputs drift.
+        "S5": dict(int=zero, amb=zero, kappa=one),
     }
 
 
@@ -71,10 +79,10 @@ def run_participant(args):
     rows = []
     for pol in policies:
         for sc in scenarios:
+            inputs = job["drift_inputs"] if sc == "S5" else job["test_inputs"]
             for sd in seeds:
                 policy = _policy(pol, cfg, job, lam_eu, lam_net)
-                out, _ = run_subject(policy, job["test_inputs"], sd, n_days=nd,
-                                     scen=scen_defs[sc])
+                out, _ = run_subject(policy, inputs, sd, n_days=nd, scen=scen_defs[sc])
                 rows += [{"policy": pol, "scen": sc, "subject": job["subject"],
                           "seed": sd, **r} for r in out]
     return rows, {"subject": job["subject"], "lambda_eu": lam_eu, "lambda_net": lam_net}
@@ -114,6 +122,11 @@ def main(argv=None):
     df = pd.read_csv(args.features)
     folds = fit_loso(df)
     jobs = [main_job(df, f, i) for i, f in enumerate(folds)]
+    if "S5" in args.scenarios:
+        keys = subject_seed_keys(df["subject"].unique())
+        for job, f in zip(jobs, folds):
+            job["drift_inputs"] = build_inputs(df, f, f.test, n_days=args.days,
+                                               delta=DRIFT_DELTA, seed_id=keys[f.test])
     work = [(j, args.policies, args.scenarios, tuple(args.seeds), args.days) for j in jobs]
 
     rows, lams = [], []

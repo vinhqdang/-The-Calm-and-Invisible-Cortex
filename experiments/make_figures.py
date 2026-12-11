@@ -7,7 +7,12 @@ Usage::
                                                        #            wdd_receptivity_drift.pdf
     python experiments/make_figures.py --dataset spd   # dataset 3: spd_drift_robustness.pdf,
     python experiments/make_figures.py --dataset universe   # dataset 4: universe_*.pdf
-                                                       #            spd_receptivity_drift.pdf
+    python experiments/make_figures.py --dataset office     # dataset 5: office_*.pdf
+
+The default run also writes the Pareto and rate figures with dataset 5 as a fifth panel
+when results/office exists, and manuscript/figures/nonstationary_spend.pdf and
+nonstationary_value.pdf (scenario S1) from every results directory that has
+nonstationary.csv.
 """
 
 import argparse
@@ -75,7 +80,8 @@ def _pareto_panel(ax, pareto, main, title):
 
 
 def fig_pareto(panels):
-    ncol = 2 if len(panels) == 4 else len(panels)
+    # 1 to 3 panels in one row, 4 in 2x2, 5 or 6 in 2x3 (unused axes are hidden).
+    ncol = {4: 2}.get(len(panels), min(len(panels), 3))
     nrow = int(np.ceil(len(panels) / ncol))
     fig, axes = plt.subplots(nrow, ncol, figsize=(7.2, 3.0 * nrow), sharey=True)
     flat = np.atleast_1d(axes).ravel()
@@ -83,7 +89,15 @@ def fig_pareto(panels):
         _pareto_panel(ax, pareto, main, title)
     for ax in np.atleast_2d(axes)[:, 0]:
         ax.set_ylabel("delivered value per hour")
-    flat[-1].legend(frameon=False, loc="lower right", fontsize=7)
+    # The legend goes in the first free axis (or the last panel if the grid is full).
+    if len(panels) < flat.size:
+        legend_ax = flat[len(panels)]
+        for ax in flat[len(panels):]:
+            ax.axis("off")
+        handles, labels = flat[0].get_legend_handles_labels()
+        legend_ax.legend(handles, labels, frameon=False, loc="center", fontsize=7)
+    else:
+        flat[-1].legend(frameon=False, loc="lower right", fontsize=7)
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, "pareto.pdf"))
     plt.close(fig)
@@ -131,12 +145,15 @@ def fig_rate(panels):
 
 def fig_drift(drift, name="drift_robustness.pdf"):
     deltas = sorted(drift["delta"].unique())
-    pols = ["CALM", "CALM-marg", "CALM-static", "DPP-plugin", "EU-lambda"]  # Gate (~37/h) is off-scale
+    # Gate (~37/h) is off-scale and is left out.
+    pols = ["CALM", "CALM-nolearn", "CALM-marg", "CALM-static", "DPP-plugin", "EU-lambda"]
     fig, axes = plt.subplots(2, len(deltas), figsize=(7.2, 4.4), sharex=True, sharey="row")
     for j, dl in enumerate(deltas):
         sub = drift[drift["delta"] == dl]
         for i, p in enumerate(pols):
             d = sub[sub["policy"] == p]
+            if d.empty:
+                continue
             m, hw = mean_se(d, ["day"], "cost_per_hour")
             axes[0, j].errorbar(m.index, m.values, yerr=hw.values, color=PAL[i], marker="o", ms=3,
                                 lw=1, capsize=1.5, label=p)
@@ -159,9 +176,11 @@ def fig_drift(drift, name="drift_robustness.pdf"):
 
 def fig_receptivity(rec, name="receptivity_drift.pdf"):
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.7))
-    pols = ["CALM", "CALM-adapt", "CALM-marg", "EU-lambda", "DPP-plugin"]
+    pols = ["CALM", "CALM-nolearn", "CALM-marg", "EU-lambda", "EU-adapt", "DPP-plugin"]
     for i, p in enumerate(pols):
         d = rec[rec["policy"] == p]
+        if d.empty:
+            continue
         m, hw = mean_se(d, ["day"], "value")
         axes[0].errorbar(m.index, m.values, yerr=hw.values, marker="o", ms=3, color=PAL[i], lw=1,
                          capsize=1.5, label=p)
@@ -212,6 +231,44 @@ def fig_timeline(tr):
     plt.close(fig)
 
 
+NS_STYLE = {"EU-lambda": (OI["green"], "^"), "EU-net": (OI["orange"], "v"),
+            "EU-adapt": (OI["sky"], "D"), "CALM-nolearn": (OI["grey"], "s"),
+            "CALM": (OI["blue"], "o")}
+NS_DATASETS = [("WESAD", ""), ("Dataset 2 (WDD)", "wdd"), ("Dataset 3 (Stress-Predict)", "spd"),
+               ("Dataset 4 (UNIVERSE)", "universe"), ("Dataset 5 (office)", "office")]
+
+
+def fig_nonstationary(scen, metric, ylabel, name):
+    """Daily metric under one non-stationary scenario, one panel per dataset with results."""
+    panels = []
+    for label, sub in NS_DATASETS:
+        path = os.path.join(RES, sub, "nonstationary.csv")
+        if os.path.isfile(path):
+            df = pd.read_csv(path, dtype={"subject": str})
+            panels.append((label, df[df["scen"] == scen]))
+    if not panels:
+        print("no nonstationary.csv found; skipped", name)
+        return
+    fig, axes = plt.subplots(1, len(panels), figsize=(3.4 * len(panels) + 0.6, 2.8), squeeze=False)
+    for ax, (label, d) in zip(axes[0], panels):
+        for pol, (c, mk) in NS_STYLE.items():
+            dp = d[d["policy"] == pol]
+            if dp.empty:
+                continue
+            m, hw = mean_se(dp, ["day"], metric)
+            ax.errorbar(m.index, m.values, yerr=hw.values, color=c, marker=mk, ms=3, lw=1,
+                        capsize=1.5, label=pol)
+        if metric == "budget_ratio":
+            ax.axhline(1.0, ls="--", color=OI["grey"], lw=1)
+        ax.set_title(label, fontsize=8)
+        ax.set_xlabel("day")
+    axes[0, 0].set_ylabel(ylabel)
+    axes[0, 0].legend(frameon=False, fontsize=7)
+    fig.tight_layout()
+    fig.savefig(os.path.join(OUT, name))
+    plt.close(fig)
+
+
 def main_other(key, ymax):
     global YMAX_DRIFT
     YMAX_DRIFT = ymax
@@ -225,7 +282,7 @@ def main_other(key, ymax):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--dataset", choices=["wesad", "wdd", "spd", "universe"], default="wesad")
+    ap.add_argument("--dataset", choices=["wesad", "wdd", "spd", "universe", "office"], default="wesad")
     args = ap.parse_args(argv)
     os.makedirs(OUT, exist_ok=True)
     if args.dataset != "wesad":
@@ -238,18 +295,30 @@ def main(argv=None):
     main_s = pd.read_csv(os.path.join(sp, "main_daily.csv"), dtype={"subject": str})
     un = os.path.join(RES, "universe")
     main_u = pd.read_csv(os.path.join(un, "main_daily.csv"), dtype={"subject": str})
-    fig_pareto([(rd(RES, "pareto.csv"), main_df, "WESAD"), (rd(w, "pareto.csv"), main_w, "Dataset 2 (WDD)"),
-                (rd(sp, "pareto.csv"), main_s, "Dataset 3 (Stress-Predict)"),
-                (rd(un, "pareto.csv"), main_u, "Dataset 4 (UNIVERSE, held out)")])
-    fig_rate([(rd(RES, "robustness_label_rate.csv"), rd(RES, "robustness_alpha.csv"), "WESAD"),
-              (rd(w, "robustness_label_rate.csv"), rd(w, "robustness_alpha.csv"), "Dataset 2 (WDD)"),
-              (rd(sp, "robustness_label_rate.csv"), rd(sp, "robustness_alpha.csv"),
-               "Dataset 3 (Stress-Predict)"),
-              (rd(un, "robustness_label_rate.csv"), rd(un, "robustness_alpha.csv"),
-               "Dataset 4 (UNIVERSE, held out)")])
+    pareto_panels = [(rd(RES, "pareto.csv"), main_df, "WESAD"), (rd(w, "pareto.csv"), main_w, "Dataset 2 (WDD)"),
+                     (rd(sp, "pareto.csv"), main_s, "Dataset 3 (Stress-Predict)"),
+                     (rd(un, "pareto.csv"), main_u, "Dataset 4 (UNIVERSE)")]
+    rate_panels = [(rd(RES, "robustness_label_rate.csv"), rd(RES, "robustness_alpha.csv"), "WESAD"),
+                   (rd(w, "robustness_label_rate.csv"), rd(w, "robustness_alpha.csv"), "Dataset 2 (WDD)"),
+                   (rd(sp, "robustness_label_rate.csv"), rd(sp, "robustness_alpha.csv"),
+                    "Dataset 3 (Stress-Predict)"),
+                   (rd(un, "robustness_label_rate.csv"), rd(un, "robustness_alpha.csv"),
+                    "Dataset 4 (UNIVERSE)")]
+    of = os.path.join(RES, "office")
+    if all(os.path.isfile(os.path.join(of, f)) for f in ("pareto.csv", "main_daily.csv")):
+        pareto_panels.append((rd(of, "pareto.csv"), pd.read_csv(os.path.join(of, "main_daily.csv"),
+                                                                dtype={"subject": str}),
+                              "Dataset 5 (office)"))
+    if all(os.path.isfile(os.path.join(of, f)) for f in ("robustness_label_rate.csv", "robustness_alpha.csv")):
+        rate_panels.append((rd(of, "robustness_label_rate.csv"), rd(of, "robustness_alpha.csv"),
+                            "Dataset 5 (office)"))
+    fig_pareto(pareto_panels)
+    fig_rate(rate_panels)
     fig_drift(rd(RES, "robustness_drift.csv"))
     fig_receptivity(rd(RES, "robustness_receptivity.csv"))
     fig_timeline(rd(RES, "example_trace.csv"))
+    fig_nonstationary("S1", "budget_ratio", "daily spend / $B$", "nonstationary_spend.pdf")
+    fig_nonstationary("S1", "value", "delivered value per day", "nonstationary_value.pdf")
     print("figures written to", OUT)
 
 

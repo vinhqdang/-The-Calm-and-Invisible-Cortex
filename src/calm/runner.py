@@ -6,8 +6,9 @@ import pandas as pd
 from calm.policies import MAIN_POLICIES, PolicyConfig, make_policy
 from calm.env import DEFAULT_R
 from calm.simulate import build_inputs, run_subject
-from calm.tune import tune_eu_lambda
+from calm.tune import tune_eu_lambda, tune_eu_lambda_net
 
+EU_POLICIES = ("EU-lambda", "EU-net", "EU-adapt")
 MAIN_SEEDS = (1, 2, 3, 4, 5)
 SWEEP_SEEDS = (1, 2, 3)
 N_DAYS = 5            # simulated days for the main and Pareto/robustness runs
@@ -46,19 +47,32 @@ def main_job(df, fold, subject_index):
     }
 
 
+def eu_lambda_for(name, lam_budget, lam_net):
+    """The lambda an EU-type policy uses: net-tuned for EU-net, budget-tuned otherwise."""
+    if name == "EU-net":
+        return lam_net
+    if name in ("EU-lambda", "EU-adapt"):
+        return lam_budget
+    return None
+
+
 def run_main_subject(job):
-    """Tune EU-lambda on calibration subjects, then run every main policy."""
+    """Tune EU-lambda (budget) and EU-net (net utility) on calibration subjects, then run
+    every main policy."""
     cfg = _cfg()
     lam, tune_table = tune_eu_lambda(job["calib_inputs"], cfg=cfg, budget=cfg.B)
+    lam_net = tune_eu_lambda_net(job["calib_inputs"], cfg=cfg)
     inp = job["test_inputs"]
     out_rows, trace = [], []
     for name in MAIN_POLICIES:
+        lam_used = eu_lambda_for(name, lam, lam_net)
         for seed in MAIN_SEEDS:
-            pol = make_policy(name, cfg, job["s_cal"], lam=lam, s_cal_cls=job["s_cal_cls"])
+            pol = make_policy(name, cfg, job["s_cal"], lam=lam_used, s_cal_cls=job["s_cal_cls"])
             rows, _ = run_subject(pol, inp, seed, n_days=N_DAYS)
             for r in rows:
                 out_rows.append({"policy": name, "subject": job["subject"],
-                                 "seed": seed, "lambda": lam if name == "EU-lambda" else np.nan, **r})
+                                 "seed": seed, "lambda": np.nan if lam_used is None else lam_used,
+                                 **r})
     if job["subject_index"] == 0:
         pol = make_policy("CALM", cfg, job["s_cal"], s_cal_cls=job["s_cal_cls"])
         _, tr = run_subject(pol, inp, TRACE_SEED, n_days=N_DAYS, trace=True)
@@ -66,7 +80,8 @@ def run_main_subject(job):
     tune_rows = [{"test_subject": job["subject"], "chosen_lambda": lam,
                   "grid_lambda": t["lambda"], "mean_cost_per_step": t["mean_cost_per_step"]}
                  for t in tune_table]
-    return out_rows, trace, tune_rows, {"subject": job["subject"], "lambda": lam}
+    return out_rows, trace, tune_rows, {"subject": job["subject"], "lambda": lam,
+                                        "lambda_net": lam_net}
 
 
 def sweep_subject_job(df, folds_by_subject, subject, delta_list, seeds, lam_map):
@@ -81,7 +96,7 @@ def sweep_subject_job(df, folds_by_subject, subject, delta_list, seeds, lam_map)
                                                  seed_id=keys[subject])
     return {"subject": subject, "s_cal": fold.s_cal, "s_cal_cls": fold.s_cal_cls,
             "inputs": inputs,
-            "lam": lam_map.get(subject, 1.0)}
+            "lam": lam_map.get(subject, {"budget": 1.0, "net": 1.0})}
 
 
 def run_sweep_subject(args):
@@ -96,7 +111,9 @@ def run_sweep_subject(args):
         cfg = _cfg(**t.get("cfg", {}))
         for seed in t["seeds"]:
             inp = job["inputs"][(t.get("delta", 0.0), seed)]
-            lam = t.get("lam", job["lam"])
+            lam = t.get("lam")
+            if lam is None:
+                lam = job["lam"]["net" if t["policy"] == "EU-net" else "budget"]
             pol = make_policy(t["policy"], cfg, job["s_cal"], lam=lam, K=t.get("K"),
                               s_cal_cls=job["s_cal_cls"])
             rows, _ = run_subject(pol, inp, seed, n_days=t.get("n_days", N_DAYS),
@@ -109,6 +126,6 @@ def run_sweep_subject(args):
                     "policy": t["policy"], "subject": job["subject"], "seed": seed,
                     "r": t.get("r", DEFAULT_R), "alpha": cfg_used.alpha, "V": cfg_used.V,
                     "K": t.get("K", np.nan), "delta": t.get("delta", 0.0),
-                    "lambda_used": lam if t["policy"] == "EU-lambda" else np.nan,
+                    "lambda_used": lam if t["policy"] in EU_POLICIES else np.nan,
                     **r})
     return out

@@ -2,7 +2,8 @@
 
 Writes results/pareto.csv, results/robustness_label_rate.csv,
 results/robustness_alpha.csv, results/robustness_drift.csv and
-results/robustness_receptivity.csv. Requires results/eu_lambda.csv from run_main.py.
+results/robustness_receptivity.csv. Requires results/eu_lambda.csv from run_main.py
+(EU-lambda and EU-adapt use its budget-tuned lambda, EU-net its net-tuned lambda).
 """
 
 import argparse
@@ -24,9 +25,10 @@ BATCH_K = [20, 40, 60, 120, 240]
 LABEL_RATES = [0.005, 0.01, 0.02, 0.05, 0.1]
 ALPHAS = [0.05, 0.1, 0.2, 0.3]
 DRIFT_DELTAS = [0.0, 0.25, 0.5]
-DRIFT_POLICIES = ["CALM", "CALM-marg", "CALM-static", "DPP-plugin", "EU-lambda", "Gate"]
-RECEPTIVITY_POLICIES = ["CALM", "CALM-adapt", "CALM-adapt-prior", "CALM-marg", "EU-lambda",
-                        "DPP-plugin"]
+DRIFT_POLICIES = ["CALM", "CALM-nolearn", "CALM-marg", "CALM-static", "DPP-plugin", "EU-lambda",
+                  "EU-net", "EU-adapt", "Gate"]
+RECEPTIVITY_POLICIES = ["CALM", "CALM-nolearn", "CALM-priorattr", "CALM-marg", "EU-lambda",
+                        "EU-net", "EU-adapt", "DPP-plugin"]
 RECEPTIVITY = (0.1, -0.25)   # INT logit +0.1/day, AMB logit -0.25/day
 RECEPTIVITY_DAYS = 10
 FAMILIES = ("pareto", "label", "alpha", "drift", "receptivity")
@@ -99,7 +101,11 @@ def main(argv=None):
     df = pd.read_csv(args.features)
     folds = fit_loso(df)
     folds_by_subject = {f.test: f for f in folds}
-    lam_map = pd.read_csv(os.path.join(args.results, "eu_lambda.csv")).set_index("subject")["lambda"].to_dict()
+    lam_table = pd.read_csv(os.path.join(args.results, "eu_lambda.csv"))
+    if "lambda_net" not in lam_table.columns:
+        ap.error("eu_lambda.csv has no lambda_net column; re-run run_main.py first")
+    lam_map = {s: {"budget": b, "net": n} for s, b, n in
+               zip(lam_table["subject"], lam_table["lambda"], lam_table["lambda_net"])}
 
     def save(rows, name):
         pd.DataFrame(rows).to_csv(os.path.join(args.results, name), index=False, float_format="%.6g")

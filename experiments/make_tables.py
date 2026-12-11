@@ -5,12 +5,17 @@ Usage::
     python experiments/make_tables.py                 # dataset 1 (WESAD), results/
     python experiments/make_tables.py --dataset wdd   # dataset 2 (WDD), results/wdd/
     python experiments/make_tables.py --dataset spd   # dataset 3 (Stress-Predict), results/spd/
+    python experiments/make_tables.py --dataset universe
+    python experiments/make_tables.py --dataset office   # dataset 5 (office workload), results/office/
+    python experiments/make_tables.py --nonstationary    # manuscript/tables/nonstationary.tex
 
 The WDD run writes ``wdd_main_results.tex``, ``wdd_ablation.tex`` and
 ``wdd_classifier_loso.tex`` (labels tab:wdd_main, tab:wdd_ablation,
 tab:wdd_classifier), ``results/wdd/summary_main.csv``, ``results/wdd/stats_main.csv``,
 ``results/wdd/summary_budget_ratio.csv`` and ``results/wdd/summary_robustness.csv``.
-The spd run writes the same files with the prefix ``spd_`` and results/spd/.
+The other datasets write the same files with their own prefix and results directory.
+``--nonstationary`` reads ``nonstationary_summary.csv`` from the results directory of
+each dataset that has one (missing datasets are skipped).
 """
 
 import argparse
@@ -25,14 +30,19 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 RES = os.path.join(ROOT, "results")
 OUT = os.path.join(ROOT, "manuscript", "tables")
 
-MAIN_ORDER = ["Push", "Batch-60", "Gate", "EU-lambda", "DPP-plugin", "CALM-static", "CALM-marg",
-              "CALM", "CALM-oracle"]
-CALM_FAMILY = {"CALM", "CALM-static", "CALM-marg", "CALM-uniformSR", "CALM-coldstart", "CALM-noH",
-               "CALM-noAMB", "CALM-adapt", "CALM-adapt-prior", "CALM-expcost", "CALM-maxcharge",
+# Main tables: the baselines (EU-net and EU-adapt included), CALM and its no-learning
+# version, and the oracle. CALM is the reference of every test.
+MAIN_ORDER = ["Push", "Batch-60", "Gate", "EU-lambda", "EU-net", "EU-adapt", "DPP-plugin",
+              "CALM-static", "CALM-marg", "CALM-nolearn", "CALM", "CALM-oracle"]
+CALM_FAMILY = {"CALM", "CALM-nolearn", "CALM-priorattr", "CALM-static", "CALM-marg", "CALM-uniformSR",
+               "CALM-coldstart", "CALM-noH", "CALM-noAMB", "CALM-expcost", "CALM-maxcharge",
                "CALM-norecal", "CALM-oracle"}
-ABLATION = ["CALM", "CALM-maxcharge", "CALM-expcost", "CALM-norecal", "CALM-marg", "CALM-uniformSR",
-            "CALM-coldstart", "CALM-noH", "CALM-noAMB", "CALM-adapt", "CALM-static", "CALM-oracle",
-            "DPP-plugin"]
+ABLATION = ["CALM", "CALM-nolearn", "CALM-priorattr", "CALM-maxcharge", "CALM-expcost", "CALM-norecal",
+            "CALM-marg", "CALM-uniformSR", "CALM-coldstart", "CALM-noH", "CALM-noAMB", "CALM-static",
+            "CALM-oracle", "DPP-plugin"]
+NS_POLICIES = ["EU-lambda", "EU-net", "EU-adapt", "CALM-nolearn", "CALM"]
+NS_SCENARIOS = ["S0", "S1", "S2", "S3", "S4", "S5"]
+NS_SHARE_BUDGET = 1.05   # late-spend limit for the bold rule of the non-stationary table
 MAIN_ORDER_WDD = MAIN_ORDER
 
 DATASETS = {
@@ -46,10 +56,15 @@ DATASETS = {
                 main_order=MAIN_ORDER, compact_classifier=True,
                 labels=dict(main="tab:spd_main", ablation="tab:spd_ablation", classifier="tab:spd_classifier")),
     "universe": dict(res=os.path.join(RES, "universe"), prefix="universe_",
-                     head="Dataset 4 (UNIVERSE, held-out validation, {n} participants). ",
+                     head="Dataset 4 (UNIVERSE, {n} participants). ",
                      main_order=MAIN_ORDER, compact_classifier=True,
                      labels=dict(main="tab:uni_main", ablation="tab:uni_ablation",
                                  classifier="tab:uni_classifier")),
+    "office": dict(res=os.path.join(RES, "office"), prefix="office_",
+                   head="Dataset 5 (office workload, held out, {n} participants). ",
+                   main_order=MAIN_ORDER, compact_classifier=True,
+                   labels=dict(main="tab:of_main", ablation="tab:of_ablation",
+                               classifier="tab:of_classifier")),
 }
 
 
@@ -337,7 +352,8 @@ def coverage_by_state_table(out_dir):
     """Per-state coverage, spend and strained interruptions on both datasets."""
     blocks = []
     for key, label in [("wesad", "WESAD"), ("wdd", "Dataset 2 (WDD)"),
-                       ("spd", "Dataset 3 (S-P)"), ("universe", "Dataset 4 (UNIVERSE)")]:
+                       ("spd", "Dataset 3 (S-P)"), ("universe", "Dataset 4 (UNIVERSE)"),
+                       ("office", "Dataset 5 (office)")]:
         path = os.path.join(DATASETS[key]["res"], "main_daily.csv")
         if not os.path.isfile(path):
             continue
@@ -371,16 +387,77 @@ Data & Policy & Cov.\\ calm & Cov.\\ engaged & Cov.\\ strained & Spend$/B$ & Str
     write(out_dir, "state_coverage.tex", tex)
 
 
+def nonstationary_table(out_dir):
+    """Net per day / last-5-day spend (in units of B) for every scenario and dataset."""
+    rows = []
+    for key, label in [("wesad", "WESAD"), ("wdd", "Dataset 2 (WDD)"), ("spd", "Dataset 3 (S-P)"),
+                       ("universe", "Dataset 4 (UNIVERSE)"), ("office", "Dataset 5 (office)")]:
+        path = os.path.join(DATASETS[key]["res"], "nonstationary_summary.csv")
+        if not os.path.isfile(path):
+            continue
+        s = pd.read_csv(path)
+        scen_rows = []
+        for sc in NS_SCENARIOS:
+            sub = s[s.scen == sc]
+            if sub.empty:
+                continue
+            ok = sub[sub.late_budget_ratio <= NS_SHARE_BUDGET]
+            best = ok.loc[ok.net.idxmax(), "policy"] if len(ok) else None
+            cells = []
+            for p in NS_POLICIES:
+                r = sub[sub.policy == p]
+                if r.empty:
+                    cells.append("--")
+                    continue
+                r = r.iloc[0]
+                txt = f"{r.net:.1f} / {r.late_budget_ratio:.2f}"
+                cells.append(f"\\textbf{{{txt}}}" if p == best else txt)
+            scen_rows.append((sc, cells))
+        if not scen_rows:
+            continue
+        for i, (sc, cells) in enumerate(scen_rows):
+            lead = (f"\\multirow{{{len(scen_rows)}}}{{*}}{{{label}}}" if i == 0 else "")
+            rows.append(f"{lead} & {sc} & " + " & ".join(cells) + " \\\\")
+        rows.append("\\midrule")
+    if rows and rows[-1] == "\\midrule":
+        rows.pop()
+    if not rows:
+        print("no nonstationary_summary.csv found; nothing written")
+        return
+    body = "\n".join(rows)
+    tex = f"""\\begin{{table*}}[t]
+\\centering
+\\caption{{Non-stationary scenarios (20 days, mean over participants and seeds). Each cell is net utility per day / spend in the last 5 days relative to the budget ($B$). S0 is stationary; S1 gradual receptivity drift; S2 abrupt receptivity change at day 11; S3 workload shift (strain propensity $\\times 2.5$) at day 11; S4 reverse receptivity drift; S5 sensor drift (the classifier inputs drift each day, the user is unchanged). Bold marks the highest net utility among the policies whose last-5-day spend is at most {NS_SHARE_BUDGET:g}$B$; no cell is bold when no policy meets this limit.}}
+\\label{{tab:nonstationary}}
+\\small
+\\resizebox{{\\textwidth}}{{!}}{{%
+\\begin{{tabular}}{{llrrrrr}}
+\\toprule
+Data & Scenario & EU-lambda & EU-net & EU-adapt & CALM-nolearn & CALM \\\\
+\\midrule
+{body}
+\\bottomrule
+\\end{{tabular}}}}
+\\end{{table*}}
+"""
+    write(out_dir, "nonstationary.tex", tex)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--dataset", choices=sorted(DATASETS), default="wesad")
     ap.add_argument("--res", default=None, help="results directory (default: per dataset)")
     ap.add_argument("--out", default=OUT, help="LaTeX table directory")
+    ap.add_argument("--nonstationary", action="store_true",
+                    help="write nonstationary.tex from every dataset's nonstationary_summary.csv")
     args = ap.parse_args(argv)
+    os.makedirs(args.out, exist_ok=True)
+    if args.nonstationary:
+        nonstationary_table(args.out)
+        return 0
     ds = dict(DATASETS[args.dataset])
     ds["res"] = args.res or ds["res"]
     ds["res_tex"] = args.out
-    os.makedirs(args.out, exist_ok=True)
     main_df = pd.read_csv(os.path.join(ds["res"], "main_daily.csv"), dtype={"subject": str}
                           if args.dataset != "wesad" else None)
     summary = summary_main(main_df, ds)
