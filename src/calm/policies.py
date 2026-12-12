@@ -200,14 +200,16 @@ class CALMPolicy(Policy):
                 posterior given the outcome, "posterior" (online EM, used by CALM), or in
                 proportion to the state probabilities, "prior" (ratio estimator,
                 CALM-priorattr)
+    price_floor: charge attention at the price max(Q_t, V) instead of Q_t, i.e. never below the unit exchange rate of net utility (CALM-floor)
     """
 
     def __init__(self, cfg, name, s_cal, *, conformal=True, cost_mode="maxexp",
                  use_H=True, use_amb=True, learn=False, aci_static=False,
                  uses_labels=True, oracle=False, s_cal_cls=None, uniform_sr=False,
-                 cold_start=False, recal=True, attrib="posterior"):
+                 cold_start=False, recal=True, attrib="posterior", price_floor=False):
         super().__init__(cfg)
         self.name = name
+        self.price_floor = bool(price_floor)
         self.s_cal = np.sort(np.asarray(s_cal, dtype=float))
         self.conformal = bool(conformal)
         self.cost_mode = cost_mode
@@ -295,7 +297,8 @@ class CALMPolicy(Policy):
             return "NONE", None
 
         vals = np.array([it["value"] for it in obs["items"]])
-        J = (self.cfg.V + H_eff) * vals[:, None] * uh[None, :n_act] - self.Q * chat[None, :n_act]
+        price = max(self.Q, self.cfg.V) if self.price_floor else self.Q
+        J = (self.cfg.V + H_eff) * vals[:, None] * uh[None, :n_act] - price * chat[None, :n_act]
         flat = int(np.argmax(J))
         i, ai = divmod(flat, n_act)
         if J.flat[flat] <= 0:
@@ -464,7 +467,8 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
     "EU-adapt" (the budget-tuned lambda, used as the warm start of the online price).
     "WD-minimax" (prediction-set minimax rule, Wang and Dobriban 2026) takes the
     budget-tuned lambda; "Quota" (hard attention quota, Zhang et al. 2026) takes the
-    net-tuned lambda. Both are baselines outside MAIN_POLICIES.
+    net-tuned lambda. Both are baselines outside MAIN_POLICIES. "CALM-floor" is CALM with
+    the attention price floored at the unit exchange rate, max(Q_t, V) (price_floor=True).
     """
     if name == "Push":
         return PushPolicy(cfg)
@@ -508,6 +512,8 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
         raise ValueError(f"{name} needs per-state calibration scores")
     variants = {
         "CALM": dict(learn=True),
+        # CALM with the attention price floored at the unit exchange rate (Q_t/V >= 1).
+        "CALM-floor": dict(learn=True, price_floor=True),
         # CALM without uptake learning (the previous default).
         "CALM-nolearn": dict(learn=False),
         # Uptake learning with the ratio (prior-weighted) attribution instead of posterior.
