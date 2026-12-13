@@ -60,8 +60,10 @@ in the specification (`docs/algorithm_spec.md`).
 - `CALM`: the method. Class-conditional conformal sets, the attention and help ledgers,
   personal recalibration and online uptake learning (posterior attribution). The price of
   attention in the decision score is `max(Q, V)`, so it never falls below the unit
-  exchange rate of the net-utility objective.
-- `CALM-nofloor`: CALM with the price `Q` instead of `max(Q, V)`. This is the version fixed
+  exchange rate of the net-utility objective. Escalation: an interruption is credited only
+  with the value that the ambient path is not expected to deliver before the item's deadline.
+- `CALM-noesc`: CALM without escalation (price floor only).
+- `CALM-nofloor`: CALM with the price `Q` instead of `max(Q, V)` and without escalation. This is the version fixed
   by the pre-registered held-out plan (`docs/heldout_plan_dataset5.md`).
 - `CALM-nolearn`: CALM without uptake learning (the version before learning was added).
 - Ablations, all with uptake learning, so each differs from `CALM` in one component:
@@ -79,7 +81,8 @@ comparison.
 ## Non-stationary suite
 
 `experiments/run_nonstationary.py` runs every participant for 20 days (seeds 1-3, common
-random numbers) under six scenarios, for EU-lambda, EU-net, EU-adapt, CALM-nolearn, CALM, WD-minimax, Quota and CALM-nofloor
+random numbers) under six scenarios, for EU-lambda, EU-net, EU-adapt, CALM-nolearn, CALM, WD-minimax, Quota, CALM-nofloor,
+CALM-noesc, CALM-expcost and CALM-static
 (the default `--policies`):
 
 - S0: stationary user.
@@ -92,7 +95,7 @@ random numbers) under six scenarios, for EU-lambda, EU-net, EU-adapt, CALM-nolea
   per day, with noise, over the full 20 days; the user is unchanged.
 
 `experiments/stats_nonstationary.py --results DIR` then compares CALM with each baseline
-(EU-lambda, EU-net, EU-adapt, WD-minimax, Quota, CALM-nolearn, CALM-nofloor) per scenario: paired two-sided Wilcoxon tests on
+(EU-lambda, EU-net, EU-adapt, WD-minimax, Quota, CALM-nolearn, CALM-nofloor, CALM-noesc) per scenario: paired two-sided Wilcoxon tests on
 the net utility per day and on the last-5-day spend (in units of B), Holm-corrected over
 all tests in the file, with the number of participants favouring CALM.
 
