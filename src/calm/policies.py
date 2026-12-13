@@ -212,11 +212,13 @@ class CALMPolicy(Policy):
                  use_H=True, use_amb=True, learn=False, aci_static=False,
                  uses_labels=True, oracle=False, s_cal_cls=None, uniform_sr=False,
                  cold_start=False, recal=True, attrib="posterior", price_floor=False,
-                 escalation=False):
+                 escalation=False, report_rate=None):
         super().__init__(cfg)
         self.name = name
         self.price_floor = bool(price_floor)
         self.escalation = bool(escalation)
+        # Fixed base self-report rate; None uses the rate passed by the simulator.
+        self.report_rate = None if report_rate is None else float(report_rate)
         self.s_cal = np.sort(np.asarray(s_cal, dtype=float))
         self.conformal = bool(conformal)
         self.cost_mode = cost_mode
@@ -344,6 +346,8 @@ class CALMPolicy(Policy):
         return col
 
     def query_rate(self, r):
+        if self.report_rate is not None:
+            r = self.report_rate
         if self.q_lo == 1.0 and self.q_hi == 1.0:
             self._qrate = r
         else:
@@ -508,8 +512,8 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
     rate, max(Q_t, V) (price_floor=True). The CALM family also uses escalation=True
     (credit an interruption only with the value the ambient path would not deliver before
     the deadline). "CALM-noesc" is CALM without escalation (price floor kept). "CALM-nofloor"
-    is CALM without the price floor and without escalation, the version pre-registered for
-    the held-out dataset. EU-adapt and DPP-plugin are baselines and keep price_floor=False
+    is CALM without the price floor and without escalation, with the self-report rate
+    r = 0.01: the version pre-registered for the held-out dataset. EU-adapt and DPP-plugin are baselines and keep price_floor=False
     and escalation=False.
     """
     if name == "Push":
@@ -561,7 +565,9 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
         "CALM-noesc": dict(learn=True, escalation=False),
         # CALM without the price floor (Q_t/V may fall below 1) and without escalation:
         # the pre-registered version.
-        "CALM-nofloor": dict(learn=True, price_floor=False, escalation=False),
+        # The pre-registered version: no floor, no escalation, self-report rate 0.01.
+        "CALM-nofloor": dict(learn=True, price_floor=False, escalation=False,
+                             report_rate=0.01),
         # CALM without uptake learning (the previous default).
         "CALM-nolearn": dict(learn=False),
         # Uptake learning with the ratio (prior-weighted) attribution instead of posterior.
