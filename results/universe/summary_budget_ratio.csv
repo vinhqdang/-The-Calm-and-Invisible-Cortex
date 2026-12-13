@@ -1,6 +1,6 @@
 policy,n_subjects,budget_ratio_mean,budget_ratio_sd_across_subjects
-CALM,24,0.9037,0.1765
-CALM-marg,24,0.8003,0.1321
+CALM,24,0.7524,0.1383
+CALM-marg,24,0.6923,0.1057
 EU-lambda,24,0.9426,0.2185
 DPP-plugin,24,1.1163,0.1843
-CALM-expcost,24,1.1863,0.2234
+CALM-expcost,24,0.9442,0.1897
