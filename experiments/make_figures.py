@@ -234,7 +234,7 @@ def fig_timeline(tr):
 NS_STYLE = {"EU-lambda": (OI["green"], "^"), "EU-net": (OI["orange"], "v"),
             "EU-adapt": (OI["sky"], "D"), "WD-minimax": (OI["purple"], "P"),
             "Quota": (OI["red"], "X"), "CALM-nolearn": (OI["grey"], "s"),
-            "CALM": (OI["blue"], "o")}
+            "CALM-nofloor": (OI["black"], "d"), "CALM": (OI["blue"], "o")}
 NS_DATASETS = [("WESAD", ""), ("Dataset 2 (WDD)", "wdd"), ("Dataset 3 (Stress-Predict)", "spd"),
                ("Dataset 4 (UNIVERSE)", "universe"), ("Dataset 5 (office)", "office")]
 

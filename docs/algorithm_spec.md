@@ -81,7 +81,8 @@ At each step t:
    `hab(INT) = 1 + 0.1 F_t`, `hab(AMB) = 1`.
 3. Expected uptake (learned online by default; nominal `p0` in the CALM-nolearn variant): `phat(a,s) = a_{a,s}/(a_{a,s}+b_{a,s})`, times
    `exp(-0.15 F_t)` for INT. Benefit `uhat_i(a) = v_i(d_i) * sum_s pt_t(s) phat(a,s)`.
-4. Score `J(i,a) = (V + H_t) * uhat_i(a) - Q_t * chat(a)`. Choose argmax over pending
+4. Score `J(i,a) = (V + H_t) * uhat_i(a) - max(Q_t, V) * chat(a)` (price floor: the price of
+   attention never falls below the unit exchange rate of net utility; `CALM-nofloor` uses `Q_t`). Choose argmax over pending
    items and a in {INT, AMB}; if max J <= 0 or no items: NONE.
 5. (All CALM variants except CALM-nolearn) Observe uptake y (if acted). Update a discounted ratio estimator for the chosen
    action with soft attribution, removing the known habituation factor
@@ -134,6 +135,7 @@ they persist; F resets each day).
   `CALM-static` uses class-conditional split conformal sets without ACI updates or queries.
   `CALM-maxcharge`: the pure robust charge. `CALM-nolearn`: nominal uptake p0, no learning;
   `CALM-priorattr`: learning with attribution by pt instead of the posterior.
+  `CALM-nofloor`: CALM without the price floor (price `Q_t/V`), the pre-registered version 4.
   Every ablation keeps uptake learning on.
   `CALM-norecal`: no personal recalibration (b = 0).
 
@@ -154,6 +156,13 @@ Version 4 (this specification) makes uptake learning (formerly CALM-adapt) the d
 and evaluates CALM on users who change: 20-day scenarios S0-S5 (experiments/run_nonstationary.py)
 with EU-net and EU-adapt as additional baselines. UNIVERSE is now a development dataset; the
 office-workload dataset (dataset 5) is held out under the plan in docs/heldout_plan_dataset5.md.
+Version 5 adds the price floor (`max(Q_t, V)` in the score) to CALM and all its ablations,
+after the 2026 baselines showed that unfloored CALM spends attention at a price below one
+when the user underspends. It was found on WESAD and then run on all five datasets at once;
+the decision to adopt it was taken after seeing the results on all five. The version
+pre-registered for the office dataset is version 4, now the ablation `CALM-nofloor`; the
+confirmatory test is reported for that version, and version 5 results on the office
+dataset are exploratory.
   DPP-plugin uses the same V and warm start as CALM.
 
 ## 7. Classifier

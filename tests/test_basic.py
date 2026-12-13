@@ -8,7 +8,7 @@ import pytest
 
 from calm.conformal import ACI, conformal_quantile, conformal_set
 from calm.env import ITEM_DEADLINE, make_day_stream, make_pools
-from calm.policies import COOLDOWN, MAIN_POLICIES, PolicyConfig, make_policy
+from calm.policies import COOLDOWN, MAIN_POLICIES, CALMPolicy, PolicyConfig, make_policy
 from calm.simulate import SubjectInputs, run_subject
 
 
@@ -103,9 +103,11 @@ def test_crn_arrivals_and_states_identical_across_policies():
 
 
 def test_oracle_with_huge_budget_interrupts_whenever_items_pending():
+    # Without the price floor the ledger Q stays at 0 under a huge budget; the floored
+    # CALM-oracle prices attention at V instead, so this check uses the unfloored variant.
     inp = synthetic_subject(seed=5)
     cfg = PolicyConfig(B=1e9)
-    pol = make_policy("CALM-oracle", cfg, inp.s_cal)
+    pol = CALMPolicy(cfg, "CALM-oracle", inp.s_cal, oracle=True, learn=True)
     _, trace = run_subject(pol, inp, seed=11, n_days=2, trace=True)
     pending = [t for t in trace if t["n_pending"] > 0]
     assert pending, "expected pending items in the simulation"
