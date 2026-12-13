@@ -84,6 +84,17 @@ At each step t:
 4. Score `J(i,a) = (V + H_t) * uhat_i(a) - max(Q_t, V) * chat(a)` (price floor: the price of
    attention never falls below the unit exchange rate of net utility; `CALM-nofloor` uses `Q_t`). Choose argmax over pending
    items and a in {INT, AMB}; if max J <= 0 or no items: NONE.
+   Escalation (CALM and its ablations; off in `CALM-noesc` and `CALM-nofloor`): an
+   interruption is credited only with the value that the ambient path would not deliver
+   before the item's deadline. With `W = V + H_t`, `kappa = max(Q_t, V)/W`,
+   `p = sum_s pt_t(s) phat(AMB,s)`, `rho = 1 - p`, remaining steps `K_i = max(dl_i - age_i, 1)`,
+   decay `d_i = exp(-1/dl_i)`, `g = rho d_i`:
+   `C_i = max(v_i(d_i) p (1 - g^K)/(1 - g) - kappa chat(AMB) (1 - rho^K)/(1 - rho), 0)`
+   (expected discounted value of offering the item by ambient cue at every remaining step,
+   net of the charged ambient cost), and
+   `J(i,INT) = W * u_int * max(v_i(d_i) - C_i, 0) - max(Q_t, V) * chat(INT)` with
+   `u_int = sum_s pt_t(s) phat(INT,s) exp(-0.15 F_t)`. `J(i,AMB)` is unchanged. Since
+   `J(i,INT)` can only decrease, every guarantee holds unchanged.
 5. (All CALM variants except CALM-nolearn) Observe uptake y (if acted). Update a discounted ratio estimator for the chosen
    action with soft attribution, removing the known habituation factor
    `h = exp(-0.15 F_t)` for INT (h = 1 for AMB): discount `A_{a,.} <- delta*A_{a,.}`,
@@ -135,7 +146,9 @@ they persist; F resets each day).
   `CALM-static` uses class-conditional split conformal sets without ACI updates or queries.
   `CALM-maxcharge`: the pure robust charge. `CALM-nolearn`: nominal uptake p0, no learning;
   `CALM-priorattr`: learning with attribution by pt instead of the posterior.
-  `CALM-nofloor`: CALM without the price floor (price `Q_t/V`), the pre-registered version 4.
+  `CALM-noesc`: CALM without escalation (version 5).
+  `CALM-nofloor`: CALM without the price floor and without escalation (price `Q_t/V`),
+  the pre-registered version 4.
   Every ablation keeps uptake learning on.
   `CALM-norecal`: no personal recalibration (b = 0).
 
@@ -163,6 +176,15 @@ the decision to adopt it was taken after seeing the results on all five. The ver
 pre-registered for the office dataset is version 4, now the ablation `CALM-nofloor`; the
 confirmatory test is reported for that version, and version 5 results on the office
 dataset are exploratory.
+Version 6 adds escalation (step 4) to CALM and all its ablations, after the comparison with
+Quota showed that version 5 interrupts for items that the ambient channel would deliver
+anyway, so that it lost to the net-tuned rules when the user does not change. It was
+developed on WESAD and Stress-Predict (seed 1, S0 and S1), checked on all four development
+datasets, and then run on all five; office results for version 6 are exploratory. Two
+other changes tried at the same time were rejected on the development data: a
+self-report rate lowered when the decision does not depend on the state (worse coverage
+and net utility on Stress-Predict) and an ambient timing rule that waits for a calm
+moment (large loss of delivered value).
   DPP-plugin uses the same V and warm start as CALM.
 
 ## 7. Classifier
