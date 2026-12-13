@@ -112,7 +112,7 @@ def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=Fa
             acc["max_Q"] = max(acc["max_Q"], policy.Q)
             obs = {"t": t, "pi": pi,
                    "items": [{"id": it["id"], "value": it["v"] * math.exp(-(t - it["arr"]) / it["dl"]),
-                              "age": t - it["arr"], "arr": it["arr"]} for it in queue]}
+                              "age": t - it["arr"], "arr": it["arr"], "dl": it["dl"]} for it in queue]}
             if policy.needs_oracle:
                 obs["true_state"] = s
             action, item_id = policy.act(obs)
