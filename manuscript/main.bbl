@@ -402,79 +402,6 @@ arXiv preprint
 \endbibitem
 
 %%% 23
-\bibitem[\protect\citeauthoryear{Hongn et~al.}{2025}]{hongn2025}
-\begin{botherref}
-\oauthor{\bsnm{Hongn}, \binits{A.}},
-\oauthor{\bsnm{Bosch}, \binits{F.}},
-\oauthor{\bsnm{Prado}, \binits{L.E.}},
-\oauthor{\bsnm{Ferr{\'{a}}ndez}, \binits{J.M.}},
-\oauthor{\bsnm{Bonomini}, \binits{M.P.}}:
-Wearable physiological signals under acute stress and exercise conditions.
-Scientific Data
-\textbf{12}
-(2025)
-\doiurl{10.1038/s41597-025-04845-9}
-\end{botherref}
-\endbibitem
-
-%%% 24
-\bibitem[\protect\citeauthoryear{Iqbal et~al.}{2022}]{iqbal2022}
-\begin{barticle}
-\bauthor{\bsnm{Iqbal}, \binits{T.}},
-\bauthor{\bsnm{Simpkin}, \binits{A.J.}},
-\bauthor{\bsnm{Roshan}, \binits{D.}},
-\bauthor{\bsnm{Glynn}, \binits{N.}},
-\bauthor{\bsnm{Killilea}, \binits{J.}},
-\bauthor{\bsnm{Walsh}, \binits{J.}},
-\bauthor{\bsnm{Molloy}, \binits{G.}},
-\bauthor{\bsnm{Ganly}, \binits{S.}},
-\bauthor{\bsnm{Ryman}, \binits{H.}},
-\bauthor{\bsnm{Coen}, \binits{E.}},
-\bauthor{\bsnm{Elahi}, \binits{A.}},
-\bauthor{\bsnm{Wijns}, \binits{W.}},
-\bauthor{\bsnm{Shahzad}, \binits{A.}}:
-\batitle{Stress monitoring using wearable sensors: A pilot study and
-  {Stress-Predict} dataset}.
-\bjtitle{Sensors}
-\bvolume{22}(\bissue{21}),
-\bfpage{8135}
-(\byear{2022})
-\doiurl{10.3390/s22218135}
-\end{barticle}
-\endbibitem
-
-%%% 25
-\bibitem[\protect\citeauthoryear{Anders et~al.}{2024}]{anders2024}
-\begin{barticle}
-\bauthor{\bsnm{Anders}, \binits{C.}},
-\bauthor{\bsnm{Moontaha}, \binits{S.}},
-\bauthor{\bsnm{Real}, \binits{S.}},
-\bauthor{\bsnm{Arnrich}, \binits{B.}}:
-\batitle{Unobtrusive measurement of cognitive load and physiological signals in
-  uncontrolled environments}.
-\bjtitle{Scientific Data}
-\bvolume{11},
-\bfpage{1000}
-(\byear{2024})
-\doiurl{10.1038/s41597-024-03738-7}
-\end{barticle}
-\endbibitem
-
-%%% 26
-\bibitem[\protect\citeauthoryear{Anders et~al.}{2025}]{anders2025office}
-\begin{botherref}
-\oauthor{\bsnm{Anders}, \binits{C.}},
-\oauthor{\bsnm{Bhaduri}, \binits{I.}},
-\oauthor{\bsnm{Arnrich}, \binits{B.}}:
-Measuring and Quantifying Mental Workload and Stress in Everyday Situations,
-  focusing on typical office activities.
-Zenodo
-(2025).
-\doiurl{10.5281/zenodo.15681263}
-\end{botherref}
-\endbibitem
-
-%%% 27
 \bibitem[\protect\citeauthoryear{Wang and Dobriban}{2026}]{wang2026}
 \begin{botherref}
 \oauthor{\bsnm{Wang}, \binits{T.}},
@@ -486,7 +413,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 28
+%%% 24
 \bibitem[\protect\citeauthoryear{Horvitz et~al.}{2003}]{horvitz2003}
 \begin{barticle}
 \bauthor{\bsnm{Horvitz}, \binits{E.}},
@@ -502,7 +429,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 29
+%%% 25
 \bibitem[\protect\citeauthoryear{Ho and Intille}{2005}]{ho2005}
 \begin{bchapter}
 \bauthor{\bsnm{Ho}, \binits{J.}},
@@ -517,7 +444,7 @@ pp. \bfpage{909}--\blpage{918}
 \end{bchapter}
 \endbibitem
 
-%%% 30
+%%% 26
 \bibitem[\protect\citeauthoryear{Okoshi et~al.}{2015}]{okoshi2015}
 \begin{bchapter}
 \bauthor{\bsnm{Okoshi}, \binits{T.}},
@@ -536,7 +463,7 @@ pp. \bfpage{96}--\blpage{104}
 \end{bchapter}
 \endbibitem
 
-%%% 31
+%%% 27
 \bibitem[\protect\citeauthoryear{Mehrotra et~al.}{2016}]{mehrotra2016}
 \begin{bchapter}
 \bauthor{\bsnm{Mehrotra}, \binits{A.}},
@@ -553,7 +480,7 @@ pp. \bfpage{1021}--\blpage{1032}
 \end{bchapter}
 \endbibitem
 
-%%% 32
+%%% 28
 \bibitem[\protect\citeauthoryear{Pielot et~al.}{2017}]{pielot2017}
 \begin{barticle}
 \bauthor{\bsnm{Pielot}, \binits{M.}},
@@ -572,7 +499,7 @@ pp. \bfpage{1021}--\blpage{1032}
 \end{barticle}
 \endbibitem
 
-%%% 33
+%%% 29
 \bibitem[\protect\citeauthoryear{Z{\"{u}}ger et~al.}{2018}]{zuger2018}
 \begin{bchapter}
 \bauthor{\bsnm{Z{\"{u}}ger}, \binits{M.}},
@@ -588,7 +515,7 @@ pp. \bfpage{1}--\blpage{14}
 \end{bchapter}
 \endbibitem
 
-%%% 34
+%%% 30
 \bibitem[\protect\citeauthoryear{Poreba and Sobernig}{2026}]{interrupt2026emse}
 \begin{botherref}
 \oauthor{\bsnm{Poreba}, \binits{F.}},
@@ -602,7 +529,7 @@ Empirical Software Engineering
 \end{botherref}
 \endbibitem
 
-%%% 35
+%%% 31
 \bibitem[\protect\citeauthoryear{Lingler et~al.}{2026}]{lingler2026}
 \begin{bchapter}
 \bauthor{\bsnm{Lingler}, \binits{A.}},
@@ -620,7 +547,7 @@ pp. \bfpage{406}--\blpage{419}
 \end{bchapter}
 \endbibitem
 
-%%% 36
+%%% 32
 \bibitem[\protect\citeauthoryear{Dissanayake et~al.}{2026}]{dissanayake2026}
 \begin{bchapter}
 \bauthor{\bsnm{Dissanayake}, \binits{D.}},
@@ -636,7 +563,7 @@ pp. \bfpage{1}--\blpage{9}
 \end{bchapter}
 \endbibitem
 
-%%% 37
+%%% 33
 \bibitem[\protect\citeauthoryear{Zheng et~al.}{2026}]{mrnotif2026}
 \begin{barticle}
 \bauthor{\bsnm{Zheng}, \binits{J.}},
@@ -653,7 +580,7 @@ pp. \bfpage{1}--\blpage{9}
 \end{barticle}
 \endbibitem
 
-%%% 38
+%%% 34
 \bibitem[\protect\citeauthoryear{Liu et~al.}{2026}]{liu2026tgl}
 \begin{botherref}
 \oauthor{\bsnm{Liu}, \binits{X.}},
@@ -671,7 +598,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 39
+%%% 35
 \bibitem[\protect\citeauthoryear{Chen}{2026}]{chen2026speak}
 \begin{botherref}
 \oauthor{\bsnm{Chen}, \binits{B.}}:
@@ -683,7 +610,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 40
+%%% 36
 \bibitem[\protect\citeauthoryear{Beyer et~al.}{2026}]{beyer2026}
 \begin{barticle}
 \bauthor{\bsnm{Beyer}, \binits{M.}},
@@ -700,7 +627,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 41
+%%% 37
 \bibitem[\protect\citeauthoryear{B{\'{e}}rub{\'{e}}
   et~al.}{2024}]{proactiveva2024}
 \begin{barticle}
@@ -731,7 +658,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 42
+%%% 38
 \bibitem[\protect\citeauthoryear{Schmidt}{2000}]{schmidt2000}
 \begin{barticle}
 \bauthor{\bsnm{Schmidt}, \binits{A.}}:
@@ -744,7 +671,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 43
+%%% 39
 \bibitem[\protect\citeauthoryear{Fairclough}{2009}]{fairclough2009}
 \begin{barticle}
 \bauthor{\bsnm{Fairclough}, \binits{S.H.}}:
@@ -757,7 +684,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 44
+%%% 40
 \bibitem[\protect\citeauthoryear{Zander and Kothe}{2011}]{zander2011}
 \begin{barticle}
 \bauthor{\bsnm{Zander}, \binits{T.O.}},
@@ -772,7 +699,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 45
+%%% 41
 \bibitem[\protect\citeauthoryear{Gjoreski et~al.}{2017}]{gjoreski2017}
 \begin{barticle}
 \bauthor{\bsnm{Gjoreski}, \binits{M.}},
@@ -788,7 +715,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 46
+%%% 42
 \bibitem[\protect\citeauthoryear{Wickens}{2008}]{wickens2008}
 \begin{barticle}
 \bauthor{\bsnm{Wickens}, \binits{C.D.}}:
@@ -802,7 +729,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 47
+%%% 43
 \bibitem[\protect\citeauthoryear{Parasuraman et~al.}{2000}]{parasuraman2000}
 \begin{barticle}
 \bauthor{\bsnm{Parasuraman}, \binits{R.}},
@@ -818,7 +745,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 48
+%%% 44
 \bibitem[\protect\citeauthoryear{Amershi et~al.}{2019}]{amershi2019}
 \begin{bchapter}
 \bauthor{\bsnm{Amershi}, \binits{S.}},
@@ -843,7 +770,7 @@ pp. \bfpage{1}--\blpage{13}
 \end{bchapter}
 \endbibitem
 
-%%% 49
+%%% 45
 \bibitem[\protect\citeauthoryear{Angelopoulos and
   Bates}{2023}]{angelopoulos2023}
 \begin{barticle}
@@ -858,7 +785,7 @@ pp. \bfpage{1}--\blpage{13}
 \end{barticle}
 \endbibitem
 
-%%% 50
+%%% 46
 \bibitem[\protect\citeauthoryear{Sadinle et~al.}{2018}]{sadinle2019}
 \begin{barticle}
 \bauthor{\bsnm{Sadinle}, \binits{M.}},
@@ -873,7 +800,7 @@ pp. \bfpage{1}--\blpage{13}
 \end{barticle}
 \endbibitem
 
-%%% 51
+%%% 47
 \bibitem[\protect\citeauthoryear{Romano et~al.}{2020}]{romano2020}
 \begin{botherref}
 \oauthor{\bsnm{Romano}, \binits{Y.}},
@@ -886,7 +813,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 52
+%%% 48
 \bibitem[\protect\citeauthoryear{Zaffran et~al.}{2022}]{zaffran2022}
 \begin{botherref}
 \oauthor{\bsnm{Zaffran}, \binits{M.}},
@@ -901,7 +828,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 53
+%%% 49
 \bibitem[\protect\citeauthoryear{Lekeufack et~al.}{2024}]{lekeufack2024}
 \begin{bchapter}
 \bauthor{\bsnm{Lekeufack}, \binits{J.}},
@@ -919,7 +846,7 @@ pp. \bfpage{11668}--\blpage{11675}
 \end{bchapter}
 \endbibitem
 
-%%% 54
+%%% 50
 \bibitem[\protect\citeauthoryear{Zhu et~al.}{2026}]{zhu2026}
 \begin{botherref}
 \oauthor{\bsnm{Zhu}, \binits{Z.}},
@@ -933,7 +860,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 55
+%%% 51
 \bibitem[\protect\citeauthoryear{Zhao et~al.}{2026}]{zhao2026}
 \begin{botherref}
 \oauthor{\bsnm{Zhao}, \binits{L.}},
@@ -946,7 +873,7 @@ arXiv preprint
 \end{botherref}
 \endbibitem
 
-%%% 56
+%%% 52
 \bibitem[\protect\citeauthoryear{Badanidiyuru et~al.}{2018}]{badanidiyuru2018}
 \begin{barticle}
 \bauthor{\bsnm{Badanidiyuru}, \binits{A.}},
@@ -961,7 +888,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 57
+%%% 53
 \bibitem[\protect\citeauthoryear{Cayci et~al.}{2022}]{cayci2022}
 \begin{barticle}
 \bauthor{\bsnm{Cayci}, \binits{S.}},
@@ -977,7 +904,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 58
+%%% 54
 \bibitem[\protect\citeauthoryear{Wang et~al.}{2025}]{wang2025dbq}
 \begin{barticle}
 \bauthor{\bsnm{Wang}, \binits{J.}},
@@ -993,7 +920,7 @@ arXiv preprint
 \end{barticle}
 \endbibitem
 
-%%% 59
+%%% 55
 \bibitem[\protect\citeauthoryear{Garivier and Moulines}{2011}]{garivier2011}
 \begin{bchapter}
 \bauthor{\bsnm{Garivier}, \binits{A.}},
@@ -1007,7 +934,7 @@ pp. \bfpage{174}--\blpage{188}.
 \end{bchapter}
 \endbibitem
 
-%%% 60
+%%% 56
 \bibitem[\protect\citeauthoryear{Nahum-Shani et~al.}{2017}]{nahumshani2018}
 \begin{barticle}
 \bauthor{\bsnm{Nahum-Shani}, \binits{I.}},
@@ -1027,7 +954,7 @@ pp. \bfpage{174}--\blpage{188}.
 \end{barticle}
 \endbibitem
 
-%%% 61
+%%% 57
 \bibitem[\protect\citeauthoryear{Liao et~al.}{2020}]{liao2020}
 \begin{barticle}
 \bauthor{\bsnm{Liao}, \binits{P.}},
@@ -1044,7 +971,7 @@ pp. \bfpage{174}--\blpage{188}.
 \end{barticle}
 \endbibitem
 
-%%% 62
+%%% 58
 \bibitem[\protect\citeauthoryear{van Berkel et~al.}{2017}]{vanberkel2017}
 \begin{barticle}
 \bauthor{\bsnm{Berkel}, \binits{N.}},
@@ -1059,7 +986,7 @@ pp. \bfpage{174}--\blpage{188}.
 \end{barticle}
 \endbibitem
 
-%%% 63
+%%% 59
 \bibitem[\protect\citeauthoryear{Eisele et~al.}{2020}]{eisele2020}
 \begin{barticle}
 \bauthor{\bsnm{Eisele}, \binits{G.}},
@@ -1080,7 +1007,7 @@ pp. \bfpage{174}--\blpage{188}.
 \end{barticle}
 \endbibitem
 
-%%% 64
+%%% 60
 \bibitem[\protect\citeauthoryear{Capp{\'e} and Moulines}{2009}]{cappe2009}
 \begin{barticle}
 \bauthor{\bsnm{Capp{\'e}}, \binits{O.}},
@@ -1095,7 +1022,7 @@ pp. \bfpage{174}--\blpage{188}.
 \end{barticle}
 \endbibitem
 
-%%% 65
+%%% 61
 \bibitem[\protect\citeauthoryear{Boucsein}{2012}]{boucsein2012}
 \begin{bbook}
 \bauthor{\bsnm{Boucsein}, \binits{W.}}:
@@ -1106,7 +1033,7 @@ pp. \bfpage{174}--\blpage{188}.
 \end{bbook}
 \endbibitem
 
-%%% 66
+%%% 62
 \bibitem[\protect\citeauthoryear{{Task Force of the European Society of
   Cardiology and the North American Society of Pacing and
   Electrophysiology}}{1996}]{taskforce1996}
@@ -1122,8 +1049,24 @@ pp. \bfpage{174}--\blpage{188}.
 \end{barticle}
 \endbibitem
 
-%%% 67
-\bibitem[\protect\citeauthoryear{Hongn et~al.}{2025}]{hongn2025data}
+%%% 63
+\bibitem[\protect\citeauthoryear{Hongn et~al.}{2025a}]{hongn2025}
+\begin{botherref}
+\oauthor{\bsnm{Hongn}, \binits{A.}},
+\oauthor{\bsnm{Bosch}, \binits{F.}},
+\oauthor{\bsnm{Prado}, \binits{L.E.}},
+\oauthor{\bsnm{Ferr{\'{a}}ndez}, \binits{J.M.}},
+\oauthor{\bsnm{Bonomini}, \binits{M.P.}}:
+Wearable physiological signals under acute stress and exercise conditions.
+Scientific Data
+\textbf{12}
+(2025)
+\doiurl{10.1038/s41597-025-04845-9}
+\end{botherref}
+\endbibitem
+
+%%% 64
+\bibitem[\protect\citeauthoryear{Hongn et~al.}{2025b}]{hongn2025data}
 \begin{botherref}
 \oauthor{\bsnm{Hongn}, \binits{A.}},
 \oauthor{\bsnm{Bosch}, \binits{F.}},
@@ -1137,7 +1080,7 @@ PhysioNet
 \end{botherref}
 \endbibitem
 
-%%% 68
+%%% 65
 \bibitem[\protect\citeauthoryear{Goldberger et~al.}{2000}]{goldberger2000}
 \begin{botherref}
 \oauthor{\bsnm{Goldberger}, \binits{A.L.}},
@@ -1158,7 +1101,50 @@ Circulation
 \end{botherref}
 \endbibitem
 
-%%% 69
+%%% 66
+\bibitem[\protect\citeauthoryear{Iqbal et~al.}{2022}]{iqbal2022}
+\begin{barticle}
+\bauthor{\bsnm{Iqbal}, \binits{T.}},
+\bauthor{\bsnm{Simpkin}, \binits{A.J.}},
+\bauthor{\bsnm{Roshan}, \binits{D.}},
+\bauthor{\bsnm{Glynn}, \binits{N.}},
+\bauthor{\bsnm{Killilea}, \binits{J.}},
+\bauthor{\bsnm{Walsh}, \binits{J.}},
+\bauthor{\bsnm{Molloy}, \binits{G.}},
+\bauthor{\bsnm{Ganly}, \binits{S.}},
+\bauthor{\bsnm{Ryman}, \binits{H.}},
+\bauthor{\bsnm{Coen}, \binits{E.}},
+\bauthor{\bsnm{Elahi}, \binits{A.}},
+\bauthor{\bsnm{Wijns}, \binits{W.}},
+\bauthor{\bsnm{Shahzad}, \binits{A.}}:
+\batitle{Stress monitoring using wearable sensors: A pilot study and
+  {Stress-Predict} dataset}.
+\bjtitle{Sensors}
+\bvolume{22}(\bissue{21}),
+\bfpage{8135}
+(\byear{2022})
+\doiurl{10.3390/s22218135}
+\end{barticle}
+\endbibitem
+
+%%% 67
+\bibitem[\protect\citeauthoryear{Anders et~al.}{2024}]{anders2024}
+\begin{barticle}
+\bauthor{\bsnm{Anders}, \binits{C.}},
+\bauthor{\bsnm{Moontaha}, \binits{S.}},
+\bauthor{\bsnm{Real}, \binits{S.}},
+\bauthor{\bsnm{Arnrich}, \binits{B.}}:
+\batitle{Unobtrusive measurement of cognitive load and physiological signals in
+  uncontrolled environments}.
+\bjtitle{Scientific Data}
+\bvolume{11},
+\bfpage{1000}
+(\byear{2024})
+\doiurl{10.1038/s41597-024-03738-7}
+\end{barticle}
+\endbibitem
+
+%%% 68
 \bibitem[\protect\citeauthoryear{Anders et~al.}{2023}]{anders2023data}
 \begin{botherref}
 \oauthor{\bsnm{Anders}, \binits{C.}},
@@ -1170,6 +1156,20 @@ Circulation
 Zenodo
 (2023).
 \doiurl{10.5281/zenodo.10371068}
+\end{botherref}
+\endbibitem
+
+%%% 69
+\bibitem[\protect\citeauthoryear{Anders et~al.}{2025}]{anders2025office}
+\begin{botherref}
+\oauthor{\bsnm{Anders}, \binits{C.}},
+\oauthor{\bsnm{Bhaduri}, \binits{I.}},
+\oauthor{\bsnm{Arnrich}, \binits{B.}}:
+Measuring and Quantifying Mental Workload and Stress in Everyday Situations,
+  focusing on typical office activities.
+Zenodo
+(2025).
+\doiurl{10.5281/zenodo.15681263}
 \end{botherref}
 \endbibitem
 

@@ -49,20 +49,20 @@ MAIN_ORDER_WDD = MAIN_ORDER
 DATASETS = {
     "wesad": dict(res=RES, prefix="", head="", main_order=MAIN_ORDER, compact_classifier=False,
                   labels=dict(main="tab:main", ablation="tab:ablation", classifier="tab:classifier")),
-    "wdd": dict(res=os.path.join(RES, "wdd"), prefix="wdd_", head="Dataset 2 (WDD, {n} participants). ",
+    "wdd": dict(res=os.path.join(RES, "wdd"), prefix="wdd_", head="WDD ({n} participants). ",
                 main_order=MAIN_ORDER_WDD, compact_classifier=True,
                 labels=dict(main="tab:wdd_main", ablation="tab:wdd_ablation", classifier="tab:wdd_classifier")),
     "spd": dict(res=os.path.join(RES, "spd"), prefix="spd_",
-                head="Dataset 3 (Stress-Predict, {n} participants). ",
+                head="Stress-Predict ({n} participants). ",
                 main_order=MAIN_ORDER, compact_classifier=True,
                 labels=dict(main="tab:spd_main", ablation="tab:spd_ablation", classifier="tab:spd_classifier")),
     "universe": dict(res=os.path.join(RES, "universe"), prefix="universe_",
-                     head="Dataset 4 (UNIVERSE, {n} participants). ",
+                     head="UNIVERSE ({n} participants). ",
                      main_order=MAIN_ORDER, compact_classifier=True,
                      labels=dict(main="tab:uni_main", ablation="tab:uni_ablation",
                                  classifier="tab:uni_classifier")),
     "office": dict(res=os.path.join(RES, "office"), prefix="office_",
-                   head="Dataset 5 (office workload, held out, {n} participants). ",
+                   head="Office workload (held out, {n} participants). ",
                    main_order=MAIN_ORDER, compact_classifier=True,
                    labels=dict(main="tab:of_main", ablation="tab:of_ablation",
                                classifier="tab:of_classifier")),
@@ -352,9 +352,9 @@ STATE_COV_POLICIES = ["CALM-static", "CALM-marg", "CALM"]
 def coverage_by_state_table(out_dir):
     """Per-state coverage, spend and strained interruptions on both datasets."""
     blocks = []
-    for key, label in [("wesad", "WESAD"), ("wdd", "Dataset 2 (WDD)"),
-                       ("spd", "Dataset 3 (S-P)"), ("universe", "Dataset 4 (UNIVERSE)"),
-                       ("office", "Dataset 5 (office)")]:
+    for key, label in [("wesad", "WESAD"), ("wdd", "WDD"),
+                       ("spd", "Stress-Predict"), ("universe", "UNIVERSE"),
+                       ("office", "Office (held out)")]:
         path = os.path.join(DATASETS[key]["res"], "main_daily.csv")
         if not os.path.isfile(path):
             continue
@@ -391,8 +391,8 @@ Data & Policy & Cov.\\ calm & Cov.\\ engaged & Cov.\\ strained & Spend$/B$ & Str
 def nonstationary_table(out_dir):
     """Net per day / last-5-day spend (in units of B) for every scenario and dataset."""
     rows = []
-    for key, label in [("wesad", "WESAD"), ("wdd", "Dataset 2 (WDD)"), ("spd", "Dataset 3 (S-P)"),
-                       ("universe", "Dataset 4 (UNIVERSE)"), ("office", "Dataset 5 (office)")]:
+    for key, label in [("wesad", "WESAD"), ("wdd", "WDD"), ("spd", "Stress-Predict"),
+                       ("universe", "UNIVERSE"), ("office", "Office (held out)")]:
         path = os.path.join(DATASETS[key]["res"], "nonstationary_summary.csv")
         if not os.path.isfile(path):
             continue
