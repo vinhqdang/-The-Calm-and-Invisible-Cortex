@@ -31,7 +31,7 @@ from calm.tune import tune_eu_lambda, tune_eu_lambda_net
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SCENARIOS = ["S0", "S1", "S2", "S3", "S4", "S5"]
 POLICIES = ["EU-lambda", "EU-net", "EU-adapt", "CALM-nolearn", "CALM", "WD-minimax", "Quota",
-            "CALM-nofloor", "CALM-noesc"]
+            "CALM-nofloor", "CALM-noesc", "CALM-expcost", "CALM-static"]
 DRIFT_DELTA = 0.5      # S5: per-day sensor shift (see build_inputs)
 SEEDS = (1, 2, 3)
 STEP_DAY = 10          # day index at which the step scenarios switch on
