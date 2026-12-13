@@ -399,7 +399,7 @@ def nonstationary_table(out_dir):
         s = pd.read_csv(path)
         scen_rows = []
         for sc in NS_SCENARIOS:
-            sub = s[s.scen == sc]
+            sub = s[(s.scen == sc) & s.policy.isin(NS_POLICIES)]
             if sub.empty:
                 continue
             ok = sub[sub.late_budget_ratio <= NS_SHARE_BUDGET]
