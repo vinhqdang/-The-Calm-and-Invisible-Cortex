@@ -6,7 +6,7 @@ Usage::
 
 Reads DIR/nonstationary.csv (written by run_nonstationary.py) and writes
 DIR/nonstationary_stats.csv. For every scenario and every baseline in EU-lambda,
-EU-net, EU-adapt, WD-minimax, Quota, CALM-nolearn and CALM-nofloor, it compares CALM with the
+EU-net, EU-adapt, WD-minimax, Quota, CALM-nolearn, CALM-nofloor and CALM-noesc, it compares CALM with the
 baseline over the participants on two outcomes: the net utility per day over the whole run, and the
 budget ratio (spend / B) over the last 5 days. Each participant enters with the mean over
 seeds and days. The two-sided Wilcoxon signed-rank p-value is raw; the Holm correction
@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_tables import holm, wilcoxon_p  # noqa: E402
 
 BASELINES = ["EU-lambda", "EU-net", "EU-adapt", "WD-minimax", "Quota", "CALM-nolearn",
-             "CALM-nofloor"]
+             "CALM-nofloor", "CALM-noesc"]
 LATE_DAYS = 5
 
 

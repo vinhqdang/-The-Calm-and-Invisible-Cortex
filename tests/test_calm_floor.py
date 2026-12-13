@@ -57,7 +57,7 @@ def test_floor_silent_where_calm_acts_when_q_below_v():
     # Small value: with Q = 0, CALM-nofloor prices attention at 0 and acts on any positive
     # value, while CALM prices it at V = 200, so every action has J < 0
     # (value * uptake <= 0.01 < 0.1 <= the charge).
-    obs = {"t": 0, "pi": pi, "items": [{"id": 3, "value": 0.01, "age": 0, "arr": 0}]}
+    obs = {"t": 0, "pi": pi, "items": [{"id": 3, "value": 0.01, "age": 0, "arr": 0, "dl": 40}]}
 
     nofloor = make_policy("CALM-nofloor", cfg, s_cal, s_cal_cls=s_cls)
     nofloor.Q = 0.0
@@ -74,11 +74,12 @@ def test_identical_actions_when_q_at_or_above_v():
     cfg = PolicyConfig()
     s_cal, s_cls = _s_cal_inputs()
     pi = np.array([0.6, 0.3, 0.1])
-    items = [{"id": k, "value": v, "age": 0, "arr": 0}
+    items = [{"id": k, "value": v, "age": 0, "arr": 0, "dl": 40}
              for k, v in enumerate([0.5, 3.0, 12.0, 40.0])]
     obs = {"t": 0, "pi": pi, "items": items}
     for q in (cfg.V, 2.0 * cfg.V):
-        calm = make_policy("CALM", cfg, s_cal, s_cal_cls=s_cls)
+        # CALM-noesc: the floor alone, so the comparison isolates the price floor.
+        calm = make_policy("CALM-noesc", cfg, s_cal, s_cal_cls=s_cls)
         nofloor = make_policy("CALM-nofloor", cfg, s_cal, s_cal_cls=s_cls)
         calm.Q = nofloor.Q = float(q)
         assert calm.act(obs) == nofloor.act(obs), q

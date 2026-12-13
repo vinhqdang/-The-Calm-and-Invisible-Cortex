@@ -203,15 +203,20 @@ class CALMPolicy(Policy):
     price_floor: charge attention at the price max(Q_t, V) instead of Q_t, i.e. never below
                 the unit exchange rate of net utility (the CALM family; off for CALM-nofloor
                 and the baselines)
+    escalation: credit an interruption only with the value that the ambient path would not
+                deliver before the item's deadline (the CALM family; off for CALM-noesc,
+                CALM-nofloor and the baselines)
     """
 
     def __init__(self, cfg, name, s_cal, *, conformal=True, cost_mode="maxexp",
                  use_H=True, use_amb=True, learn=False, aci_static=False,
                  uses_labels=True, oracle=False, s_cal_cls=None, uniform_sr=False,
-                 cold_start=False, recal=True, attrib="posterior", price_floor=False):
+                 cold_start=False, recal=True, attrib="posterior", price_floor=False,
+                 escalation=False):
         super().__init__(cfg)
         self.name = name
         self.price_floor = bool(price_floor)
+        self.escalation = bool(escalation)
         self.s_cal = np.sort(np.asarray(s_cal, dtype=float))
         self.conformal = bool(conformal)
         self.cost_mode = cost_mode
@@ -301,6 +306,8 @@ class CALMPolicy(Policy):
         vals = np.array([it["value"] for it in obs["items"]])
         price = max(self.Q, self.cfg.V) if self.price_floor else self.Q
         J = (self.cfg.V + H_eff) * vals[:, None] * uh[None, :n_act] - price * chat[None, :n_act]
+        if self.escalation and n_act == 2:
+            J[:, 0] = self._escalated_int(obs["items"], uh, chat, price, H_eff)
         flat = int(np.argmax(J))
         i, ai = divmod(flat, n_act)
         if J.flat[flat] <= 0:
@@ -311,6 +318,30 @@ class CALMPolicy(Policy):
         self._pt = pt
         self.last["J"] = float(J.flat[flat])
         return action, obs["items"][i]["id"]
+
+    def _escalated_int(self, items, uh, chat, price, H_eff):
+        """INT column of J under escalation (requires the ambient path, n_act == 2).
+
+        Each interruption is credited only with the value the ambient path would not
+        deliver before the item's deadline: the ambient cue's expected discounted uptake
+        over the remaining steps K, net of the ambient attention charge, is subtracted.
+        """
+        W = self.cfg.V + H_eff
+        kappa = price / W
+        p = float(uh[1])
+        rho = 1.0 - p
+        col = np.empty(len(items))
+        for i, it in enumerate(items):
+            v = float(it["value"])
+            dl = it["dl"]
+            K = max(int(dl - it["age"]), 1)
+            d = math.exp(-1.0 / dl)
+            g = rho * d
+            sv = (1.0 - g ** K) / (1.0 - g) if g < 1.0 else K
+            sc = (1.0 - rho ** K) / (1.0 - rho) if rho < 1.0 else K
+            C = max(v * p * sv - kappa * chat[1] * sc, 0.0)
+            col[i] = W * uh[0] * max(v - C, 0.0) - price * chat[0]
+        return col
 
     def query_rate(self, r):
         if self.q_lo == 1.0 and self.q_hi == 1.0:
@@ -462,20 +493,24 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
     """Factory for every policy named in the spec (section 6).
 
     "CALM" is the main method: the conformal/ledger rule with online uptake learning
-    (posterior attribution) and the attention price floor. Every CALM ablation also
-    learns (learn=True) and floors the price, so that each one differs from CALM in
-    exactly one component, except "CALM-nolearn", which is CALM without uptake learning
-    (the version used before uptake learning was added), and "CALM-nofloor", which is CALM
-    without the price floor.
+    (posterior attribution), the attention price floor and escalation. Every CALM ablation
+    also learns (learn=True), floors the price and escalates, so that each one differs from
+    CALM in exactly one component, except "CALM-nolearn", which is CALM without uptake
+    learning (the version used before uptake learning was added), "CALM-noesc", which is
+    CALM without escalation (price floor kept), and "CALM-nofloor", which is CALM without
+    the price floor and without escalation.
     ``lam`` is the EU lambda for "EU-lambda", "EU-net" (the net-tuned lambda) and
     "EU-adapt" (the budget-tuned lambda, used as the warm start of the online price).
     "WD-minimax" (prediction-set minimax rule, Wang and Dobriban 2026) takes the
     budget-tuned lambda; "Quota" (hard attention quota, Zhang et al. 2026) takes the
     net-tuned lambda. Both are baselines outside MAIN_POLICIES. The CALM family (CALM, its
     ablations, CALM-oracle and CALM-marg) floors the attention price at the unit exchange
-    rate, max(Q_t, V) (price_floor=True). "CALM-nofloor" is CALM without the price floor,
-    the version pre-registered for the held-out dataset. EU-adapt and DPP-plugin are
-    baselines and keep price_floor=False.
+    rate, max(Q_t, V) (price_floor=True). The CALM family also uses escalation=True
+    (credit an interruption only with the value the ambient path would not deliver before
+    the deadline). "CALM-noesc" is CALM without escalation (price floor kept). "CALM-nofloor"
+    is CALM without the price floor and without escalation, the version pre-registered for
+    the held-out dataset. EU-adapt and DPP-plugin are baselines and keep price_floor=False
+    and escalation=False.
     """
     if name == "Push":
         return PushPolicy(cfg)
@@ -511,18 +546,22 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
         return CALMPolicy(cfg, name, s_cal, conformal=False, cost_mode="expected",
                           use_H=False, learn=False, uses_labels=False)
     if name == "CALM-oracle":
-        return CALMPolicy(cfg, name, s_cal, oracle=True, learn=True, price_floor=True)
+        return CALMPolicy(cfg, name, s_cal, oracle=True, learn=True, price_floor=True,
+                          escalation=True)
     if name == "CALM-marg":
         # Marginal conformal sets with a single ACI level (no per-state coverage).
-        return CALMPolicy(cfg, name, s_cal, learn=True, price_floor=True)
+        return CALMPolicy(cfg, name, s_cal, learn=True, price_floor=True, escalation=True)
     if s_cal_cls is None:
         raise ValueError(f"{name} needs per-state calibration scores")
     # Every CALM-family policy floors the attention price at the unit exchange rate,
-    # max(Q_t, V), unless its entry overrides price_floor.
+    # max(Q_t, V), and escalates, unless its entry overrides price_floor or escalation.
     variants = {
         "CALM": dict(learn=True),
-        # CALM without the price floor (Q_t/V may fall below 1): the pre-registered version.
-        "CALM-nofloor": dict(learn=True, price_floor=False),
+        # CALM without escalation (price floor kept).
+        "CALM-noesc": dict(learn=True, escalation=False),
+        # CALM without the price floor (Q_t/V may fall below 1) and without escalation:
+        # the pre-registered version.
+        "CALM-nofloor": dict(learn=True, price_floor=False, escalation=False),
         # CALM without uptake learning (the previous default).
         "CALM-nolearn": dict(learn=False),
         # Uptake learning with the ratio (prior-weighted) attribution instead of posterior.
@@ -539,13 +578,14 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
         "CALM-norecal": dict(recal=False, learn=True),
     }
     if name in variants:
-        kwargs = {"price_floor": True, **variants[name]}
+        kwargs = {"price_floor": True, "escalation": True, **variants[name]}
         return CALMPolicy(cfg, name, s_cal, s_cal_cls=s_cal_cls, **kwargs)
     raise ValueError(f"unknown policy {name}")
 
 
 MAIN_POLICIES = ["Push", "Batch-60", "Gate", "EU-lambda", "EU-net", "EU-adapt", "DPP-plugin",
-                 "CALM-static", "CALM", "CALM-nofloor", "CALM-nolearn", "CALM-priorattr",
+                 "CALM-static", "CALM", "CALM-noesc", "CALM-nofloor", "CALM-nolearn",
+                 "CALM-priorattr",
                  "CALM-marg",
                  "CALM-uniformSR", "CALM-coldstart", "CALM-noH", "CALM-noAMB", "CALM-expcost",
                  "CALM-maxcharge", "CALM-norecal", "CALM-oracle"]

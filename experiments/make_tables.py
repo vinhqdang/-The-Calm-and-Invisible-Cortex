@@ -34,14 +34,14 @@ OUT = os.path.join(ROOT, "manuscript", "tables")
 # version, and the oracle. CALM is the reference of every test.
 MAIN_ORDER = ["Push", "Batch-60", "Gate", "EU-lambda", "EU-net", "EU-adapt", "DPP-plugin",
               "CALM-static", "CALM-marg", "CALM-nolearn", "CALM", "CALM-oracle"]
-CALM_FAMILY = {"CALM", "CALM-nofloor", "CALM-nolearn", "CALM-priorattr", "CALM-static", "CALM-marg", "CALM-uniformSR",
+CALM_FAMILY = {"CALM", "CALM-noesc", "CALM-nofloor", "CALM-nolearn", "CALM-priorattr", "CALM-static", "CALM-marg", "CALM-uniformSR",
                "CALM-coldstart", "CALM-noH", "CALM-noAMB", "CALM-expcost", "CALM-maxcharge",
                "CALM-norecal", "CALM-oracle"}
-ABLATION = ["CALM", "CALM-nofloor", "CALM-nolearn", "CALM-priorattr", "CALM-maxcharge", "CALM-expcost", "CALM-norecal",
+ABLATION = ["CALM", "CALM-noesc", "CALM-nofloor", "CALM-nolearn", "CALM-priorattr", "CALM-maxcharge", "CALM-expcost", "CALM-norecal",
             "CALM-marg", "CALM-uniformSR", "CALM-coldstart", "CALM-noH", "CALM-noAMB", "CALM-static",
             "CALM-oracle", "DPP-plugin"]
 NS_POLICIES = ["EU-lambda", "EU-net", "EU-adapt", "WD-minimax", "Quota", "CALM-nolearn",
-               "CALM-nofloor", "CALM"]
+               "CALM-nofloor", "CALM-noesc", "CALM"]
 NS_SCENARIOS = ["S0", "S1", "S2", "S3", "S4", "S5"]
 NS_SHARE_BUDGET = 1.05   # late-spend limit for the bold rule of the non-stationary table
 MAIN_ORDER_WDD = MAIN_ORDER
@@ -432,9 +432,9 @@ def nonstationary_table(out_dir):
 \\label{{tab:nonstationary}}
 \\small
 \\resizebox{{\\textwidth}}{{!}}{{%
-\\begin{{tabular}}{{llrrrrrrrr}}
+\\begin{{tabular}}{{llrrrrrrrrr}}
 \\toprule
-Data & Scenario & EU-lambda & EU-net & EU-adapt & WD-minimax & Quota & CALM-nolearn & CALM-nofloor & CALM \\\\
+Data & Scenario & EU-lambda & EU-net & EU-adapt & WD-minimax & Quota & CALM-nolearn & CALM-nofloor & CALM-noesc & CALM \\\\
 \\midrule
 {body}
 \\bottomrule
