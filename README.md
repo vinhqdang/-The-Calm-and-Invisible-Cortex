@@ -63,7 +63,8 @@ in the specification (`docs/algorithm_spec.md`).
   exchange rate of the net-utility objective. Escalation: an interruption is credited only
   with the value that the ambient path is not expected to deliver before the item's deadline.
 - `CALM-noesc`: CALM without escalation (price floor only).
-- `CALM-nofloor`: CALM with the price `Q` instead of `max(Q, V)` and without escalation. This is the version fixed
+- `CALM-nofloor`: CALM with the price `Q` instead of `max(Q, V)`, without escalation and with the
+  self-report rate `r = 0.01` (CALM uses `r = 0.0025`, `DEFAULT_R` in `src/calm/env.py`). This is the version fixed
   by the pre-registered held-out plan (`docs/heldout_plan_dataset5.md`).
 - `CALM-nolearn`: CALM without uptake learning (the version before learning was added).
 - Ablations, all with uptake learning, so each differs from `CALM` in one component:

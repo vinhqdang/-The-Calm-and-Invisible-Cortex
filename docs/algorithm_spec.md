@@ -190,7 +190,9 @@ per day), after version 6 still trailed the net-tuned rules on Stress-Predict in
 its report cost. The rate was chosen on the four development datasets (seed 1; S0, S1, S5;
 r times 1, 1/2, 1/4, 1/10): 1/4 was at least as good as r = 0.01 in 11 of the 12 cells
 (0.2 lower on WDD S0) and kept net utility under sensor drift, which 1/10 did not on WESAD.
-Office results for version 7 are exploratory. No other component changed.
+The check is reproduced by `experiments/select_report_rate.py` (outputs in
+`results/rate_selection/`). Office results for version 7 are exploratory. CALM-nofloor keeps
+the pre-registered rate `r = 0.01`. No other component changed.
   DPP-plugin uses the same V and warm start as CALM.
 
 ## 7. Classifier
