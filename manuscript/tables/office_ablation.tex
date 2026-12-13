@@ -1,26 +1,27 @@
 \begin{table*}[t]
 \centering
-\caption{Dataset 5 (office workload, held out, 9 participants). Ablations of CALM and the DPP-plugin baseline (same simulations as Table~\ref{tab:of_main}). $\Delta$Net is CALM minus the variant, mean $\pm$ sd across subjects; $p$ is the Holm-corrected Wilcoxon p-value over the 13 comparisons with CALM. Spend$/B$ is the 5-day attention spend relative to the budget, averaged within participant.}
+\caption{Dataset 5 (office workload, held out, 9 participants). Ablations of CALM and the DPP-plugin baseline (same simulations as Table~\ref{tab:of_main}). $\Delta$Net is CALM minus the variant, mean $\pm$ sd across subjects; $p$ is the Holm-corrected Wilcoxon p-value over the 14 comparisons with CALM. Spend$/B$ is the 5-day attention spend relative to the budget, averaged within participant.}
 \label{tab:of_ablation}
 \small
 \resizebox{\textwidth}{!}{\begin{tabular}{lrrrrrrrr}
 \toprule
 Variant & Value/day & Cost/h & Net/day & $\Delta$Net & $p$ & Strained INT/day & Spend$/B$ & Coverage \\
 \midrule
-CALM & 117.31 $\pm$ 14.96 & 5.26 $\pm$ 0.68 & 75.21 $\pm$ 14.95 & -- & -- & 0.71 $\pm$ 0.62 & 0.73 $\pm$ 0.09 & 0.915 $\pm$ 0.050 \\
-CALM-nolearn & 121.92 $\pm$ 13.01 & 5.95 $\pm$ 1.01 & 74.30 $\pm$ 14.85 & 0.90 $\pm$ 2.58 & 1.000 & 0.52 $\pm$ 0.38 & 0.83 $\pm$ 0.14 & 0.915 $\pm$ 0.050 \\
-CALM-priorattr & 117.68 $\pm$ 14.63 & 5.53 $\pm$ 0.59 & 73.46 $\pm$ 14.57 & 1.75 $\pm$ 1.36 & 0.051 & 0.68 $\pm$ 0.63 & 0.77 $\pm$ 0.08 & 0.915 $\pm$ 0.050 \\
-CALM-maxcharge & 117.33 $\pm$ 14.94 & 5.26 $\pm$ 0.68 & 75.22 $\pm$ 14.91 & -0.02 $\pm$ 0.07 & 1.000 & 0.72 $\pm$ 0.67 & 0.73 $\pm$ 0.09 & 0.915 $\pm$ 0.050 \\
-CALM-expcost & 133.88 $\pm$ 13.93 & 9.36 $\pm$ 1.47 & 59.01 $\pm$ 15.62 & 16.20 $\pm$ 9.97 & 0.062 & 2.76 $\pm$ 0.67 & 1.30 $\pm$ 0.20 & 0.915 $\pm$ 0.050 \\
-CALM-norecal & 117.79 $\pm$ 15.25 & 5.69 $\pm$ 0.88 & 72.27 $\pm$ 15.26 & 2.94 $\pm$ 1.87 & 0.051 & 0.98 $\pm$ 0.76 & 0.79 $\pm$ 0.12 & 0.898 $\pm$ 0.062 \\
-CALM-marg & 120.47 $\pm$ 13.27 & 5.88 $\pm$ 0.85 & 73.39 $\pm$ 13.30 & 1.82 $\pm$ 3.39 & 0.773 & 0.94 $\pm$ 0.66 & 0.82 $\pm$ 0.12 & 0.902 $\pm$ 0.040 \\
-CALM-uniformSR & 117.26 $\pm$ 14.74 & 5.22 $\pm$ 0.62 & 75.48 $\pm$ 14.51 & -0.27 $\pm$ 1.01 & 1.000 & 0.64 $\pm$ 0.57 & 0.73 $\pm$ 0.09 & 0.918 $\pm$ 0.048 \\
-CALM-coldstart & 126.35 $\pm$ 12.93 & 8.15 $\pm$ 0.84 & 61.18 $\pm$ 13.46 & 14.03 $\pm$ 3.55 & 0.051 & 2.40 $\pm$ 0.95 & 1.13 $\pm$ 0.12 & 0.915 $\pm$ 0.050 \\
-CALM-noH & 117.11 $\pm$ 14.89 & 5.23 $\pm$ 0.66 & 75.30 $\pm$ 14.76 & -0.09 $\pm$ 0.44 & 1.000 & 0.68 $\pm$ 0.62 & 0.73 $\pm$ 0.09 & 0.915 $\pm$ 0.050 \\
-CALM-noAMB & 60.41 $\pm$ 9.61 & 5.59 $\pm$ 0.99 & 15.69 $\pm$ 12.22 & 59.51 $\pm$ 10.03 & 0.051 & 2.93 $\pm$ 1.83 & 0.78 $\pm$ 0.14 & 0.915 $\pm$ 0.050 \\
-CALM-static & 120.52 $\pm$ 15.04 & 5.82 $\pm$ 1.36 & 73.98 $\pm$ 16.53 & 1.22 $\pm$ 3.88 & 1.000 & 1.27 $\pm$ 1.11 & 0.81 $\pm$ 0.19 & 0.867 $\pm$ 0.100 \\
-CALM-oracle & 131.06 $\pm$ 12.80 & 5.28 $\pm$ 0.88 & 88.85 $\pm$ 12.35 & -13.64 $\pm$ 11.89 & 0.051 & 0.56 $\pm$ 0.28 & 0.73 $\pm$ 0.12 & 1.000 $\pm$ 0.000 \\
-DPP-plugin & 136.52 $\pm$ 13.68 & 10.06 $\pm$ 2.11 & 56.04 $\pm$ 17.02 & 19.16 $\pm$ 12.89 & 0.062 & 2.40 $\pm$ 0.40 & 1.40 $\pm$ 0.29 & -- \\
+CALM & 115.92 $\pm$ 15.70 & 5.01 $\pm$ 0.73 & 75.86 $\pm$ 15.23 & -- & -- & 0.63 $\pm$ 0.64 & 0.70 $\pm$ 0.10 & 0.915 $\pm$ 0.050 \\
+CALM-nofloor & 117.31 $\pm$ 14.96 & 5.26 $\pm$ 0.68 & 75.21 $\pm$ 14.95 & 0.65 $\pm$ 0.69 & 0.094 & 0.71 $\pm$ 0.62 & 0.73 $\pm$ 0.09 & 0.915 $\pm$ 0.050 \\
+CALM-nolearn & 121.03 $\pm$ 13.32 & 5.79 $\pm$ 1.08 & 74.67 $\pm$ 15.51 & 1.18 $\pm$ 2.66 & 1.000 & 0.48 $\pm$ 0.40 & 0.80 $\pm$ 0.15 & 0.915 $\pm$ 0.050 \\
+CALM-priorattr & 116.41 $\pm$ 15.37 & 5.31 $\pm$ 0.64 & 73.91 $\pm$ 14.75 & 1.95 $\pm$ 1.46 & 0.055 & 0.59 $\pm$ 0.63 & 0.74 $\pm$ 0.09 & 0.915 $\pm$ 0.050 \\
+CALM-maxcharge & 115.91 $\pm$ 15.71 & 5.00 $\pm$ 0.73 & 75.90 $\pm$ 15.14 & -0.05 $\pm$ 0.18 & 1.000 & 0.63 $\pm$ 0.65 & 0.69 $\pm$ 0.10 & 0.915 $\pm$ 0.050 \\
+CALM-expcost & 133.28 $\pm$ 14.11 & 8.94 $\pm$ 1.63 & 61.72 $\pm$ 14.96 & 14.14 $\pm$ 9.14 & 0.078 & 2.49 $\pm$ 0.79 & 1.24 $\pm$ 0.23 & 0.915 $\pm$ 0.050 \\
+CALM-norecal & 116.74 $\pm$ 15.93 & 5.43 $\pm$ 0.95 & 73.31 $\pm$ 15.38 & 2.54 $\pm$ 1.79 & 0.055 & 0.84 $\pm$ 0.76 & 0.75 $\pm$ 0.13 & 0.898 $\pm$ 0.062 \\
+CALM-marg & 119.17 $\pm$ 13.89 & 5.58 $\pm$ 0.85 & 74.51 $\pm$ 13.43 & 1.35 $\pm$ 2.68 & 0.520 & 0.84 $\pm$ 0.68 & 0.78 $\pm$ 0.12 & 0.902 $\pm$ 0.040 \\
+CALM-uniformSR & 115.84 $\pm$ 15.54 & 4.98 $\pm$ 0.68 & 76.02 $\pm$ 14.82 & -0.16 $\pm$ 0.94 & 1.000 & 0.58 $\pm$ 0.58 & 0.69 $\pm$ 0.09 & 0.918 $\pm$ 0.048 \\
+CALM-coldstart & 117.57 $\pm$ 16.08 & 5.21 $\pm$ 0.85 & 75.91 $\pm$ 15.21 & -0.06 $\pm$ 0.41 & 1.000 & 0.66 $\pm$ 0.68 & 0.72 $\pm$ 0.12 & 0.915 $\pm$ 0.050 \\
+CALM-noH & 115.50 $\pm$ 15.85 & 4.95 $\pm$ 0.72 & 75.91 $\pm$ 15.10 & -0.06 $\pm$ 0.38 & 1.000 & 0.60 $\pm$ 0.63 & 0.69 $\pm$ 0.10 & 0.915 $\pm$ 0.050 \\
+CALM-noAMB & 56.88 $\pm$ 11.11 & 4.98 $\pm$ 0.81 & 17.01 $\pm$ 11.96 & 58.85 $\pm$ 9.73 & 0.055 & 2.48 $\pm$ 1.53 & 0.69 $\pm$ 0.11 & 0.915 $\pm$ 0.050 \\
+CALM-static & 119.41 $\pm$ 15.77 & 5.55 $\pm$ 1.44 & 75.02 $\pm$ 16.84 & 0.84 $\pm$ 3.91 & 1.000 & 1.13 $\pm$ 1.13 & 0.77 $\pm$ 0.20 & 0.867 $\pm$ 0.100 \\
+CALM-oracle & 128.78 $\pm$ 12.50 & 3.95 $\pm$ 1.10 & 97.17 $\pm$ 11.96 & -21.32 $\pm$ 11.08 & 0.055 & 0.00 $\pm$ 0.00 & 0.55 $\pm$ 0.15 & 1.000 $\pm$ 0.000 \\
+DPP-plugin & 136.52 $\pm$ 13.68 & 10.06 $\pm$ 2.11 & 56.04 $\pm$ 17.02 & 19.81 $\pm$ 13.07 & 0.078 & 2.40 $\pm$ 0.40 & 1.40 $\pm$ 0.29 & -- \\
 \bottomrule
 \end{tabular}}
 \end{table*}

@@ -58,7 +58,11 @@ in the specification (`docs/algorithm_spec.md`).
 ## Policies
 
 - `CALM`: the method. Class-conditional conformal sets, the attention and help ledgers,
-  personal recalibration and online uptake learning (posterior attribution).
+  personal recalibration and online uptake learning (posterior attribution). The price of
+  attention in the decision score is `max(Q, V)`, so it never falls below the unit
+  exchange rate of the net-utility objective.
+- `CALM-nofloor`: CALM with the price `Q` instead of `max(Q, V)`. This is the version fixed
+  by the pre-registered held-out plan (`docs/heldout_plan_dataset5.md`).
 - `CALM-nolearn`: CALM without uptake learning (the version before learning was added).
 - Ablations, all with uptake learning, so each differs from `CALM` in one component:
   `CALM-priorattr` (prior instead of posterior attribution), `CALM-static`, `CALM-marg`,
@@ -66,7 +70,8 @@ in the specification (`docs/algorithm_spec.md`).
   `CALM-coldstart`, `CALM-norecal`, `CALM-oracle` (true state, no query cost).
 - Baselines: `Push`, `Batch-K`, `Gate`, `EU-lambda` (budget-tuned lambda), `EU-net`
   (net-tuned lambda), `EU-adapt` (online price and the same uptake learner as CALM),
-  `DPP-plugin` (no conformal sets, no learning).
+  `DPP-plugin` (no conformal sets, no learning), `WD-minimax` (minimax rule on a static
+  prediction set) and `Quota` (EU-net with a hard daily quota on expected cost).
 
 `make_policy` in `src/calm/policies.py` defines the names; `MAIN_POLICIES` lists the main
 comparison.
@@ -74,7 +79,7 @@ comparison.
 ## Non-stationary suite
 
 `experiments/run_nonstationary.py` runs every participant for 20 days (seeds 1-3, common
-random numbers) under six scenarios, for EU-lambda, EU-net, EU-adapt, CALM-nolearn and CALM
+random numbers) under six scenarios, for EU-lambda, EU-net, EU-adapt, CALM-nolearn, CALM, WD-minimax, Quota and CALM-nofloor
 (the default `--policies`):
 
 - S0: stationary user.
@@ -87,7 +92,7 @@ random numbers) under six scenarios, for EU-lambda, EU-net, EU-adapt, CALM-nolea
   per day, with noise, over the full 20 days; the user is unchanged.
 
 `experiments/stats_nonstationary.py --results DIR` then compares CALM with each baseline
-(EU-lambda, EU-net, EU-adapt, CALM-nolearn) per scenario: paired two-sided Wilcoxon tests on
+(EU-lambda, EU-net, EU-adapt, WD-minimax, Quota, CALM-nolearn, CALM-nofloor) per scenario: paired two-sided Wilcoxon tests on
 the net utility per day and on the last-5-day spend (in units of B), Holm-corrected over
 all tests in the file, with the number of participants favouring CALM.
 
