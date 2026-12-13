@@ -57,8 +57,8 @@ Value when delivered after age d: `v*exp(-d/deadline)`; item expires (lost) when
 * True cost of action a at step t: `m_c*c0(a,s_t)*(1 + 0.1*F_t if a==INT else 1)`.
 * True uptake prob: `sigmoid(logit(p0(a,s_t)) + z) * (exp(-0.15*F_t) if a==INT else 1)`.
 * If uptake: item delivered, value realized, removed from queue. Otherwise it stays.
-* Self-report (EMA) for calibration: each step, with probability `r_t` (CALM: `r = 0.01` if
-  `|Gamma_t| > 1`, `kappa*r = 0.005` otherwise) a
+* Self-report (EMA) for calibration: each step, with probability `r_t` (CALM: `r = 0.0025` if
+  `|Gamma_t| > 1`, `kappa*r = 0.00125` otherwise) a
   policy that *uses labels* asks the user for their state; costs `c_q = 0.3`
   (charged to that policy's true cost), returns true `s_t`.
 
@@ -116,7 +116,7 @@ At each step t:
    `pi_t` at the label, `b <- b + eta_b*w*(e_s - pi_t)`, then centre b and clip to [-3, 3].
 
 Defaults: `B = 0.06`, `rho = 0.5`, `V = 200`, `Q_1 = V` (warm start at unit exchange rate),
-`H_max = 50`, `alpha = 0.1`, `gamma = 0.05`, `r = 0.01`, `kappa = 0.5`, `delta = 0.998`, `eta_b = 0.2`. ACI state, ledgers and uptake counts persist across the
+`H_max = 50`, `alpha = 0.1`, `gamma = 0.05`, `r = 0.0025`, `kappa = 0.5`, `delta = 0.998`, `eta_b = 0.2`. ACI state, ledgers and uptake counts persist across the
 D days of the same simulated user (Q/H are reset to 0 at the start of each day? NO:
 they persist; F resets each day).
 
@@ -185,6 +185,12 @@ other changes tried at the same time were rejected on the development data: a
 self-report rate lowered when the decision does not depend on the state (worse coverage
 and net utility on Stress-Predict) and an ambient timing rule that waits for a calm
 moment (large loss of delivered value).
+Version 7 lowers the self-report rate from `r = 0.01` to `r = 0.0025` (about two reports
+per day), after version 6 still trailed the net-tuned rules on Stress-Predict in S0 by about
+its report cost. The rate was chosen on the four development datasets (seed 1; S0, S1, S5;
+r times 1, 1/2, 1/4, 1/10): 1/4 was at least as good as r = 0.01 in 11 of the 12 cells
+(0.2 lower on WDD S0) and kept net utility under sensor drift, which 1/10 did not on WESAD.
+Office results for version 7 are exploratory. No other component changed.
   DPP-plugin uses the same V and warm start as CALM.
 
 ## 7. Classifier
