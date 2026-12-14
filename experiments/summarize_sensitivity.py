@@ -5,7 +5,8 @@ spend (relative to the budget) and CALM's net utility minus each baseline's (mea
 participants of per-participant means, with the two-sided Wilcoxon signed-rank p-value).
 Holm's correction is applied within each dataset over all comparisons of CALM with a
 baseline. Writes results/sensitivity/summary.csv and manuscript/tables/sensitivity.tex and
-prints a compact table. Usage:
+prints a compact table. When CALM-costlearn was run, its spend and its net utility minus
+CALM's and each baseline's are added (a second Holm family within each dataset). Usage:
 
     python experiments/summarize_sensitivity.py
 """
@@ -23,6 +24,7 @@ CONDITIONS = ["base", "drift0.5", "drift1.5", "drift2.0", "cost-flat", "cost-ste
               "mis-cost", "mis-uptake", "mis-strained", "mis-over", "mis-scale"]
 BASELINES = ["EU-lambda", "EU-net", "EU-adapt", "WD-minimax", "Quota"]
 LATE_DAYS = 5
+CL = "CALM-costlearn"
 
 
 def per_participant(df):
@@ -55,45 +57,55 @@ COND = {"base": "base", "drift0.5": "drift $\\times0.5$", "drift1.5": "drift $\\
 
 
 def write_latex(out):
-    """Appendix table: late spend and CALM-minus-baseline net utility per condition."""
-    lines = [r"\begin{table*}[t]", r"\centering",
-             r"\caption{Sensitivity to the simulator (20-day runs, seeds 1--3). Spend is the "
-             r"last-five-day spend relative to the budget; $\Delta$ is CALM's net utility per day minus "
-             r"the baseline's, mean over participants. Values marked $^{\circ}$ are not significant "
-             r"(Holm-corrected Wilcoxon $p\ge0.05$ within the dataset). Drift scales the S1 shifts; flat "
-             r"and steep costs set the true and believed interruption costs to $(1,1.5,3)$ and "
-             r"$(1,3,12)$; misspecified costs make every policy believe $(1,1.5,3)$ while the truth "
-             r"stays $(1,2,6)$; misspecified uptake shifts the believed uptake logits by $+1$.}",
-             r"\label{tab:sensitivity}", r"\footnotesize", r"\setlength{\tabcolsep}{4pt}",
-             r"\resizebox{\textwidth}{!}{%", r"\begin{tabular}{lllrrrrrrr}", r"\toprule",
-             r"Data & Condition & Sc. & \multicolumn{2}{c}{Spend$/B$} & "
-             r"\multicolumn{5}{c}{$\Delta$Net, CALM minus} \\",
-             r"\cmidrule(lr){4-5}\cmidrule(lr){6-10}",
-             r" & & & CALM & EU-$\lambda$ & EU-$\lambda$ & EU-net & EU-adapt & WD-minimax & Quota \\",
-             r"\midrule"]
-    for k, ds in enumerate(DATASETS):
-        d = out[out.dataset == ds]
-        if d.empty:
-            continue
-        if k and lines[-1] != r"\midrule":
-            lines.append(r"\midrule")
-        first = True
-        for cond in CONDITIONS:
-            for _, r in d[d.condition == cond].sort_values("scen").iterrows():
-                cells = []
-                for b in BASELINES:
-                    v = f"{r[f'dnet_{b}']:+.1f}".replace("-", "$-$")
-                    if r[f"holm_{b}"] >= 0.05:
-                        v += "$^{\\circ}$"
-                    cells.append(v)
-                lines.append(" & ".join([NAMES[ds] if first else "", COND[cond], r.scen,
-                                         f"{r.calm_late:.2f}", f"{r['late_EU-lambda']:.2f}", *cells])
-                             + r" \\")
-                first = False
-    lines += [r"\bottomrule", r"\end{tabular}}", r"\end{table*}"]
+    """Appendix tables (two datasets each): late spend and net-utility differences."""
+    cap = (r"Sensitivity to the simulator, %s (20-day runs, seeds 1--3). Spend is the "
+           r"last-five-day spend relative to the budget. $\Delta$ is CALM's net utility per day "
+           r"minus the baseline's, and CL$-$CALM is CALM-costlearn's minus CALM's, means over "
+           r"participants. Values marked $^{\circ}$ are not significant (Holm-corrected Wilcoxon "
+           r"$p\ge0.05$ within the dataset). Drift scales the S1 shifts. Flat and steep costs set "
+           r"the true and believed interruption costs to $(1,1.5,3)$ and $(1,3,12)$. In the "
+           r"misspecified conditions the policies believe interruption costs of $(1,1.5,3)$ "
+           r"(costs), $(1,2,3)$ (strained) or $(2,4,12)$ (overestimated), or the whole table "
+           r"halved (scale), or uptake logits shifted by $+1$, while the truth is unchanged.")
+    head = [r"\footnotesize", r"\setlength{\tabcolsep}{3.5pt}",
+            r"\resizebox{\textwidth}{!}{%", r"\begin{tabular}{lllrrrrrrrrr}", r"\toprule",
+            r"Data & Condition & Sc. & \multicolumn{3}{c}{Spend$/B$} & "
+            r"\multicolumn{5}{c}{$\Delta$Net, CALM minus} & CL$-$ \\",
+            r"\cmidrule(lr){4-6}\cmidrule(lr){7-11}",
+            r" & & & CALM & CL & EU-$\lambda$ & EU-$\lambda$ & EU-net & EU-adapt & WD-mm & Quota "
+            r"& CALM \\", r"\midrule"]
+
+    def fmt(v, p):
+        t = f"{v:+.1f}".replace("-", "$-$")
+        return t + ("$^{\\circ}$" if p >= 0.05 else "")
+
+    parts = [(["wesad", "wdd"], "WESAD and WDD", "tab:sensitivity"),
+             (["spd", "universe"], "Stress-Predict and UNIVERSE", "tab:sensitivity2")]
+    lines = []
+    for dss, what, label in parts:
+        lines += [r"\begin{table*}[p]", r"\centering", r"\caption{" + cap % what + "}",
+                  r"\label{" + label + "}", *head]
+        for k, ds in enumerate(dss):
+            d = out[out.dataset == ds]
+            if d.empty:
+                continue
+            if k:
+                lines.append(r"\midrule")
+            first = True
+            for cond in CONDITIONS:
+                for _, r in d[d.condition == cond].sort_values("scen").iterrows():
+                    cells = [fmt(r[f"dnet_{b}"], r[f"holm_{b}"]) for b in BASELINES]
+                    cl = fmt(r["dcl_CALM"], r["holm_cl_CALM"]) if "dcl_CALM" in r and \
+                        pd.notna(r["dcl_CALM"]) else "--"
+                    cll = f"{r.cl_late:.2f}" if pd.notna(r.get("cl_late")) else "--"
+                    lines.append(" & ".join([NAMES[ds] if first else "", COND[cond], r.scen,
+                                             f"{r.calm_late:.2f}", cll,
+                                             f"{r['late_EU-lambda']:.2f}", *cells, cl]) + r" \\")
+                    first = False
+        lines += [r"\bottomrule", r"\end{tabular}}", r"\end{table*}", ""]
     path = os.path.join(ROOT, "manuscript", "tables", "sensitivity.tex")
     with open(path, "w") as f:
-        f.write("\n".join(lines) + "\n")
+        f.write("\n".join(lines))
 
 
 def main():
@@ -113,12 +125,28 @@ def main():
                     row[f"late_{b}"] = w["late"][b].mean()
                     row[f"dnet_{b}"] = diff.mean()
                     row[f"p_{b}"] = wilcoxon(diff).pvalue if (diff != 0).any() else 1.0
+                if CL in w["net"].columns:
+                    row["cl_late"] = w["late"][CL].mean()
+                    row["cl_net"] = w["net"][CL].mean()
+                    for b in ["CALM"] + BASELINES:
+                        diff = w["net"][CL] - w["net"][b]
+                        row[f"dcl_{b}"] = diff.mean()
+                        row[f"pcl_{b}"] = wilcoxon(diff).pvalue if (diff != 0).any() else 1.0
                 rows.append(row)
     out = pd.DataFrame(rows)
     for ds, idx in out.groupby("dataset").groups.items():
         pc = [f"p_{b}" for b in BASELINES]
         flat = out.loc[idx, pc].to_numpy().ravel()
         out.loc[idx, [f"holm_{b}" for b in BASELINES]] = holm(flat).reshape(len(idx), -1)
+    if "pcl_CALM" in out.columns:
+        # CALM-costlearn's comparisons (with CALM and each baseline) form a second family.
+        keys = ["CALM"] + BASELINES
+        for ds, idx in out.groupby("dataset").groups.items():
+            flat = out.loc[idx, [f"pcl_{b}" for b in keys]].to_numpy().ravel()
+            ok = ~np.isnan(flat)
+            adj = np.full(flat.shape, np.nan)
+            adj[ok] = holm(flat[ok])
+            out.loc[idx, [f"holm_cl_{b}" for b in keys]] = adj.reshape(len(idx), -1)
     out.to_csv(os.path.join(BASE, "summary.csv"), index=False)
     write_latex(out)
     cols = ["dataset", "condition", "scen", "calm_late", "late_EU-lambda", "late_Quota"] + \
