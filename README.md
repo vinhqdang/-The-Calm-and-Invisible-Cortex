@@ -107,6 +107,16 @@ python experiments/make_tables.py --nonstationary                     # manuscri
 python experiments/make_figures.py                                    # nonstationary_spend/value.pdf (S1)
 ```
 
+Simulator sensitivity (development datasets; drift size, cost shape, misspecified cost and
+uptake tables; about two hours on four cores). The per-day outputs are not committed; the
+summaries are, together with `manuscript/tables/sensitivity.tex`:
+
+```bash
+python experiments/sensitivity.py --condition drift2.0 --features data/processed/wesad_wrist_features.csv \
+    --results results/sensitivity/wesad/drift2.0      # one run per dataset and condition
+python experiments/summarize_sensitivity.py           # results/sensitivity/summary.csv, the table
+```
+
 5. Run the tests:
 
    ```bash

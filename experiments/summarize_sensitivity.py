@@ -62,8 +62,8 @@ def write_latex(out):
              r"and steep costs set the true and believed interruption costs to $(1,1.5,3)$ and "
              r"$(1,3,12)$; misspecified costs make every policy believe $(1,1.5,3)$ while the truth "
              r"stays $(1,2,6)$; misspecified uptake shifts the believed uptake logits by $+1$.}",
-             r"\label{tab:sensitivity}", r"\small",
-             r"\begin{tabular}{lllrrrrrrr}", r"\toprule",
+             r"\label{tab:sensitivity}", r"\footnotesize", r"\setlength{\tabcolsep}{4pt}",
+             r"\resizebox{\textwidth}{!}{%", r"\begin{tabular}{lllrrrrrrr}", r"\toprule",
              r"Data & Condition & Sc. & \multicolumn{2}{c}{Spend$/B$} & "
              r"\multicolumn{5}{c}{$\Delta$Net, CALM minus} \\",
              r"\cmidrule(lr){4-5}\cmidrule(lr){6-10}",
@@ -88,7 +88,7 @@ def write_latex(out):
                                          f"{r.calm_late:.2f}", f"{r['late_EU-lambda']:.2f}", *cells])
                              + r" \\")
                 first = False
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
+    lines += [r"\bottomrule", r"\end{tabular}}", r"\end{table*}"]
     path = os.path.join(ROOT, "manuscript", "tables", "sensitivity.tex")
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")
