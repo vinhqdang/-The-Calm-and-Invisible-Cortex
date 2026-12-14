@@ -108,7 +108,8 @@ python experiments/make_figures.py                                    # nonstati
 ```
 
 Simulator sensitivity (development datasets; drift size, cost shape, misspecified cost and
-uptake tables; about two hours on four cores). The per-day outputs are not committed; the
+uptake tables; about two hours on four cores, plus about two more for CALM-costlearn, which
+learns a correction of the cost table from burden reports after interruptions). The per-day outputs are not committed; the
 summaries are, together with `manuscript/tables/sensitivity.tex`:
 
 ```bash
