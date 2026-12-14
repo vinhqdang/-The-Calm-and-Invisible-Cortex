@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from calm.env import (C0, C_QUERY, DEFAULT_R, HAB_COST, HAB_DECAY, HAB_UPTAKE,
+from calm.env import (BURDEN_SD, C0, C_QUERY, DEFAULT_R, HAB_COST, HAB_DECAY, HAB_UPTAKE,
                       ITEM_DEADLINE, ITEM_VALUE, P0, STEP_S, T_STEPS, draw_user,
                       logit, make_day_stream, make_pools, sigmoid)
 from calm.features import EDA_TEMP_FEATURES, FEATURE_NAMES
@@ -86,13 +86,15 @@ def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=Fa
             shift_amb = scen["amb"](day)
         pi_day = inputs.pi_by_day[day % len(inputs.pi_by_day)]
         policy.start_day()
+        # Burden-rating noise: its own stream, drawn only when a rating is produced.
+        brng = np.random.default_rng(np.random.SeedSequence([int(seed), int(key), int(day), 4242]))
         F = 0.0
         queue = []
         next_id = 0
         acc = dict(value=0.0, cost_act=0.0, cost_q=0.0, strained=0, n_int=0, n_amb=0,
                    n_none=0, n_query=0, n_req=0, n_gate_block=0, n_arr=0, n_del=0,
                    n_exp=0, arrived=0.0, n_hi_arr=0, n_hi_del=0, lat_sum=0.0,
-                   cov_sum=0.0, gam_sum=0.0, n_gam=0, max_Q=0.0,
+                   cov_sum=0.0, gam_sum=0.0, n_gam=0, max_Q=0.0, n_burden=0,
                    cov_s=np.zeros(3), n_s=np.zeros(3))
         for t in range(T):
             if ds.arrive[t]:
@@ -160,6 +162,11 @@ def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=Fa
                     acc["n_query"] += 1
                 else:
                     acc["n_gate_block"] += 1
+            # Burden rating: an interruption that is self-reported, from policies that ask.
+            burden = None
+            if queried and action == "INT" and getattr(policy, "wants_burden", False):
+                burden = cost_act * math.exp(BURDEN_SD * float(brng.standard_normal()))
+                acc["n_burden"] += 1
             cost_q = C_QUERY if queried else 0.0
             acc["cost_q"] += cost_q
 
@@ -175,7 +182,7 @@ def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=Fa
             Q_before = policy.Q
             fb = {"t": t, "action": action, "item_id": item_id, "y": y,
                   "delivered": R, "arrived": A_t, "queried": queried,
-                  "label": s if queried else None}
+                  "label": s if queried else None, "burden": burden}
             policy.update(fb)
 
             if trace:
@@ -235,5 +242,6 @@ def run_subject(policy, inputs, seed, n_days=5, r=DEFAULT_R, T=T_STEPS, trace=Fa
             "n_arrived": acc["n_arr"], "n_delivered": acc["n_del"], "n_expired": acc["n_exp"],
             "arrived_base": acc["arrived"],
             "max_Q": acc["max_Q"], "final_H": policy.H, "H_clipped": clip_day,
+            "n_burden": acc["n_burden"],
         })
     return rows, trace_rec

@@ -35,6 +35,7 @@ HAB_DECAY = np.exp(-1.0 / 40.0)
 HAB_UPTAKE = 0.15        # uptake factor exp(-0.15 F) for INT
 HAB_COST = 0.1           # cost factor (1 + 0.1 F) for INT
 C_QUERY = 0.3
+BURDEN_SD = 0.3   # log-normal noise of burden ratings
 DEFAULT_R = 0.0025
 
 

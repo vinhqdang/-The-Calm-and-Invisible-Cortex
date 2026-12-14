@@ -10,6 +10,9 @@ Runs run_nonstationary.main once under one perturbation, selected with --conditi
   cost-steep   true interruption costs C0[INT] = [1.0, 3.0, 12.0] (policies see the same)
   mis-cost     policies believe C0[INT] = [1.0, 1.5, 3.0]; the true costs are unchanged
   mis-uptake   policies believe uptake logits shifted by +1.0; the true P0 is unchanged
+  mis-strained policies believe C0[INT] = [1.0, 2.0, 3.0]; the true costs are unchanged
+  mis-over     policies believe C0[INT] = [2.0, 4.0, 12.0]; the true costs are unchanged
+  mis-scale    policies believe the whole C0 table multiplied by 0.5; the true costs are unchanged
 
 Drift conditions run S1 by default; all others run S0 and S1. Other arguments are passed to
 run_nonstationary.main (--features, --results, --days, --seeds, --policies, ...). Usage:
@@ -30,8 +33,11 @@ import calm.policies as P  # noqa: E402
 import calm.simulate as S  # noqa: E402
 import run_nonstationary as R  # noqa: E402
 
+if "CALM-costlearn" not in R.POLICIES:
+    R.POLICIES = R.POLICIES + ["CALM-costlearn"]
+
 CONDITIONS = ("base", "drift0.5", "drift1.5", "drift2.0", "cost-flat", "cost-steep",
-              "mis-cost", "mis-uptake")
+              "mis-cost", "mis-uptake", "mis-strained", "mis-over", "mis-scale")
 DRIFT = {"drift0.5": 0.5, "drift1.5": 1.5, "drift2.0": 2.0}
 TRUE_COSTS = {"cost-flat": [1.0, 1.5, 3.0], "cost-steep": [1.0, 3.0, 12.0]}
 BELIEVED_COST = [1.0, 1.5, 3.0]
@@ -69,6 +75,16 @@ def apply(condition):
         P.C0 = Cb
     elif condition == "mis-uptake":
         P.P0 = E.sigmoid(E.logit(E.P0) + UPTAKE_BELIEF_SHIFT)
+    elif condition == "mis-strained":
+        Cb = E.C0.copy()
+        Cb[0, :] = [1.0, 2.0, 3.0]
+        P.C0 = Cb
+    elif condition == "mis-over":
+        Cb = E.C0.copy()
+        Cb[0, :] = [2.0, 4.0, 12.0]
+        P.C0 = Cb
+    elif condition == "mis-scale":
+        P.C0 = E.C0.copy() * 0.5
     else:
         raise ValueError(f"unknown condition {condition}")
 

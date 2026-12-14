@@ -21,7 +21,8 @@ from dataclasses import dataclass
 import numpy as np
 
 from calm.conformal import ACI, conformal_quantile, conformal_set
-from calm.env import C0, C_QUERY, HAB_COST, HAB_DECAY, HAB_UPTAKE, P0, T_STEPS, V_MAX
+from calm.env import (BURDEN_SD, C0, C_QUERY, HAB_COST, HAB_DECAY, HAB_UPTAKE, P0, T_STEPS,
+                      V_MAX)
 
 C_MIN = 0.1                # minimum nominal cost (query gate)
 ACTIONS = ("INT", "AMB")
@@ -59,6 +60,7 @@ class Policy:
     uses_labels = False
     needs_oracle = False
     has_gamma = False
+    wants_burden = False
 
     def __init__(self, cfg):
         self.cfg = cfg
@@ -212,11 +214,16 @@ class CALMPolicy(Policy):
                  use_H=True, use_amb=True, learn=False, aci_static=False,
                  uses_labels=True, oracle=False, s_cal_cls=None, uniform_sr=False,
                  cold_start=False, recal=True, attrib="posterior", price_floor=False,
-                 escalation=False, report_rate=None):
+                 escalation=False, report_rate=None, cost_learn=False, burden_rate=0.5,
+                 cost_prior_sd=(0.5, 0.5)):
         super().__init__(cfg)
         self.name = name
         self.price_floor = bool(price_floor)
         self.escalation = bool(escalation)
+        # Burden reports (cost_learn): after an interruption the user rates its disruption,
+        # and the cost table is corrected by a Gaussian posterior over (intercept, slope).
+        self.cost_learn = bool(cost_learn)
+        self.burden_rate = float(burden_rate)
         # Fixed base self-report rate; None uses the rate passed by the simulator.
         self.report_rate = None if report_rate is None else float(report_rate)
         self.s_cal = np.sort(np.asarray(s_cal, dtype=float))
@@ -226,6 +233,7 @@ class CALMPolicy(Policy):
         self.use_amb = bool(use_amb)
         self.learn = bool(learn)
         self.uses_labels = bool(uses_labels) and not oracle
+        self.wants_burden = self.cost_learn and self.uses_labels
         self.needs_oracle = bool(oracle)
         self.oracle = bool(oracle)
         self.has_gamma = self.conformal
@@ -254,6 +262,27 @@ class CALMPolicy(Policy):
         self._chat_chosen = 0.0
         self._pt = np.zeros(3)
         self.last = {}
+        self._last_action = "NONE"
+        self._hab_int = 1.0
+        if self.cost_learn:
+            self._cl_prec = np.diag(1.0 / np.square(np.asarray(cost_prior_sd, float)))
+            self._cl_b = np.zeros(2)
+            self._cl_mean = np.zeros(2)
+
+    def _cost_table(self):
+        """Believed interruption-cost table. Without burden learning, the module-level C0.
+
+        With burden learning, the INT row is corrected: log(true/tabled) = m0 + m1 * load,
+        with load 0, 0.5, 1 for calm, engaged and strained. Ambient costs get the intercept only.
+        """
+        if not self.wants_burden:
+            return C0
+        m = self._cl_mean
+        load = np.array([0.0, 0.5, 1.0])
+        C = C0.copy()
+        C[0] = C0[0] * np.exp(m[0] + m[1] * load)
+        C[1] = C0[1] * np.exp(m[0])
+        return C
 
     def act(self, obs):
         pi = np.asarray(obs["pi"], dtype=float)
@@ -283,15 +312,17 @@ class CALMPolicy(Policy):
         self.last_gamma = gamma
 
         hab = np.array([1.0 + HAB_COST * self.F, 1.0])
+        self._hab_int = float(hab[0])
+        C0t = self._cost_table()
         if self.cost_mode == "maxexp":
             # Never below the robust charge (so the guarantees hold) and never below
             # the expected cost under the full belief (guards against set misses).
             belief = pt if self.oracle else pi
-            chat = np.array([max(C0[ai][gamma].max(), C0[ai] @ belief) * hab[ai] for ai in range(2)])
+            chat = np.array([max(C0t[ai][gamma].max(), C0t[ai] @ belief) * hab[ai] for ai in range(2)])
         elif self.cost_mode == "max":
-            chat = np.array([C0[ai][gamma].max() * hab[ai] for ai in range(2)])
+            chat = np.array([C0t[ai][gamma].max() * hab[ai] for ai in range(2)])
         else:
-            chat = np.array([(C0[ai] @ pi) * hab[ai] for ai in range(2)])
+            chat = np.array([(C0t[ai] @ pi) * hab[ai] for ai in range(2)])
 
         phat = np.clip(self.A / self.N, 0.01, 0.99)
         h_int = math.exp(-HAB_UPTAKE * self.F)
@@ -303,6 +334,7 @@ class CALMPolicy(Policy):
                      "chat_amb": chat[1], "Q": self.Q, "H": H_eff}
         if not obs["items"]:
             self._chat_chosen = 0.0
+            self._last_action = "NONE"
             return "NONE", None
 
         vals = np.array([it["value"] for it in obs["items"]])
@@ -314,11 +346,13 @@ class CALMPolicy(Policy):
         i, ai = divmod(flat, n_act)
         if J.flat[flat] <= 0:
             self._chat_chosen = 0.0
+            self._last_action = "NONE"
             return "NONE", None
         action = ACTIONS[ai]
         self._chat_chosen = float(chat[ai])
         self._pt = pt
         self.last["J"] = float(J.flat[flat])
+        self._last_action = action
         return action, obs["items"][i]["id"]
 
     def _escalated_int(self, items, uh, chat, price, H_eff):
@@ -354,9 +388,20 @@ class CALMPolicy(Policy):
             multi = self.last_gamma is not None and self.last_gamma.sum() > 1
             self._qrate = r * (self.q_hi if multi else self.q_lo)
         self._r_base = r
+        if self.wants_burden and self._last_action == "INT":
+            self._qrate = max(self._qrate, self.burden_rate)
         return self._qrate
 
     def _on_feedback(self, fb):
+        if self.wants_burden and fb.get("burden") is not None and fb["label"] is not None:
+            # Gaussian linear regression of log(burden / tabled cost) on (1, load of the state).
+            s = int(fb["label"])
+            x = np.array([1.0, [0.0, 0.5, 1.0][s]])
+            z = math.log(fb["burden"]) - math.log(C0[0, s] * self._hab_int)
+            sigma2 = BURDEN_SD ** 2
+            self._cl_prec += np.outer(x, x) / sigma2
+            self._cl_b += x * z / sigma2
+            self._cl_mean = np.linalg.solve(self._cl_prec, self._cl_b)
         cfg = self.cfg
         a = fb["action"]
         chat_a = self._chat_chosen if a != "NONE" else 0.0
@@ -582,6 +627,8 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
         "CALM-uniformSR": dict(uniform_sr=True, learn=True),
         "CALM-coldstart": dict(cold_start=True, learn=True),
         "CALM-norecal": dict(recal=False, learn=True),
+        # CALM with burden reports after interruptions and a learned correction of the cost table.
+        "CALM-costlearn": dict(learn=True, cost_learn=True),
     }
     if name in variants:
         kwargs = {"price_floor": True, "escalation": True, **variants[name]}

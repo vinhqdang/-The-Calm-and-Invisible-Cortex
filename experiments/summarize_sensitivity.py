@@ -20,7 +20,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 BASE = os.path.join(ROOT, "results", "sensitivity")
 DATASETS = ["wesad", "wdd", "spd", "universe"]
 CONDITIONS = ["base", "drift0.5", "drift1.5", "drift2.0", "cost-flat", "cost-steep",
-              "mis-cost", "mis-uptake"]
+              "mis-cost", "mis-uptake", "mis-strained", "mis-over", "mis-scale"]
 BASELINES = ["EU-lambda", "EU-net", "EU-adapt", "WD-minimax", "Quota"]
 LATE_DAYS = 5
 
@@ -49,7 +49,9 @@ def holm(p):
 NAMES = {"wesad": "WESAD", "wdd": "WDD", "spd": "Stress-Predict", "universe": "UNIVERSE"}
 COND = {"base": "base", "drift0.5": "drift $\\times0.5$", "drift1.5": "drift $\\times1.5$",
         "drift2.0": "drift $\\times2$", "cost-flat": "flat costs", "cost-steep": "steep costs",
-        "mis-cost": "misspec.\\ costs", "mis-uptake": "misspec.\\ uptake"}
+        "mis-cost": "misspec.\\ costs", "mis-uptake": "misspec.\\ uptake",
+        "mis-strained": "misspec.\\ strained", "mis-over": "overest.\\ costs",
+        "mis-scale": "misspec.\\ scale"}
 
 
 def write_latex(out):
