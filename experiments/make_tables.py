@@ -34,14 +34,14 @@ OUT = os.path.join(ROOT, "manuscript", "tables")
 # version, and the oracle. CALM is the reference of every test.
 MAIN_ORDER = ["Push", "Batch-60", "Gate", "EU-lambda", "EU-net", "EU-adapt", "DPP-plugin",
               "CALM-static", "CALM-marg", "CALM-nolearn", "CALM", "CALM-oracle"]
-CALM_FAMILY = {"CALM", "CALM-nocost", "CALM-noesc", "CALM-nofloor", "CALM-nolearn", "CALM-priorattr", "CALM-static", "CALM-marg", "CALM-uniformSR",
+CALM_FAMILY = {"CALM", "CALM-nocost", "CALM-noesc", "CALM-nolearn", "CALM-priorattr", "CALM-static", "CALM-marg", "CALM-uniformSR",
                "CALM-coldstart", "CALM-noH", "CALM-noAMB", "CALM-expcost", "CALM-maxcharge",
                "CALM-norecal", "CALM-oracle"}
-ABLATION = ["CALM", "CALM-nocost", "CALM-noesc", "CALM-nofloor", "CALM-nolearn", "CALM-priorattr", "CALM-maxcharge", "CALM-expcost", "CALM-norecal",
+ABLATION = ["CALM", "CALM-nocost", "CALM-noesc", "CALM-nolearn", "CALM-priorattr", "CALM-maxcharge", "CALM-expcost", "CALM-norecal",
             "CALM-marg", "CALM-uniformSR", "CALM-coldstart", "CALM-noH", "CALM-noAMB", "CALM-static",
             "CALM-oracle", "DPP-plugin"]
 NS_POLICIES = ["EU-lambda", "EU-net", "EU-adapt", "WD-minimax", "Quota", "CALM-nolearn",
-               "CALM-nofloor", "CALM-noesc", "CALM"]
+               "CALM-nocost", "CALM-noesc", "CALM"]
 NS_SCENARIOS = ["S0", "S1", "S2", "S3", "S4", "S5"]
 NS_SHARE_BUDGET = 1.05   # late-spend limit for the bold rule of the non-stationary table
 MAIN_ORDER_WDD = MAIN_ORDER
@@ -62,7 +62,7 @@ DATASETS = {
                      labels=dict(main="tab:uni_main", ablation="tab:uni_ablation",
                                  classifier="tab:uni_classifier")),
     "office": dict(res=os.path.join(RES, "office"), prefix="office_",
-                   head="Office workload (held out, {n} participants). ",
+                   head="Office workload ({n} participants). ",
                    main_order=MAIN_ORDER, compact_classifier=True,
                    labels=dict(main="tab:of_main", ablation="tab:of_ablation",
                                classifier="tab:of_classifier")),
@@ -354,7 +354,7 @@ def coverage_by_state_table(out_dir):
     blocks = []
     for key, label in [("wesad", "WESAD"), ("wdd", "WDD"),
                        ("spd", "Stress-Predict"), ("universe", "UNIVERSE"),
-                       ("office", "Office (held out)")]:
+                       ("office", "Office")]:
         path = os.path.join(DATASETS[key]["res"], "main_daily.csv")
         if not os.path.isfile(path):
             continue
@@ -392,7 +392,7 @@ def nonstationary_table(out_dir):
     """Net per day / last-5-day spend (in units of B) for every scenario and dataset."""
     rows = []
     for key, label in [("wesad", "WESAD"), ("wdd", "WDD"), ("spd", "Stress-Predict"),
-                       ("universe", "UNIVERSE"), ("office", "Office (held out)")]:
+                       ("universe", "UNIVERSE"), ("office", "Office")]:
         path = os.path.join(DATASETS[key]["res"], "nonstationary_summary.csv")
         if not os.path.isfile(path):
             continue
@@ -434,7 +434,7 @@ def nonstationary_table(out_dir):
 \\resizebox{{\\textwidth}}{{!}}{{%
 \\begin{{tabular}}{{llrrrrrrrrr}}
 \\toprule
-Data & Scenario & EU-lambda & EU-net & EU-adapt & WD-minimax & Quota & CALM-nolearn & CALM-nofloor & CALM-noesc & CALM \\\\
+Data & Scenario & EU-lambda & EU-net & EU-adapt & WD-minimax & Quota & CALM-nolearn & CALM-nocost & CALM-noesc & CALM \\\\
 \\midrule
 {body}
 \\bottomrule
