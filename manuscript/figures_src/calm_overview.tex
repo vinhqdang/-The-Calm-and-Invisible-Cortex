@@ -1,0 +1,60 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage[scaled=0.92]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\definecolor{cs}{HTML}{0072B2}   % state uncertainty
+\definecolor{cl}{HTML}{D55E00}   % how much: charge and ledgers
+\definecolor{cu}{HTML}{009E73}   % where: uptake learning
+\definecolor{cg}{HTML}{4D4D4D}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=#1, fill=#1!9, rounded corners=2pt, thick, align=center, minimum height=12mm, text width=31mm, inner sep=3pt},
+  box/.default=cg,
+  arr/.style={-{Stealth[length=2.2mm]}, thick, color=cg},
+  fb/.style={-{Stealth[length=2.2mm]}, thick, dashed, color=#1},
+  lab/.style={font=\scriptsize, color=#1, align=center, fill=white, inner sep=1pt},
+  lab/.default=cg,
+  node distance=9mm and 10mm]
+
+% top row: sensing and pricing
+\node[box] (x) {Wearable features $x_t$};
+\node[box=cs, right=of x] (pi) {Classifier, recalibrated\\ per user: $\pi_t$};
+\node[box=cs, right=of pi] (G) {Class-conditional conformal set $\Gamma_t$};
+\node[box=cl, right=of G] (c) {Robust charge $\hat c_t(a)$:\\ worst cost over $\Gamma_t$};
+
+% middle row: decision
+\node[box, below=of x] (U) {User\\ state $s_t$, receptivity};
+\node[box, below=of pi] (A) {Action\\ interrupt / ambient / silent};
+\node[box, below=of G] (J) {Score $J_t(i,a)$:\\ value $-$ price $\times$ charge};
+\node[box=cl, below=of c] (Q) {Ledgers: attention $Q_t$,\\ help $H_t$};
+
+% bottom row: learning from feedback
+\node[box=cs, below=of A] (aci) {Per-state conformal levels $\alpha^s_t$, offsets $b$};
+\node[box=cu, below=of J] (p) {Uptake learner $\hat p_t$ and escalation $\to\hat u_t$};
+\node[box=cl, below=of Q] (tab) {Learned cost table $\hat c_{0,t}$};
+
+% decision path
+\draw[arr] (x) -- (pi);
+\draw[arr] (pi) -- (G);
+\draw[arr] (G) -- (c);
+\draw[arr] (G) -- node[lab, right]{belief} (J);
+\draw[arr] (c) -- node[lab, right]{charge} (Q);
+\draw[arr] (c.south west) -- (J.north east);
+\draw[arr] (Q) -- node[lab, above]{price} (J);
+\draw[arr] (p) -- node[lab, right]{$\hat u_t$} (J);
+\draw[arr] (J) -- (A);
+\draw[arr] (A) -- node[lab, above]{offer} (U);
+
+% feedback paths
+\coordinate (ch) at ($(A.east)!0.5!(J.west)$);
+\draw[fb=cs] (aci.east) -| ($(ch |- G.south)+(0,-3mm)$) -| ([xshift=5mm]G.south west);
+\draw[fb=cs] (U.south) |- node[lab=cs, pos=0.7]{self-report $s_t$} (aci.west);
+\path (U.south) ++(0,-26mm) coordinate (b1);
+\draw[fb=cu] ([xshift=-7mm]U.south) |- ($(b1)+(0,-1mm)$) -| node[lab=cu, pos=0.25]{uptake $y_t$} (p.south);
+\draw[fb=cl] ([xshift=-14mm]U.south) |- ($(b1)+(0,-7mm)$) -| node[lab=cl, pos=0.25]{burden rating $\beta$ after an interruption} (tab.south);
+\draw[fb=cl] (tab.east) -- ++(5mm,0) |- (c.east);
+
+\end{tikzpicture}
+\end{document}

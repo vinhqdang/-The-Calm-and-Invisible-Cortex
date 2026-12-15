@@ -49,6 +49,9 @@ in the specification (`docs/algorithm_spec.md`).
    python experiments/make_tables.py   # manuscript/tables/*.tex
    ```
 
+   The algorithm overview (`manuscript/figures/calm_overview.pdf`) is drawn in TikZ:
+   `cd manuscript/figures_src && pdflatex calm_overview.tex && cp calm_overview.pdf ../figures/`.
+
    `run_main.py` tunes two EU lambdas per participant on its three calibration
    participants: the budget-tuned lambda (EU-lambda, and the warm start of EU-adapt) and
    the net-tuned lambda (EU-net). Both are written to `results/eu_lambda.csv`

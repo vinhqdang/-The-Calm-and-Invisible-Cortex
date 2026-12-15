@@ -61,7 +61,14 @@ The goal is to maximise net utility, delivered value minus attention cost,
 where $R_t$ is value delivered at $t$, $C_t$ is attention cost (including any self-report requests), $A_t$ is the base value arriving at $t$, $B$ is the attention budget per step and $\rho\in[0,1]$ a help floor. The state $s_t$ is never observed directly, except that the assistant may occasionally ask for a self-report, which costs $c_q$ attention units~\cite{vanberkel2017}.
 
 \subsection{Overview of CALM}
-CALM combines four mechanisms, described in turn below: calibrated prediction sets over the user's state, a conformal-robust attention charge, attention and help ledgers, and an online uptake learner with escalation; burden reports correct the cost table on which the charge relies.
+CALM combines four mechanisms, described in turn below and shown in Fig.~\ref{fig:overview}: calibrated prediction sets over the user's state, a conformal-robust attention charge, attention and help ledgers, and an online uptake learner with escalation; burden reports correct the cost table on which the charge relies. The figure also shows the division of labour. The charge and the ledgers (orange) decide how much attention may be spent and carry the guarantees of Section~\ref{sec:theory}; the uptake learner (green) decides where it is best spent; the conformal sets (blue) carry the uncertainty about the user's state into the charge. Each of the three is updated by its own kind of feedback from the user.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/calm_overview.pdf}
+\caption{One decision step of CALM. Solid arrows: the decision path. The classifier output, recalibrated per user, gives a class-conditional conformal set $\Gamma_t$; the charge $\hat c_t(a)$ is the worst learned cost over $\Gamma_t$ (Eq.~\eqref{eq:robustcost}); the score $J_t(i,a)=(V+H_t)\hat u_t(i,a)-\max\{Q_t,V\}\hat c_t(a)$ (Eq.~\eqref{eq:score}) picks an interruption, an ambient cue or silence; the charge is booked in the attention ledger $Q_t$, whose level sets the price of attention. Dashed arrows: feedback from the user. Occasional self-reports update the per-state conformal levels and the recalibration offsets (blue), observed uptake updates the uptake learner and through it escalation (green), and burden ratings after interruptions update the cost table (orange).}
+\label{fig:overview}
+\end{figure*}
 
 \subsection{Class-conditional online conformal state sets}
 Let $S^{s}_{\mathrm{cal}}=\{1-\pi^{(j)}(s^{(j)}):s^{(j)}=s\}$, $|S^{s}_{\mathrm{cal}}|=n_s$, be the least-ambiguous-set-valued-classifier (LAC) scores~\cite{sadinle2019} of the calibration windows of \emph{other} people whose true state is $s$. CALM keeps one adaptive level $\alpha^{s}_t$ per state and forms the Mondrian, class-conditional set~\cite{vovk2005,sadinle2019}
