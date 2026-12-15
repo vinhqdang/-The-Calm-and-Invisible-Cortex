@@ -78,7 +78,7 @@ def write_latex(out):
             r"& nocost \\", r"\midrule"]
 
     def fmt(v, p):
-        t = f"{v:+.1f}".replace("-", "$-$")
+        t = "0.0" if round(v, 1) == 0 else f"{v:+.1f}".replace("-", "$-$")
         return t + ("$^{\\circ}$" if p >= 0.05 else "")
 
     parts = [(["wesad", "wdd"], "WESAD and WDD", "tab:sensitivity"),
