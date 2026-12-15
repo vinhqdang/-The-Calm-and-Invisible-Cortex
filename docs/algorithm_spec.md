@@ -201,7 +201,9 @@ Version 8 adds burden reports after interruptions to CALM and to all its ablatio
 with rate r_beta = 0.5 and the rating has noise sd 0.3. The cost table is corrected by a
 Bayesian linear model with prior sd 0.5 on the intercept and on the load slope, with load
 scores 0, 0.5 and 1. The INT row of the table gets intercept and slope, and the AMB row gets
-the intercept only. These burden reports and the learned correction of the cost table are
+the intercept only. Each learned log correction is clipped to [-3, 3] (`COST_CLIP`), and the
+query gate of policies with cost learning is Q* = (V + H_max) v_max / (c_min e^-3), so that
+Lemma 1 and the theorems hold with the learned table in use. These burden reports and the learned correction of the cost table are
 part of CALM. `CALM-nocost` is the previous CALM (version 7, nominal cost table), and
 `CALM-nofloor` is unchanged (no floor, no escalation, no cost learning, r = 0.01).
   DPP-plugin uses the same V and warm start as CALM.

@@ -83,6 +83,22 @@ def test_ledgers_nonnegative_and_capped():
     assert (H >= 0).all() and (H <= cfg.Hmax + 1e-12).all()
 
 
+def test_learned_cost_table_is_clipped_and_gate_matches():
+    import math
+    from calm.env import C0
+    from calm.policies import COST_CLIP
+    inp = synthetic_subject()
+    cfg = PolicyConfig()
+    pol = make_policy("CALM", cfg, inp.s_cal, s_cal_cls=inp.s_cal_cls)
+    nocost = make_policy("CALM-nocost", cfg, inp.s_cal, s_cal_cls=inp.s_cal_cls)
+    assert nocost.query_gate == pytest.approx(cfg.query_gate)
+    assert pol.query_gate == pytest.approx(cfg.query_gate * math.exp(COST_CLIP))
+    pol._cl_mean = np.array([10.0, -40.0])
+    C = pol._cost_table()
+    assert (C >= C0 * math.exp(-COST_CLIP) - 1e-12).all()
+    assert (C <= C0 * math.exp(COST_CLIP) + 1e-12).all()
+
+
 def test_crn_arrivals_and_states_identical_across_policies():
     inp = synthetic_subject()
     _, tr_a = run_subject(make_policy("CALM", PolicyConfig(), inp.s_cal, s_cal_cls=inp.s_cal_cls), inp, seed=7,

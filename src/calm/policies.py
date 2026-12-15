@@ -25,6 +25,7 @@ from calm.env import (BURDEN_SD, C0, C_QUERY, HAB_COST, HAB_DECAY, HAB_UPTAKE, P
                       V_MAX)
 
 C_MIN = 0.1                # minimum nominal cost (query gate)
+COST_CLIP = 3.0            # learned log cost correction is clipped to [-COST_CLIP, COST_CLIP]
 ACTIONS = ("INT", "AMB")
 COOLDOWN = 20              # steps before a heuristic re-offers the same item
 
@@ -234,6 +235,10 @@ class CALMPolicy(Policy):
         self.learn = bool(learn)
         self.uses_labels = bool(uses_labels) and not oracle
         self.wants_burden = self.cost_learn and self.uses_labels
+        if self.wants_burden:
+            # The learned table can be as low as exp(-COST_CLIP) times the nominal one, so the
+            # gate Q* = (V + H_max) v_max / c_min uses that smaller minimum cost (Lemma 1).
+            self.query_gate = cfg.query_gate * math.exp(COST_CLIP)
         self.needs_oracle = bool(oracle)
         self.oracle = bool(oracle)
         self.has_gamma = self.conformal
@@ -280,8 +285,8 @@ class CALMPolicy(Policy):
         m = self._cl_mean
         load = np.array([0.0, 0.5, 1.0])
         C = C0.copy()
-        C[0] = C0[0] * np.exp(m[0] + m[1] * load)
-        C[1] = C0[1] * np.exp(m[0])
+        C[0] = C0[0] * np.exp(np.clip(m[0] + m[1] * load, -COST_CLIP, COST_CLIP))
+        C[1] = C0[1] * np.exp(np.clip(m[0], -COST_CLIP, COST_CLIP))
         return C
 
     def act(self, obs):
