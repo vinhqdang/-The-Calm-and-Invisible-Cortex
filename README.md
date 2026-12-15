@@ -58,16 +58,18 @@ in the specification (`docs/algorithm_spec.md`).
 ## Policies
 
 - `CALM`: the method. Class-conditional conformal sets, the attention and help ledgers,
-  personal recalibration and online uptake learning (posterior attribution). The price of
+  personal recalibration, online uptake learning (posterior attribution), burden reports
+  after interruptions and a learned correction of the cost table. The price of
   attention in the decision score is `max(Q, V)`, so it never falls below the unit
   exchange rate of the net-utility objective. Escalation: an interruption is credited only
   with the value that the ambient path is not expected to deliver before the item's deadline.
+- `CALM-nocost`: CALM without burden reports (fixed nominal cost table), the previous main method.
 - `CALM-noesc`: CALM without escalation (price floor only).
-- `CALM-nofloor`: CALM with the price `Q` instead of `max(Q, V)`, without escalation and with the
-  self-report rate `r = 0.01` (CALM uses `r = 0.0025`, `DEFAULT_R` in `src/calm/env.py`). This is the version fixed
+- `CALM-nofloor`: CALM with the price `Q` instead of `max(Q, V)`, without escalation, without
+  cost learning and with the self-report rate `r = 0.01` (CALM uses `r = 0.0025`, `DEFAULT_R` in `src/calm/env.py`). This is the version fixed
   by the pre-registered held-out plan (`docs/heldout_plan_dataset5.md`).
 - `CALM-nolearn`: CALM without uptake learning (the version before learning was added).
-- Ablations, all with uptake learning, so each differs from `CALM` in one component:
+- Ablations, all with uptake learning and cost learning, so each differs from `CALM` in one component:
   `CALM-priorattr` (prior instead of posterior attribution), `CALM-static`, `CALM-marg`,
   `CALM-noH`, `CALM-noAMB`, `CALM-maxcharge`, `CALM-expcost`, `CALM-uniformSR`,
   `CALM-coldstart`, `CALM-norecal`, `CALM-oracle` (true state, no query cost).
@@ -83,7 +85,7 @@ comparison.
 
 `experiments/run_nonstationary.py` runs every participant for 20 days (seeds 1-3, common
 random numbers) under six scenarios, for EU-lambda, EU-net, EU-adapt, CALM-nolearn, CALM, WD-minimax, Quota, CALM-nofloor,
-CALM-noesc, CALM-expcost and CALM-static
+CALM-noesc, CALM-expcost, CALM-static and CALM-nocost
 (the default `--policies`):
 
 - S0: stationary user.
@@ -96,7 +98,7 @@ CALM-noesc, CALM-expcost and CALM-static
   per day, with noise, over the full 20 days; the user is unchanged.
 
 `experiments/stats_nonstationary.py --results DIR` then compares CALM with each baseline
-(EU-lambda, EU-net, EU-adapt, WD-minimax, Quota, CALM-nolearn, CALM-nofloor, CALM-noesc) per scenario: paired two-sided Wilcoxon tests on
+(EU-lambda, EU-net, EU-adapt, WD-minimax, Quota, CALM-nolearn, CALM-nofloor, CALM-noesc, CALM-nocost) per scenario: paired two-sided Wilcoxon tests on
 the net utility per day and on the last-5-day spend (in units of B), Holm-corrected over
 all tests in the file, with the number of participants favouring CALM.
 
@@ -108,8 +110,8 @@ python experiments/make_figures.py                                    # nonstati
 ```
 
 Simulator sensitivity (development datasets; drift size, cost shape, misspecified cost and
-uptake tables; about two hours on four cores, plus about two more for CALM-costlearn, which
-learns a correction of the cost table from burden reports after interruptions). The per-day outputs are not committed; the
+uptake tables; about two hours on four cores, plus about two more for CALM-nocost, the
+ablation without burden reports that the summary compares with CALM). The per-day outputs are not committed; the
 summaries are, together with `manuscript/tables/sensitivity.tex`:
 
 ```bash

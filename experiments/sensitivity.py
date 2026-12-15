@@ -33,16 +33,13 @@ import calm.policies as P  # noqa: E402
 import calm.simulate as S  # noqa: E402
 import run_nonstationary as R  # noqa: E402
 
-if "CALM-costlearn" not in R.POLICIES:
-    R.POLICIES = R.POLICIES + ["CALM-costlearn"]
-
 CONDITIONS = ("base", "drift0.5", "drift1.5", "drift2.0", "cost-flat", "cost-steep",
               "mis-cost", "mis-uptake", "mis-strained", "mis-over", "mis-scale")
 DRIFT = {"drift0.5": 0.5, "drift1.5": 1.5, "drift2.0": 2.0}
 TRUE_COSTS = {"cost-flat": [1.0, 1.5, 3.0], "cost-steep": [1.0, 3.0, 12.0]}
 BELIEVED_COST = [1.0, 1.5, 3.0]
 UPTAKE_BELIEF_SHIFT = 1.0
-POLICIES = ["CALM", "EU-lambda", "EU-net", "EU-adapt", "WD-minimax", "Quota"]
+POLICIES = ["CALM", "CALM-nocost", "EU-lambda", "EU-net", "EU-adapt", "WD-minimax", "Quota"]
 
 
 def _scale_s1(f):

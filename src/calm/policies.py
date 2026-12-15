@@ -542,12 +542,15 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
     """Factory for every policy named in the spec (section 6).
 
     "CALM" is the main method: the conformal/ledger rule with online uptake learning
-    (posterior attribution), the attention price floor and escalation. Every CALM ablation
-    also learns (learn=True), floors the price and escalates, so that each one differs from
-    CALM in exactly one component, except "CALM-nolearn", which is CALM without uptake
-    learning (the version used before uptake learning was added), "CALM-noesc", which is
-    CALM without escalation (price floor kept), and "CALM-nofloor", which is CALM without
-    the price floor and without escalation.
+    (posterior attribution), the attention price floor, escalation, burden reports after
+    interruptions and the learned correction of the cost table (cost_learn=True).
+    "CALM-nocost" is CALM without burden reports (fixed nominal cost table): the previous
+    main method. Every CALM ablation also learns (learn=True), floors the price, escalates
+    and learns the cost table, so that each one differs from CALM in exactly one component,
+    except "CALM-nolearn", which is CALM without uptake learning (the version used before
+    uptake learning was added), "CALM-noesc", which is CALM without escalation (price floor
+    kept), and "CALM-nofloor", which is CALM without the price floor, without escalation and
+    without cost learning.
     ``lam`` is the EU lambda for "EU-lambda", "EU-net" (the net-tuned lambda) and
     "EU-adapt" (the budget-tuned lambda, used as the warm start of the online price).
     "WD-minimax" (prediction-set minimax rule, Wang and Dobriban 2026) takes the
@@ -557,9 +560,9 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
     rate, max(Q_t, V) (price_floor=True). The CALM family also uses escalation=True
     (credit an interruption only with the value the ambient path would not deliver before
     the deadline). "CALM-noesc" is CALM without escalation (price floor kept). "CALM-nofloor"
-    is CALM without the price floor and without escalation, with the self-report rate
-    r = 0.01: the version pre-registered for the held-out dataset. EU-adapt and DPP-plugin are baselines and keep price_floor=False
-    and escalation=False.
+    is CALM without the price floor, without escalation and without cost learning, with the
+    self-report rate r = 0.01: the version pre-registered for the held-out dataset.
+    EU-adapt and DPP-plugin are baselines and keep price_floor=False and escalation=False.
     """
     if name == "Push":
         return PushPolicy(cfg)
@@ -596,39 +599,41 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
                           use_H=False, learn=False, uses_labels=False)
     if name == "CALM-oracle":
         return CALMPolicy(cfg, name, s_cal, oracle=True, learn=True, price_floor=True,
-                          escalation=True)
+                          escalation=True, cost_learn=True)
     if name == "CALM-marg":
         # Marginal conformal sets with a single ACI level (no per-state coverage).
-        return CALMPolicy(cfg, name, s_cal, learn=True, price_floor=True, escalation=True)
+        return CALMPolicy(cfg, name, s_cal, learn=True, price_floor=True, escalation=True,
+                          cost_learn=True)
     if s_cal_cls is None:
         raise ValueError(f"{name} needs per-state calibration scores")
     # Every CALM-family policy floors the attention price at the unit exchange rate,
     # max(Q_t, V), and escalates, unless its entry overrides price_floor or escalation.
     variants = {
-        "CALM": dict(learn=True),
+        # Main method: burden reports after interruptions and a learned correction of the cost table.
+        "CALM": dict(learn=True, cost_learn=True),
+        # CALM without burden reports (fixed nominal cost table): the previous main method.
+        "CALM-nocost": dict(learn=True),
         # CALM without escalation (price floor kept).
-        "CALM-noesc": dict(learn=True, escalation=False),
+        "CALM-noesc": dict(learn=True, escalation=False, cost_learn=True),
         # CALM without the price floor (Q_t/V may fall below 1) and without escalation:
-        # the pre-registered version.
-        # The pre-registered version: no floor, no escalation, self-report rate 0.01.
+        # the pre-registered version. No floor, no escalation, self-report rate 0.01, and
+        # also no cost learning.
         "CALM-nofloor": dict(learn=True, price_floor=False, escalation=False,
                              report_rate=0.01),
         # CALM without uptake learning (the previous default).
-        "CALM-nolearn": dict(learn=False),
+        "CALM-nolearn": dict(learn=False, cost_learn=True),
         # Uptake learning with the ratio (prior-weighted) attribution instead of posterior.
-        "CALM-priorattr": dict(learn=True, attrib="prior"),
-        "CALM-static": dict(aci_static=True, uses_labels=False, learn=True),
-        "CALM-noH": dict(use_H=False, learn=True),
-        "CALM-noAMB": dict(use_amb=False, learn=True),
+        "CALM-priorattr": dict(learn=True, attrib="prior", cost_learn=True),
+        "CALM-static": dict(aci_static=True, uses_labels=False, learn=True, cost_learn=True),
+        "CALM-noH": dict(use_H=False, learn=True, cost_learn=True),
+        "CALM-noAMB": dict(use_amb=False, learn=True, cost_learn=True),
         # The pure robust charge of the first versions.
-        "CALM-maxcharge": dict(cost_mode="max", learn=True),
+        "CALM-maxcharge": dict(cost_mode="max", learn=True, cost_learn=True),
         # Isolates the conformal-robust charge: the ledger is charged E_pi[c0].
-        "CALM-expcost": dict(cost_mode="expected", learn=True),
-        "CALM-uniformSR": dict(uniform_sr=True, learn=True),
-        "CALM-coldstart": dict(cold_start=True, learn=True),
-        "CALM-norecal": dict(recal=False, learn=True),
-        # CALM with burden reports after interruptions and a learned correction of the cost table.
-        "CALM-costlearn": dict(learn=True, cost_learn=True),
+        "CALM-expcost": dict(cost_mode="expected", learn=True, cost_learn=True),
+        "CALM-uniformSR": dict(uniform_sr=True, learn=True, cost_learn=True),
+        "CALM-coldstart": dict(cold_start=True, learn=True, cost_learn=True),
+        "CALM-norecal": dict(recal=False, learn=True, cost_learn=True),
     }
     if name in variants:
         kwargs = {"price_floor": True, "escalation": True, **variants[name]}
@@ -637,7 +642,8 @@ def make_policy(name, cfg, s_cal, *, lam=None, K=None, s_cal_cls=None):
 
 
 MAIN_POLICIES = ["Push", "Batch-60", "Gate", "EU-lambda", "EU-net", "EU-adapt", "DPP-plugin",
-                 "CALM-static", "CALM", "CALM-noesc", "CALM-nofloor", "CALM-nolearn",
+                 "CALM-static", "CALM", "CALM-nocost", "CALM-noesc", "CALM-nofloor",
+                 "CALM-nolearn",
                  "CALM-priorattr",
                  "CALM-marg",
                  "CALM-uniformSR", "CALM-coldstart", "CALM-noH", "CALM-noAMB", "CALM-expcost",

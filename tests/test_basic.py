@@ -232,6 +232,9 @@ def test_calm_learns_and_only_nolearn_does_not():
     assert make_policy("CALM-nolearn", cfg, s_cal, s_cal_cls=s_cls).learn is False
     assert make_policy("CALM-priorattr", cfg, s_cal, s_cal_cls=s_cls).attrib == "prior"
     assert make_policy("DPP-plugin", cfg, s_cal).learn is False
+    assert make_policy("CALM", cfg, s_cal, s_cal_cls=s_cls).wants_burden is True
+    assert make_policy("CALM-nocost", cfg, s_cal, s_cal_cls=s_cls).wants_burden is False
+    assert make_policy("CALM-nofloor", cfg, s_cal, s_cal_cls=s_cls).wants_burden is False
     calm_variants = [n for n in MAIN_POLICIES if n.startswith("CALM") and n != "CALM-nolearn"]
     assert "CALM" in calm_variants and len(calm_variants) >= 10
     for name in calm_variants:

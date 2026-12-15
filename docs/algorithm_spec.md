@@ -149,7 +149,9 @@ they persist; F resets each day).
   `CALM-noesc`: CALM without escalation (version 5).
   `CALM-nofloor`: CALM without the price floor and without escalation (price `Q_t/V`),
   the pre-registered version 4.
-  Every ablation keeps uptake learning on.
+  `CALM-nocost`: CALM without burden reports (nominal cost table).
+  Every ablation keeps uptake learning and cost learning on (except `CALM-nocost` and
+  `CALM-nofloor`, see above).
   `CALM-norecal`: no personal recalibration (b = 0).
 
 Revision history. Version 1 (commit 8442b77) had neither personal recalibration nor
@@ -193,6 +195,15 @@ r times 1, 1/2, 1/4, 1/10): 1/4 was at least as good as r = 0.01 in 11 of the 12
 The check is reproduced by `experiments/select_report_rate.py` (outputs in
 `results/rate_selection/`). Office results for version 7 are exploratory. CALM-nofloor keeps
 the pre-registered rate `r = 0.01`. No other component changed.
+
+Version 8 adds burden reports after interruptions to CALM and to all its ablations except
+`CALM-nofloor`. After an interruption the user rates its disruption; a report is requested
+with rate r_beta = 0.5 and the rating has noise sd 0.3. The cost table is corrected by a
+Bayesian linear model with prior sd 0.5 on the intercept and on the load slope, with load
+scores 0, 0.5 and 1. The INT row of the table gets intercept and slope, and the AMB row gets
+the intercept only. These burden reports and the learned correction of the cost table are
+part of CALM. `CALM-nocost` is the previous CALM (version 7, nominal cost table), and
+`CALM-nofloor` is unchanged (no floor, no escalation, no cost learning, r = 0.01).
   DPP-plugin uses the same V and warm start as CALM.
 
 ## 7. Classifier

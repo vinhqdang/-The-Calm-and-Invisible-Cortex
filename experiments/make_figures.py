@@ -235,6 +235,7 @@ NS_STYLE = {"EU-lambda": (OI["green"], "^"), "EU-net": (OI["orange"], "v"),
             "EU-adapt": (OI["sky"], "D"), "WD-minimax": (OI["purple"], "P"),
             "Quota": (OI["red"], "X"), "CALM-nolearn": (OI["grey"], "s"),
             "CALM-nofloor": (OI["grey"], "x"), "CALM-noesc": (OI["black"], "d"),
+            "CALM-nocost": (OI["grey"], "v"),
             "CALM": (OI["blue"], "o")}
 NS_DATASETS = [("WESAD", ""), ("Dataset 2 (WDD)", "wdd"), ("Dataset 3 (Stress-Predict)", "spd"),
                ("Dataset 4 (UNIVERSE)", "universe"), ("Dataset 5 (office)", "office")]
